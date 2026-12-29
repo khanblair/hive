@@ -1,0 +1,109 @@
+name: ci
+
+# Checks every pull request and every push to main. release.yml reuses it.
+# A job is skipped until the code it checks exists, so this stays green before phase 0.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.find.outputs.app }}
+      functions: ${{ steps.find.outputs.functions }}
+      database: ${{ steps.find.outputs.database }}
+      slop: ${{ steps.find.outputs.slop }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: find
+        run: |
+          has() { if [ -e "$2" ]; then echo "$1=true"; else echo "$1=false"; echo "::notice::Skipping $1: $2 not found" >&2; fi >> "$GITHUB_OUTPUT"; }
+          has app app/package.json
+          has functions supabase/functions
+          has database supabase/config.toml
+          has slop scripts/check-slop.ts
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The gitleaks CLI scans the whole history, on branches and on tags.
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+
+  slop:
+    needs: detect
+    if: needs.detect.outputs.slop == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun scripts/check-slop.ts
+
+  app:
+    needs: detect
+    if: needs.detect.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun audit --audit-level=critical
+
+  functions:
+    needs: detect
+    if: needs.detect.outputs.functions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.x
+      - run: deno lint supabase/functions
+      - run: deno test --allow-env --allow-read supabase/functions
+
+  database:
+    needs: detect
+    if: needs.detect.outputs.database == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
