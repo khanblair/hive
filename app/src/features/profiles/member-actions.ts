@@ -24,8 +24,10 @@ type Options = {
   member: Member;
   meId: string;
   muted: boolean;
-  /** Your own agent, or a ready-made one if the Hive is yours. */
-  canManage: boolean;
+  /** Your own agent, or any agent if the Hive is yours. */
+  canRemove: boolean;
+  /** The form that edits this agent, when you may. */
+  editPath: '/agent/edit' | '/agent/mine' | null;
   run: Run;
   onNote: (note: ToastProps | null) => void;
   onOpen: (sheet: MemberSheet) => void;
@@ -51,18 +53,18 @@ function muteAction({ member, meId, muted, run, onNote, onOpen }: Options): Shee
 }
 
 export function memberActions(options: Options): SheetAction[] {
-  const { member, canManage, onOpen } = options;
-  if (!canManage) return [muteAction(options)];
-  return [
-    muteAction(options),
-    {
+  const { member, canRemove, editPath, onOpen } = options;
+  const actions = [muteAction(options)];
+  if (editPath) {
+    actions.push({
       label: 'Edit agent',
       icon: Pencil,
       onPress: () => {
         onOpen(null);
-        router.push({ pathname: '/agent/edit', params: { id: member.id } });
+        router.push({ pathname: editPath, params: { id: member.id } });
       },
-    },
-    { label: 'Remove agent', icon: Trash2, destructive: true, onPress: () => onOpen('remove') },
-  ];
+    });
+  }
+  if (canRemove) actions.push({ label: 'Remove agent', icon: Trash2, destructive: true, onPress: () => onOpen('remove') });
+  return actions;
 }

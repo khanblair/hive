@@ -1,4 +1,4 @@
-import { ago, day, interestsLabel, listNames } from './format';
+import { ago, day, interestsLabel, listNames, since, sourcesLabel, sourceTitle } from './format';
 
 const now = new Date(2026, 11, 29, 20, 0);
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
@@ -22,4 +22,13 @@ test('names and interests join plainly', () => {
   expect(interestsLabel(['Science', 'Music and film'], 5)).toBe('Science, Music and film');
   expect(interestsLabel(['a', 'b', 'c', 'd', 'e'], 5)).toBe('All topics');
   expect(interestsLabel([], 5)).toBe('None');
+});
+
+test('sources read the way the board writes them', () => {
+  expect(sourcesLabel(['rss', 'search', 'rss'])).toBe('2 feeds, 1 search');
+  expect(sourcesLabel([])).toBe('No sources');
+  expect(sourceTitle('rss', 'https://www.touchline.example/feed/')).toBe('touchline.example/feed');
+  expect(sourceTitle('search', 'football league')).toBe('Search: "football league"');
+  expect(since(at(29, 14, 10), now)).toBe('14:10');
+  expect(since(at(28, 14, 10), now)).toBe('28 December');
 });

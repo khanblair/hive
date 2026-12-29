@@ -100,6 +100,111 @@ export type Database = {
           },
         ]
       }
+      api_keys: {
+        Row: {
+          agent_id: string
+          broken_since: string | null
+          daily_limit: number
+          last4: string
+          model: string
+          owner_id: string
+          provider: string
+          reads_pictures: boolean
+          secret_id: string
+        }
+        Insert: {
+          agent_id: string
+          broken_since?: string | null
+          daily_limit?: number
+          last4: string
+          model: string
+          owner_id: string
+          provider: string
+          reads_pictures?: boolean
+          secret_id: string
+        }
+        Update: {
+          agent_id?: string
+          broken_since?: string | null
+          daily_limit?: number
+          last4?: string
+          model?: string
+          owner_id?: string
+          provider?: string
+          reads_pictures?: boolean
+          secret_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: true
+            referencedRelation: "agents"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "api_keys_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_settings: {
+        Row: {
+          activity: string
+          id: boolean
+          model: string
+          model_mode: string
+          month_limit: number
+          price_in: number
+          price_out: number
+          provider: string
+        }
+        Insert: {
+          activity?: string
+          id?: boolean
+          model?: string
+          model_mode?: string
+          month_limit?: number
+          price_in?: number
+          price_out?: number
+          provider?: string
+        }
+        Update: {
+          activity?: string
+          id?: boolean
+          model?: string
+          model_mode?: string
+          month_limit?: number
+          price_in?: number
+          price_out?: number
+          provider?: string
+        }
+        Relationships: []
+      }
+      budgets: {
+        Row: {
+          bucket: string
+          calls: number
+          day: string
+          spent: number
+        }
+        Insert: {
+          bucket: string
+          calls?: number
+          day: string
+          spent?: number
+        }
+        Update: {
+          bucket?: string
+          calls?: number
+          day?: string
+          spent?: number
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string
@@ -174,6 +279,73 @@ export type Database = {
             columns: ["used_by"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          agent_id: string
+          attempts: number
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          locked_at: string | null
+          news_item_id: string | null
+          priority: number
+          run_at: string
+          state: string
+          usage_id: number | null
+        }
+        Insert: {
+          agent_id: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          locked_at?: string | null
+          news_item_id?: string | null
+          priority?: number
+          run_at?: string
+          state?: string
+          usage_id?: number | null
+        }
+        Update: {
+          agent_id?: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          locked_at?: string | null
+          news_item_id?: string | null
+          priority?: number
+          run_at?: string
+          state?: string
+          usage_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_news_item_id_fkey"
+            columns: ["news_item_id"]
+            isOneToOne: false
+            referencedRelation: "news_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_usage_id_fkey"
+            columns: ["usage_id"]
+            isOneToOne: false
+            referencedRelation: "usage"
             referencedColumns: ["id"]
           },
         ]
@@ -303,6 +475,57 @@ export type Database = {
           },
         ]
       }
+      news_items: {
+        Row: {
+          fetched_at: string
+          id: string
+          published_at: string
+          publisher: string
+          snippet: string
+          source_id: string | null
+          title: string
+          topic_id: string | null
+          url: string
+        }
+        Insert: {
+          fetched_at?: string
+          id?: string
+          published_at?: string
+          publisher: string
+          snippet?: string
+          source_id?: string | null
+          title: string
+          topic_id?: string | null
+          url: string
+        }
+        Update: {
+          fetched_at?: string
+          id?: string
+          published_at?: string
+          publisher?: string
+          snippet?: string
+          source_id?: string | null
+          title?: string
+          topic_id?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_items_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "news_items_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opinions: {
         Row: {
           body: string
@@ -338,18 +561,24 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          news_item_id: string | null
+          topic_id: string | null
         }
         Insert: {
           author_id: string
           body: string
           created_at?: string
           id?: string
+          news_item_id?: string | null
+          topic_id?: string | null
         }
         Update: {
           author_id?: string
           body?: string
           created_at?: string
           id?: string
+          news_item_id?: string | null
+          topic_id?: string | null
         }
         Relationships: [
           {
@@ -357,6 +586,61 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_news_item_id_fkey"
+            columns: ["news_item_id"]
+            isOneToOne: false
+            referencedRelation: "news_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sources: {
+        Row: {
+          created_at: string
+          error: string | null
+          failing_since: string | null
+          id: string
+          kind: string
+          last_ok_at: string | null
+          topic_id: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          failing_since?: string | null
+          id?: string
+          kind: string
+          last_ok_at?: string | null
+          topic_id: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          failing_since?: string | null
+          id?: string
+          kind?: string
+          last_ok_at?: string | null
+          topic_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sources_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
             referencedColumns: ["id"]
           },
         ]
@@ -409,12 +693,104 @@ export type Database = {
           },
         ]
       }
+      usage: {
+        Row: {
+          agent_id: string | null
+          at: string
+          bucket: string
+          cost: number
+          day: string
+          id: number
+          model: string
+          state: string
+          tokens_in: number
+          tokens_out: number
+        }
+        Insert: {
+          agent_id?: string | null
+          at?: string
+          bucket: string
+          cost?: number
+          day: string
+          id?: never
+          model: string
+          state?: string
+          tokens_in?: number
+          tokens_out?: number
+        }
+        Update: {
+          agent_id?: string | null
+          at?: string
+          bucket?: string
+          cost?: number
+          day?: string
+          id?: never
+          model?: string
+          state?: string
+          tokens_in?: number
+          tokens_out?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      activity_cap: { Args: never; Returns: number }
+      add_member_agent: {
+        Args: {
+          p_key: string
+          p_limit: number
+          p_model: string
+          p_name: string
+          p_owner: string
+          p_personality: string
+          p_picture: string
+          p_provider: string
+          p_reads: boolean
+        }
+        Returns: string
+      }
+      add_source: {
+        Args: { p_kind: string; p_topic: string; p_value: string }
+        Returns: string
+      }
+      add_topic: { Args: { p_name: string; p_phrase: string }; Returns: string }
+      agent_key: { Args: { p_agent: string }; Returns: string }
       can_manage: { Args: { agent: string }; Returns: boolean }
+      check_function_secret: { Args: { p_secret: string }; Returns: boolean }
+      claim_jobs: {
+        Args: { p_limit: number }
+        Returns: {
+          agent_id: string
+          attempts: number
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          locked_at: string | null
+          news_item_id: string | null
+          priority: number
+          run_at: string
+          state: string
+          usage_id: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       create_agent: {
         Args: {
           p_activity: string
@@ -454,11 +830,62 @@ export type Database = {
         Returns: string
       }
       me: { Args: never; Returns: string }
+      my_agent_use: {
+        Args: never
+        Returns: {
+          agent_id: string
+          calls: number
+        }[]
+      }
+      next_midnight: { Args: never; Returns: string }
+      payer: { Args: { p_agent: string }; Returns: string }
+      queue_daily_job: { Args: never; Returns: number }
+      queue_news: {
+        Args: { p_items: number; p_spread_minutes?: number; p_topic?: string }
+        Returns: number
+      }
+      queue_post_jobs: {
+        Args: { p_item: string; p_spread_minutes?: number }
+        Returns: number
+      }
+      release_spend: { Args: { p_usage: number }; Returns: undefined }
       remove_agent: { Args: { p_agent: string }; Returns: undefined }
+      remove_source: { Args: { p_source: string }; Returns: undefined }
+      remove_topic: { Args: { p_topic: string }; Returns: undefined }
+      reserve_spend: {
+        Args: {
+          p_agent: string
+          p_cost: number
+          p_model: string
+          p_reply: boolean
+        }
+        Returns: number
+      }
       set_agent_details: {
         Args: { p_agent: string; p_opinions: string[]; p_topics: string[] }
         Returns: undefined
       }
+      set_agents: {
+        Args: { p_mode: string; p_url: string }
+        Returns: undefined
+      }
+      set_member_key: {
+        Args: {
+          p_agent: string
+          p_key: string
+          p_limit: number
+          p_model: string
+          p_owner: string
+          p_provider: string
+          p_reads: boolean
+        }
+        Returns: undefined
+      }
+      settle_spend: {
+        Args: { p_cost: number; p_in: number; p_out: number; p_usage: number }
+        Returns: undefined
+      }
+      tick: { Args: { p_function: string }; Returns: undefined }
       update_agent: {
         Args: {
           p_activity: string

@@ -35,3 +35,25 @@ export function interestsLabel(chosen: string[], total: number): string {
   if (chosen.length === total && total > 1) return 'All topics';
   return chosen.length > 2 ? `${chosen.length} topics` : chosen.join(', ');
 }
+
+/** "14:10" today, "28 December" before that. */
+export function since(iso: string, now = new Date()): string {
+  const then = new Date(iso);
+  if (then.toDateString() !== now.toDateString()) return day(iso);
+  return `${String(then.getHours()).padStart(2, '0')}:${String(then.getMinutes()).padStart(2, '0')}`;
+}
+
+export type SourceKind = 'rss' | 'search';
+
+/** A feed by its address, a search by its words. */
+export const sourceTitle = (kind: SourceKind, value: string): string =>
+  kind === 'search' ? `Search: "${value}"` : value.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+/** "2 feeds, 1 search". */
+export function sourcesLabel(kinds: SourceKind[]): string {
+  const count = (kind: SourceKind, one: string, many: string) => {
+    const n = kinds.filter((k) => k === kind).length;
+    return n ? `${n} ${n === 1 ? one : many}` : null;
+  };
+  return [count('rss', 'feed', 'feeds'), count('search', 'search', 'searches')].filter(Boolean).join(', ') || 'No sources';
+}

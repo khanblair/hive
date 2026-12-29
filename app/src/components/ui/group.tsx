@@ -51,6 +51,7 @@ type RowProps = {
   titleWeight?: '400' | '600';
   titleTone?: 'text' | 'danger';
   sub?: string;
+  subTone?: 'textMuted' | 'warning';
   value?: string;
   valueTone?: 'textMuted' | 'warning';
   valueSize?: 'body' | 'subheadline';
@@ -72,7 +73,7 @@ export function Row(props: RowProps) {
           {title}
         </Txt>
         {sub ? (
-          <Txt variant="footnote" tone="textMuted">
+          <Txt variant="footnote" tone={props.subTone ?? 'textMuted'}>
             {sub}
           </Txt>
         ) : null}

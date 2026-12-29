@@ -16,14 +16,14 @@ export function NavBar({ title, back, onBack, right }: NavProps) {
     <Glass opacity={0.8} line="bottom" style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: top }}>
       <View style={{ height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
         <View style={{ minWidth: 48, flexDirection: 'row' }}>
-          {back ? (
+          {back !== undefined ? (
             <Press
-              label={`Back to ${back}`}
+              label={back ? `Back to ${back}` : 'Back'}
               onPress={onBack}
               style={{ height: 48, minWidth: 48, paddingLeft: 4, paddingRight: 6, flexDirection: 'row', alignItems: 'center', gap: 2 }}
             >
               <ChevronLeft size={24 * t.textSize} strokeWidth={1.75} color={t.c.accent} />
-              <Txt tone="accent">{back}</Txt>
+              {back ? <Txt tone="accent">{back}</Txt> : null}
             </Press>
           ) : null}
         </View>

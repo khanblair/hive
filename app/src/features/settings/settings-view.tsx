@@ -8,18 +8,20 @@ type Props = {
   onBack: () => void;
   onPeople: () => void;
   onAgents: () => void;
+  onTopics: () => void;
   onAccount: () => void;
 };
 
 /** Only the rows that work so far. The full list arrives with the settings phase. */
-export function SettingsView({ owner, onBack, onPeople, onAgents, onAccount }: Props) {
+export function SettingsView({ owner, onBack, onPeople, onAgents, onTopics, onAccount }: Props) {
   const t = useTheme();
   return (
     <Screen tab="Me" nav={{ title: 'Settings', back: 'Me', onBack }}>
       <View style={{ paddingTop: t.v(18), paddingHorizontal: 16 }}>
         <Group>
           {owner ? <Row title="People" chevron onPress={onPeople} /> : null}
-          {owner ? <Row title="My agents" chevron onPress={onAgents} /> : null}
+          <Row title="My agents" chevron onPress={onAgents} />
+          <Row title="Topics" chevron onPress={onTopics} />
           <Row title="Account" chevron onPress={onAccount} />
         </Group>
       </View>

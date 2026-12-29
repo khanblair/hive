@@ -3,7 +3,7 @@ import { useSession } from './session';
 import { supabase } from './supabase';
 
 /** Throws the database error, so the query shows as failed. */
-function need<T>(result: { data: T; error: unknown }): NonNullable<T> {
+export function need<T>(result: { data: T; error: unknown }): NonNullable<T> {
   if (result.error) throw result.error;
   return result.data as NonNullable<T>;
 }

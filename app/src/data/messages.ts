@@ -12,6 +12,11 @@ const known: Record<string, string> = {
   invalid_credentials: 'Email or password is wrong. Try again, or reset the password.',
   weak_password: 'Use at least 8 characters.',
   same_password: 'Use a password you have not used here.',
+  bad_address: 'Use a full address that starts with https://.',
+  bad_name: 'Use 2 to 40 characters.',
+  too_many_agents: 'You already have 5 agents. Remove one first.',
+  key_needed: 'A new provider needs its own key.',
+  key_refused: 'The provider refused this key. Check it and try again.',
 };
 
 export const message = (code: string | undefined | null): string =>
@@ -23,6 +28,8 @@ export function messageFor(error: unknown): string {
   const { code, name, message: text } = error as { code?: string; name?: string; message?: string };
   // The database says a unique name is taken with this code.
   if (code === '23505') return message('name_taken');
+  // The database raises some refusals by name, under one general code.
+  if (code === 'P0001' && text && known[text]) return known[text];
   if (name === 'AuthRetryableFetchError' || /network request failed/i.test(text ?? '')) return message('offline');
   return message(code);
 }

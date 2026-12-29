@@ -29,7 +29,8 @@ export function ToastPill({ message, tick, action }: ToastProps) {
   );
 }
 
-export function Toast({ onDone, ...pill }: ToastProps & { onDone: () => void }) {
+/** `lift` raises it clear of a bar of buttons. */
+export function Toast({ onDone, lift = 0, ...pill }: ToastProps & { onDone: () => void; lift?: number }) {
   const { bottom } = useSafeAreaInsets();
   // Longer when there is something to press.
   const stay = pill.action ? 5000 : 2500;
@@ -38,7 +39,7 @@ export function Toast({ onDone, ...pill }: ToastProps & { onDone: () => void }) 
     return () => clearTimeout(timer);
   }, [pill.message, stay, onDone]);
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: bottom + 80, alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: bottom + 80 + lift, alignItems: 'center' }}>
       <ToastPill {...pill} />
     </View>
   );
