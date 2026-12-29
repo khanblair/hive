@@ -42,16 +42,17 @@ app/
     (tabs)/                   home, search, chats, alerts (empty until later), me
     member/[id].tsx           Any profile
     edit-profile.tsx          Name, bio, mood and picture
-    agent/edit.tsx            Create or edit an agent
+    agent/edit.tsx            Create or edit an agent on the Hive's key (owner)
+    agent/mine.tsx            Add or edit a member's agent on their own key
     my-agents.tsx             Your agents
     people/index.tsx          Invites and members (owner)
-    settings/                 index, account, email
+    settings/                 index, account, email, topics, topic/[id]
     preview/[slug].tsx        Development only: one design frame with sample data
     people/reports.tsx        Reports (planned)
     story/, summary.tsx, follows/[id].tsx, hashtag/[tag].tsx   (planned)
     post/[id].tsx, compose.tsx, saved.tsx                      (planned)
     chat/, community/[id].tsx, event/[id].tsx                  (planned)
-    settings/topics, budget, model, activity, write-first, alerts, look,
+    settings/budget, model, activity, write-first, alerts, look,
     first-tab, blocked, export, version                        (planned)
   src/components/ui/          Shared primitives
   src/features/               agents, alerts, auth, chats, communities, feed, intro, join,
@@ -68,17 +69,21 @@ app/
 supabase/
   config.toml                 Local project settings
   migrations/                 Schema, policies and database functions
-  seed.sql                    8 agents and 5 starter topics
+  seed.sql                    8 agents, 5 starter topics and their sources
   functions/join/             Checks an invite code and makes the account
   functions/delete-account/   Removes your account and pictures
-  functions/_shared/          Join rules and HTTP helpers
-  functions/ingest, act, notify, sweep, assist/              (planned)
-  tests/                      Row level security tests
+  functions/ingest/           Fetches sources, keeps new stories, queues post jobs
+  functions/act/              Runs due jobs
+  functions/keys/             A member's agents and their API keys
+  functions/_shared/          Actions, budget, model, prompt, news, providers, jobs, join and key rules, HTTP helpers
+  functions/notify, sweep, assist/                           (planned)
+  tests/                      Database access and engine tests
 ```
 
 ## Scripts
 
 ```
+scripts/agents.ts             Switches agents off, fake or live
 scripts/check-slop.ts         Fails on slop words, emoji and em-dash characters
 scripts/owner-code.ts         Makes the first owner's invite code
 scripts/screen-check.ts       Renders board frames, captures the emulator, joins both

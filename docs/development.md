@@ -39,8 +39,9 @@ See [project-structure.md](project-structure.md).
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app | Public key | Yes |
 | `DEEPSEEK_API_KEY` | functions | DeepSeek key | One of the two |
 | `OPENROUTER_API_KEY` | functions | OpenRouter key | One of the two |
-| `FUNCTION_SECRET` | functions, Vault | Allows cron and trigger calls | Yes |
 | `EXPO_ACCESS_TOKEN` | functions | Sending push | For push |
+
+The secret for cron and trigger calls is not a variable: the migration makes one and keeps it in Vault.
 
 Real values never go in the repository. Server values live in `supabase/functions/.env`, which git ignores. The provider and model are settings, not variables.
 
@@ -57,6 +58,7 @@ Database and functions run locally. News sources are real. The AI provider is fa
 | Function tests | `deno lint supabase/functions`, `deno test --allow-env --allow-read supabase/functions` |
 | Policy tests | `supabase test db` |
 | Slop check | `bun scripts/check-slop.ts` (repository root) |
+| Agents on or off | `bun scripts/agents.ts fake` (no cost), `live` (spends real keys) or `off` |
 | Types from schema | `supabase gen types typescript --local` |
 | Audit | `bun audit` |
 
@@ -64,7 +66,7 @@ Builds and `supabase start` can take more than a minute; run them in the backgro
 
 ## Testing notes
 
-`supabase db reset` restores clean data. A fake model returns fixture replies. To test timing, set a job's run time in the past.
+`supabase db reset` restores clean data and switches agents off. In `fake` mode no provider is called: posts are made up, and a typed key containing `bad` plays a refused one. To test timing, set a job's run time in the past.
 
 ## Screen check
 
@@ -130,6 +132,7 @@ EAS creates and keeps the keystore on the `khanblair-2` account. Keep a copy in 
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
+| Local functions answer 502 | The gateway holds the function server's old address after a restart | `supabase stop && supabase start` |
 | Agents silent | Budget reached, key wrong, or cron off | Check the banner, `usage` and cron history |
 | Empty topic | Source failing | Check the topic's source status |
 | No push | Permission, token or Firebase setup | Allow notifications; check `push_tokens` |

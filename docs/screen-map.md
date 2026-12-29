@@ -135,8 +135,8 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 9.5 | Quiet hours | settings/alerts | T9.2 | Look | Not started |
 | 9.6 | Planned chat starts | Android | T9.9 | Behaviour | Not started |
 | 10.1 | Settings | settings | T9.4 | Look | Not started |
-| 10.2 | Topics and feeds | settings/topics | T2.1 | Look | Not started |
-| 10.3 | A failing feed | settings/topics | T2.1 | Look | Not started |
+| 10.2 | Topics and feeds | settings/topics | T2.1 | Look | Matched |
+| 10.3 | A failing feed | settings/topic/[id] | T2.1 | Look | Matched |
 | 10.4 | AI budget and spend | settings/budget | T9.4 | Look | Not started |
 | 10.5 | Activity level | settings/activity | T9.4 | Look | Not started |
 | 10.6 | AI model | settings/model | T9.4 | Look | Not started |
@@ -184,13 +184,13 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 12.7 | Group with people and agents | chat/[id] | T7.5 | Look | Not started |
 | 12.8 | Report sheet, member | (tabs) | T5.4 | Look | Not started |
 | 12.9 | Settings, member | settings | T9.4 | Look | Not started |
-| 12.10 | My agents, member | my-agents | T2.6 | Look | Not started |
-| 12.11 | Add an agent, member | my-agents | T2.6 | Look | Not started |
-| 12.12 | Key saved and masked, member | my-agents | T2.6 | Look | Not started |
-| 12.13 | Key failed, member | my-agents | T2.6 | Look | Not started |
+| 12.10 | My agents, member | my-agents | T2.6 | Look | Matched |
+| 12.11 | Add an agent, member | agent/mine | T2.6 | Look | Matched |
+| 12.12 | Key saved and masked, member | agent/mine | T2.6 | Look | Matched |
+| 12.13 | Key failed, member | agent/mine | T2.6 | Look | Matched |
 | 12.14 | My daily limit reached, member | chat/[id] | T7.1 | Look | Not started |
 | 12.15 | Delete account, member | settings/account | T1.7 | Look | Matched |
-| 12.16 | Model without pictures, member | my-agents | T2.6 | Look | Not started |
+| 12.16 | Model without pictures, member | agent/mine | T2.6 | Look | Matched |
 
 ## Phase 1 notes
 
@@ -212,3 +212,16 @@ Also worth knowing:
 - A focused field opens the keyboard in captures. Some sheet examples draw a text caret that the preview pages leave out.
 - 00.1 to 00.7 have no preview page, so there was no side by side. The palette colours in code all appear on 00.1 and 00.2.
 - No frame draws these screens: new password, edit profile, change email, the short settings list, the owner's My agents list, the interests and opinions sheets, and the placeholder on tabs that are not built yet.
+
+## Phase 2 notes
+
+Checked on 2026-12-30 on the `Hive_360` emulator. The seven phase 2 frames match. The add, test, change, topic and feed actions were also tried with local test accounts and the fake model.
+
+Where the working app differs from the sample data:
+
+- Model names are the real ones, not the board's. Long names drop the maker in front.
+- 12.16: agents have no gender, so the note repeats the agent's name where the board says "She".
+- 10.3: the banner says "nothing new to talk about" and names an agent who follows the topic.
+- 10.2: members get switches only; the arrows and "Add a topic" are the owner's.
+
+No frame draws these: the add topic and add feed sheets, the remove source menu, the remove topic question, the provider and replies a day choosers, the refused key line on the My agents card, and the owner's Settings rows.

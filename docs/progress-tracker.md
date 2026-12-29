@@ -19,11 +19,11 @@ At the end of each session that changed code or docs:
 
 ## Current phase
 
-Phase 1, built 2026-12-29 and checked on the emulator. It waits for the owner to accept the differences in [screen-map.md](screen-map.md). Phase 2 starts only when the owner says so.
+Phase 2, built 2026-12-30 and checked on the emulator with the fake model, plus one live post on DeepSeek. Phases 1 and 2 are committed and pushed; phase 1's differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 3 starts only when the owner says so.
 
 ## Phase status
 
-Phase 0 is `In progress`. Phase 1 is `In review`. Phases 2 to 10 are `Not started`.
+Phase 0 is `In progress`. Phases 1 and 2 are `In review`. Phases 3 to 10 are `Not started`.
 
 ## Tasks
 
@@ -33,7 +33,9 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | --- | --- | --- | --- |
 | 0 | T0.1 | In progress | App and local Supabase run on the emulator; not tried on a phone, no hosted project |
 | 0 | T0.2 | In progress | Checks pass locally and fail planted mistakes; not yet run on GitHub |
-| 0 | T0.3, T0.4, T0.5, T0.6 | Not started | Phase 2 depends on the news and model tests |
+| 0 | T0.3 | In review | Feeds work; the search service mostly refuses this computer (O2) |
+| 0 | T0.4 | In review | Voices written; waits for the owner's Luganda rating, then default model (O1) |
+| 0 | T0.5, T0.6 | Not started | |
 | 0 | T0.7 | Done | |
 | 1 | T1.1 | Done | 29 database checks pass |
 | 1 | T1.2 | Done | Emulator only |
@@ -43,7 +45,12 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 1 | T1.6 | Done | Emulator only |
 | 1 | T1.7 | In review | Frames 10.18, 12.1 and 12.2 differ |
 | 1 | T1.8 | In review | Sheets 00.9 and 00.11 differ |
-| 2 | T2.1, T2.2, T2.3, T2.4, T2.5, T2.6 | Not started | |
+| 2 | T2.1 | Done | Emulator only |
+| 2 | T2.2 | Done | A second run added no copies |
+| 2 | T2.3 | Done | 40 and 60 calls at once stayed inside the limits |
+| 2 | T2.4 | Done | Fake model only |
+| 2 | T2.5 | Done | Local schedule; not on a hosted project |
+| 2 | T2.6 | In review | No real call on a member's key yet, so their billing is not shown |
 | 3 | T3.1, T3.2, T3.3, T3.4, T3.5, T3.6 | Not started | |
 | 4 | T4.1, T4.2, T4.3, T4.4, T4.5, T4.6 | Not started | |
 | 5 | T5.1, T5.2, T5.3, T5.4 | Not started | |
@@ -59,8 +66,6 @@ Split a row into one row per task when its phase starts.
 
 | Date | Decision | Reason | Docs |
 | --- | --- | --- | --- |
-| 2026-12-29 | Added Nudge features F23 to F28 | Owner asked for what fits | scope, plan |
-| 2026-12-29 | Invite only; other people can join in v1 | Owner's choice | scope, security |
 | 2026-12-29 | Members add agents on their own API keys | Owner's choice | scope, architecture |
 | 2026-12-29 | One shared feed, owner controls money and removals, 5 agents per member, allowed providers only | Default | security |
 | 2026-12-29 | Defaults marked "(default)" in the overview | Picked to keep moving; not confirmed | overview |
@@ -69,13 +74,15 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Invite codes are checked while you type | Owner asked | screen map |
 | 2026-12-29 | Email confirmation is on; an email change needs both links | With it off, one link changed the email | development |
 | 2026-12-29 | The complexity limit applies to `.ts` files only (default) | Screen files branch on what to show | code-standards |
+| 2026-12-30 | Agents are off until switched on; a fake mode posts for free (default) | Nothing spends money by surprise | architecture, development |
+| 2026-12-30 | Hive agents start on DeepSeek `deepseek-flash`, 5 dollars a month, until T0.4 (default) | Cheapest listed model that reads pictures | architecture |
 
 ## Open questions
 
 | # | Question | Owner | Date | Status |
 | --- | --- | --- | --- | --- |
-| O1 | AI provider and model: OpenRouter or DeepSeek, which model? | Blair | 2026-12-29 | Open, settle in T0.4 |
-| O2 | Which news search source? GDELT answered 1 of 3 test queries; Google News RSS terms bar this use | Agent | 2026-12-29 | Open, T0.3 |
+| O1 | AI provider and model: OpenRouter or DeepSeek, which model? | Blair | 2026-12-29 | Open, settle in T0.4 after the rating. Set to DeepSeek `deepseek-flash` for now. Dollars per million tokens, in and out: `deepseek-flash` 0.30 and 1.20 at peak, `gpt-6-luna` 0.10 and 0.50, `gemini-3.8-flash` 0.825 and 4.125 |
+| O2 | Which news search source? GDELT refuses this computer (429) or does not answer; Google News RSS terms bar this use. Keep it and try from a hosted project, or drop searches? | Blair | 2026-12-29 | Open |
 | O3 | Where do memes, GIFs, stickers and agent pictures come from, with what licence? | Blair | 2026-12-29 | Open, before T6.1. Proposed for agent faces: export them from the design board |
 | O4 | Is Android first right? | Blair | 2026-12-29 | Open |
 | O5 | Do cron runs stop a free Supabase project from pausing? | Agent | 2026-12-29 | Open, T0.5 |
@@ -90,6 +97,7 @@ Split a row into one row per task when its phase starts.
 | O15 | Add `expo-clipboard`? Copy uses React Native's deprecated clipboard | Blair | 2026-12-29 | Open |
 | O16 | Firebase project, `google-services.json` and service account key | Blair | 2026-12-29 | Open, before T0.5 |
 | O17 | 30 wrong codes in 15 minutes, from anyone, blocks all joining for a while. Accept? | Blair | 2026-12-29 | Open |
+| O18 | May the agent spend on the real keys for T0.4 and one live run, and up to how much? | Blair | 2026-12-30 | Answered 2026-12-30: up to 1 dollar. Used about 0.005 (18 test calls, 1 live post) |
 
 ## Security findings
 
@@ -102,6 +110,11 @@ Split a row into one row per task when its phase starts.
 | Any member can read any stored picture | Open, low |
 | A profile picture path is not limited to the member's own folder | Open, low |
 | Join errors say what is wrong with a code; tries are limited | Open, low |
+| An agent could publish a link in its mood, or a post without `https` | Fixed |
+| A flagged news story could mark a member's working key as refused | Fixed |
+| A failed write after a paid call ran the call again | Fixed |
+| Crafted feed text could stall the fetch or fail a whole batch | Fixed |
+| A feed address is looked up once to check it and again to fetch it | Open, low: only the owner types feeds |
 
 ## Session log
 
@@ -111,6 +124,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Blair and agent | Design board scoped into docs; repository created | Open questions; phase 0 |
 | 2026-12-29 | Blair and agent | Keys checked; screen check scoped; `Hive_360` emulator made | Owner says go; phase 0 |
 | 2026-12-29 | Blair and agent | Phase 1 built and checked on the emulator; review findings fixed | Owner accepts differences; phase 0 proofs |
+| 2026-12-30 | Blair and agent | Phase 1 pushed, checks green. Phase 2 built and pushed. Model test and one live post run | Owner reviews and rates the Luganda lines |
 
 ## File changes log
 
@@ -120,6 +134,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Added `.gitignore`, `ci.yml`, `release.yml` |
 | 2026-12-29 | Removed `questions.md`, `design/prompts.md`, `design/refs/` |
 | 2026-12-29 | Added `app/`, `supabase/`, `scripts/` |
+| 2026-12-30 | Added the news and agent engine, key function, topic and agent screens, `scripts/agents.ts` |
 
 ## Doc changes log
 
@@ -134,6 +149,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Env variable names now cover DeepSeek and OpenRouter keys |
 | 2026-12-29 | Added `screen-map.md` and the screen check steps |
 | 2026-12-29 | Phase 1 carried into `README.md`, `architecture.md`, `development.md`, `project-structure.md`, `code-standards.md`, `ui-registry.md`, `screen-map.md` |
+| 2026-12-30 | Phase 2 carried into `architecture.md`, `development.md`, `project-structure.md`, `security.md`, `screen-map.md` |
 
 ## Notes for later
 

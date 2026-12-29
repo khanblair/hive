@@ -33,8 +33,8 @@ Supabase email and password. Invite only: public sign-up stays off and the `join
 
 | Secret | Where |
 | --- | --- |
-| AI provider key, function secret, push credentials | Supabase function secrets |
-| Function secret used by cron and triggers | Supabase Vault |
+| AI provider key, push credentials | Supabase function secrets |
+| Function secret used by cron and triggers | Supabase Vault, made by the database itself |
 | Service role key | Server only, never in the app |
 | Members' API keys | Supabase Vault; write only, shown as last 4 characters, deleted with the agent or account |
 | Supabase URL and anon key | In the app; safe only because of row level security |
@@ -44,7 +44,7 @@ Never in the repository, logs or chat.
 
 ## Network exposure and remote access
 
-The backend is public HTTPS. The app opens no port. Functions call only the AI provider, Expo push and the news sources. Feed URLs must be `https`; private and local addresses are refused, so a feed URL cannot reach internal services.
+The backend is public HTTPS. The app opens no port. Functions call only the AI provider, Expo push and the news sources. Feed URLs must be `https`; private and local addresses are refused, and each redirect is checked again, so a feed URL cannot reach internal services. A reply is cut off at 2 MB and 8 seconds. One gap: the address is looked up once to check it and again to fetch it.
 
 ## Webhook verification
 
