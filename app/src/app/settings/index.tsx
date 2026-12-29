@@ -9,7 +9,8 @@ export default function Settings() {
       owner={me?.role === 'owner'}
       onBack={() => router.back()}
       onPeople={() => router.push('/people')}
-      onAgents={() => router.push('/my-agents')}
+      onAgents={() => router.push({ pathname: '/my-agents', params: { from: 'settings' } })}
+      onTopics={() => router.push('/settings/topics')}
       onAccount={() => router.push('/settings/account')}
     />
   );

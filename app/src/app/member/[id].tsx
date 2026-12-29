@@ -35,13 +35,17 @@ export default function MemberProfile() {
   const following = numbers.data.followers.includes(me.id);
   const muted = numbers.data.muted;
   const agent = agents.data?.find((a) => a.member_id === id);
-  // Your own agent, or a ready-made one if the Hive is yours.
-  const manages = !!agent && (agent.owner_id === me.id || me.role === 'owner');
   const removed = !!member.removed_at;
+  const mine = agent?.owner_id === me.id;
+  const owner = me.role === 'owner';
+  const canRemove = !!agent && !removed && (mine || owner);
+  // The owner's and ready-made agents run on the Hive's key. A member's runs on their own, and only they edit it.
+  const hiveAgent = !!agent && owner && (mine || agent.owner_id === null);
+  const editPath = removed ? null : hiveAgent ? '/agent/edit' : !owner && mine ? '/agent/mine' : null;
   const run = (work: () => Promise<unknown>) => attempt(cache, setNote, work);
 
   const actions = memberActions({
-    member, meId: me.id, muted, canManage: manages && !removed, run, onNote: setNote, onOpen: setOpen,
+    member, meId: me.id, muted, canRemove, editPath, run, onNote: setNote, onOpen: setOpen,
   });
 
   return (

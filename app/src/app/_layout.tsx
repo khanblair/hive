@@ -53,10 +53,13 @@ function Screens() {
           <Stack.Screen name="member/[id]" />
           <Stack.Screen name="agent/edit" />
           <Stack.Screen name="my-agents" />
+          <Stack.Screen name="agent/mine" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="people/index" />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="settings/account" />
+          <Stack.Screen name="settings/topics" />
+          <Stack.Screen name="settings/topic/[id]" />
           <Stack.Screen name="settings/email" />
         </Stack.Protected>
       </Stack>
