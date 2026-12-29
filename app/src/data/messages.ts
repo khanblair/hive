@@ -1,0 +1,28 @@
+// What the person reads when something goes wrong.
+
+const known: Record<string, string> = {
+  code_unknown: 'No invite has this code. Check it with whoever sent it.',
+  code_used: 'This code was already used. Ask for a new one.',
+  code_ended: 'This code has ended. Ask for a new one.',
+  name_taken: 'Someone already has this name.',
+  email_taken: 'This email already has an account.',
+  bad_request: 'Check what you typed and try again.',
+  too_many: 'Too many tries. Wait 15 minutes.',
+  offline: 'No connection. Check your internet and try again.',
+  invalid_credentials: 'Email or password is wrong. Try again, or reset the password.',
+  weak_password: 'Use at least 8 characters.',
+  same_password: 'Use a password you have not used here.',
+};
+
+export const message = (code: string | undefined | null): string =>
+  (code && known[code]) || 'Something went wrong. Try again.';
+
+/** Errors from the auth and database clients, turned into the same words. */
+export function messageFor(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return message(null);
+  const { code, name, message: text } = error as { code?: string; name?: string; message?: string };
+  // The database says a unique name is taken with this code.
+  if (code === '23505') return message('name_taken');
+  if (name === 'AuthRetryableFetchError' || /network request failed/i.test(text ?? '')) return message('offline');
+  return message(code);
+}
