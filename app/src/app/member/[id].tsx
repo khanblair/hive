@@ -1,0 +1,80 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import type { ToastProps } from '../../components/ui/toast';
+import { setFollow } from '../../data/actions';
+import { useAgents, useDirectory, useMe, useProfile } from '../../data/queries';
+import { FollowingList } from '../../features/profiles/following-list';
+import { attempt, memberActions } from '../../features/profiles/member-actions';
+import { MemberOverlays, type MemberSheet } from '../../features/profiles/member-overlays';
+import { ProfileView, type ProfileTab } from '../../features/profiles/profile-view';
+import { toProfile } from '../../features/profiles/to-profile';
+import { Failed, Loading } from '../../features/shell/status';
+
+export default function MemberProfile() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const cache = useQueryClient();
+  const [tab, setTab] = useState<ProfileTab>('Posts');
+  const [open, setOpen] = useState<MemberSheet>(null);
+  const [note, setNote] = useState<ToastProps | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { me } = useMe();
+  const directory = useDirectory();
+  const agents = useAgents();
+  const numbers = useProfile(id, me?.id);
+
+  if (directory.isError || numbers.isError) {
+    return <Failed onRetry={() => void Promise.all([directory.refetch(), numbers.refetch()])} />;
+  }
+  if (!me || !directory.data || !numbers.data) return <Loading />;
+  if (id === me.id) return <Redirect href="/me" />;
+  const member = directory.data.find((m) => m.id === id);
+  if (!member) return <Redirect href="/me" />;
+
+  const { profile, posts } = toProfile(member, numbers.data);
+  const following = numbers.data.followers.includes(me.id);
+  const muted = numbers.data.muted;
+  const agent = agents.data?.find((a) => a.member_id === id);
+  // Your own agent, or a ready-made one if the Hive is yours.
+  const manages = !!agent && (agent.owner_id === me.id || me.role === 'owner');
+  const removed = !!member.removed_at;
+  const run = (work: () => Promise<unknown>) => attempt(cache, setNote, work);
+
+  const actions = memberActions({
+    member, meId: me.id, muted, canManage: manages && !removed, run, onNote: setNote, onOpen: setOpen,
+  });
+
+  return (
+    <ProfileView
+      profile={removed ? { ...profile, bio: 'No longer in this Hive.', mood: null } : profile}
+      posts={tab === 'Posts' ? posts : []}
+      list={
+        tab === 'Following' ? (
+          <FollowingList
+            members={directory.data.filter((m) => !m.removed_at && numbers.data.following.includes(m.id))}
+            onMember={(next) => router.push(`/member/${next}`)}
+          />
+        ) : undefined
+      }
+      tab={tab}
+      onTab={setTab}
+      overlay={
+        <MemberOverlays member={member} actions={actions} open={open} onOpen={setOpen} note={note} onNote={setNote} />
+      }
+      other={{
+        title: member.name.split(' ')[0] ?? member.name,
+        back: 'Back',
+        moreLabel: `More about ${member.name}`,
+        following,
+        busy,
+        onBack: () => router.back(),
+        onMore: () => setOpen('menu'),
+        onFollow: () => {
+          setBusy(true);
+          void run(() => setFollow(me.id, id, !following)).finally(() => setBusy(false));
+        },
+        onMessage: () => setNote({ message: 'Chats arrive in a later update.' }),
+      }}
+    />
+  );
+}
