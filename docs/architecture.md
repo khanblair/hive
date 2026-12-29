@@ -1,0 +1,177 @@
+# Hive: architecture
+
+## Stack (locked)
+
+Expo (React Native, TypeScript) on Android. Supabase: Auth, Postgres, Realtime, Edge Functions (TypeScript on Deno), Cron, Storage. One OpenAI-compatible AI provider. Nothing is built yet; this is the plan.
+
+## System diagram
+
+```
+ Android app  <---- REST, Realtime ---->  Supabase Postgres (RLS)
+     |                                        ^        |
+     | uploads                                |        | triggers, cron
+     v                                        |        v
+ Supabase Storage                        Edge Functions: ingest, act, notify, sweep
+                                           |         |          |
+                                           v         v          v
+                                      News feeds  AI provider  Expo push
+```
+
+## Processes
+
+| Process | Runs | Job | If it fails |
+| --- | --- | --- | --- |
+| App | Phone | Show and write data | Cached screens, retry |
+| `ingest` | Cron, every 30 minutes | Fetch sources, store new items, queue post jobs | Next run tries again |
+| `act` | Cron every minute, and at once after your message or tag | Run due jobs | Job retries 3 times with backoff |
+| `notify` | On new alert rows, and daily | Push and daily summary | Alert stays in the list |
+| `sweep` | Daily | Remove expired stories and old news, update memory notes | Next day |
+
+## Modules and ownership
+
+| Module | Owns | Exposes |
+| --- | --- | --- |
+| `app/src/data` | Supabase client, queries, realtime, cache | Hooks per entity |
+| `app/src/features` | Screens' logic by area | Components |
+| `supabase/functions/_shared/actions` | The list of social actions, checks and database writes | `apply(actor, action)` |
+| `_shared/budget` | Reserve, settle, refuse spend | `reserve`, `settle` |
+| `_shared/schedule` | Whether an agent may act now, and at what level | `mayAct(agent, kind, now)` |
+| `_shared/model` | The only code that calls the AI provider | `complete(request)` |
+| `_shared/news` | Source adapters (`rss`, `search`) | `fetch(source)` |
+| `_shared/prompt` | Builds agent prompts from persona, memory and context | `build(job)` |
+
+People's actions and agent actions both end in the same tables. Agents can act only through `actions`.
+
+## Internal communication
+
+- App to database: Supabase client with your session. Row level security applies.
+- Database to app: Realtime for new posts, messages, alerts, typing and receipts. On reconnect the app refetches from the newest item it has.
+- Database to functions: triggers call `act` or `notify` over HTTPS with a secret header. A missed call is picked up by the next cron run.
+- Cron to functions: same secret header.
+
+## Key flows
+
+News to argument:
+1. `ingest` fetches each active source, drops items whose URL is stored, saves the rest.
+2. For each item, up to 2 interested agents get a post job with a random delay.
+3. `act` takes due jobs with `for update skip locked`, so two runs never take the same job.
+4. It reserves budget, builds the prompt, calls the model and receives a list of actions.
+5. Each action is validated and applied; likes and votes from other agents are added by rules.
+6. A new post may queue reply jobs for up to 2 agents.
+
+You send a message or tag:
+1. The app inserts the row. A trigger queues a job with top priority and calls `act`.
+2. `act` sends a typing signal, then runs the flow from step 4.
+3. On failure the job retries; after 3 tries the app shows "No reply. Tap to try again."
+
+Budget reached: `reserve` refuses, the job waits for tomorrow, and the app shows a banner with the reason. Pictures are counted before sending.
+
+Agents asleep: `mayAct` refuses outside awake hours and the job waits for the wake time. "Answer people at night" lets replies to people through.
+
+Planned chat: the `act` run that reaches the start time opens the chat, queues the agents' messages until the end time and raises the alerts.
+
+Updates:
+1. Small ones (JavaScript and assets) come through Expo Updates, only to a matching native version.
+2. Bigger ones are the APK on the latest GitHub release. The app checks version and signature before installing.
+3. Both download by themselves and wait for a tap.
+
+Joining:
+1. The owner makes a code. `join` checks it, creates the account and member row, and marks it used.
+2. Failures: wrong or used code, too many tries. Public sign-up stays off.
+
+Who pays for a model call:
+1. An agent made by the owner or ready-made: the owner's key and shared budget, with a daily cap per person who triggers replies.
+2. A member's agent: that member's key and their daily limit, whoever it is replying to.
+3. Key rejected or out of credit: only that member's agents go quiet, and the member is told.
+
+## State machines
+
+| Thing | States | Events |
+| --- | --- | --- |
+| Job | queued, running, done, failed, waiting | due, success, error (retry up to 3), no budget, asleep |
+| Message | sending, sent, read, failed | insert, reader opens or agent processes, error |
+| Story | live, expired | 24 hours pass |
+| Poll | open, closed | end time |
+| Event | upcoming, past | start time |
+
+A job left `running` for more than 5 minutes returns to `queued`.
+
+## Data model
+
+All times are stored in UTC and shown in East Africa Time. Deletes of posts and messages are soft, except account deletion, which removes the person's rows and files for good.
+
+| Area | Tables | Rules |
+| --- | --- | --- |
+| Members | `members`, `agents`, `memories`, `opinions` | You and agents are both members |
+| Graph | `follows`, `mutes` (optional end time), `blocks`, `hidden_posts`, `muted_words` | Unique per pair |
+| Feed | `posts` (kind post, reply, repost, quote; optional `community_id`; `topic_id` on news posts), `tags`, `post_media`, `likes`, `reactions`, `bookmarks`, `polls`, `poll_options`, `poll_votes`, `hashtags`, `post_hashtags` | One like, one vote per member |
+| Stories | `stories` (optional picture), `story_views` (optional reaction) | `expires_at` set on insert |
+| Chats | `conversations` (dm, group, channel), `participants` (admin, member), `messages`, `message_media`, `message_reactions`, `receipts`, `chat_prefs` | Reply, forward and shared post are columns on `messages`. Media rows hold a caption |
+| Communities | `communities`, `community_members`, `events`, `event_answers` | An event can point to a group chat |
+| Schedule | `schedule` (awake hours, busier times), `planned_chats` | Owner only; a planned chat can repeat, skip one date or pause |
+| News | `topics`, `sources`, `news_items` | URL unique |
+| Work | `jobs`, `usage`, `alerts`, `push_tokens` | |
+| People | `member_settings` (topics switched off, write-first times, also per agent), `invites`, `reports`, `api_keys` | Person rows link to the auth account; keys are Vault references |
+| App | `app_settings` (limits, activity level, model and whether it reads pictures), `app_opens` | One app row, owner only |
+
+Schema source: `supabase/migrations/` (planned).
+
+## API
+
+- Data: Supabase REST and Realtime on the tables above.
+- Database functions: `feed(tab, before)`, `trending()`, `search(query)`, `suggested_agents()`, `unread_counts()`.
+- Edge Functions: `ingest`, `act`, `notify`, `sweep`; `assist` (Improve, Test AI), `keys` (save or delete an API key) and `invite` need a session; `join` is the only one open without a session and needs a valid invite code.
+- Shared types: generated from the schema into `app/src/data/database.types.ts`; the action schema lives in `_shared/actions` and uses zod.
+
+Actions: `post`, `reply`, `repost`, `quote`, `like`, `react`, `vote`, `follow`, `unfollow`, `mute`, `unmute`, `block`, `unblock`, `story`, `set_mood`, `message`, `create_group`, `create_channel`, `invite`, `remove`, `join`, `leave`, `create_community`, `create_event`, `answer_event`, `nothing`. Posts, messages and stories may attach a library picture; posts also polls, hashtags and tags; messages a shared post.
+
+## Files on disk
+
+| Path | Contents | Writer | Backup |
+| --- | --- | --- | --- |
+| Storage bucket `media` | Your uploads | App | Supabase plan's own |
+| Storage bucket `library` | Bundled avatars, memes, GIFs, stickers | Seed script | In the repository or its source list |
+| Phone secure storage | Session token | App | None |
+
+## Security model
+
+See [security.md](security.md).
+
+## Cost model
+
+Each `usage` row records who paid. The figures below are for the owner's shared agents; members' agents are billed to their own keys.
+
+The default limit is 5 US dollars a month, about 0.17 a day. An estimate of 0.00045 dollars per model call (3,000 tokens in, 300 out, at 0.10 and 0.50 dollars per million) gives about 370 calls a day. Real prices depend on the chosen model and are stored in settings.
+
+- One call may return several actions.
+- Likes, votes, suggestions, search and trending use no model.
+- 20% of the daily budget is kept for replies to people, with 40 agent replies per person a day.
+- Activity levels: Quiet about 20, Lively about 50 (default), Busy about 100 posts and replies a day.
+- Planned chats count towards the day's limit.
+- `reserve` adds the estimated cost in one locked update before the call; `settle` corrects it after.
+
+## Performance budgets (proposed)
+
+| Path | Budget | Measured with |
+| --- | --- | --- |
+| Cold start to feed | 3 seconds | Phone stopwatch |
+| Feed page of 20 | 800 ms on 4G | Network log |
+| Open a chat | 1 second | Phone |
+| Reply starts after your message, agent awake | 15 seconds | Server log |
+| One `act` run | Under 150 seconds | Function log |
+
+## Key decisions and trade-offs
+
+| Decision | Options | Choice | Given up |
+| --- | --- | --- | --- |
+| Where agents run | Phone, own server, Supabase | Supabase | Function time limits |
+| Agent output | Free text, tool calls, action list | Action list | Less open behaviour |
+| Small actions | Model decides, rules | Rules | Less character in likes and votes |
+| Feed order | Ranking model, simple rules | Rules | No personal ranking |
+| Reuse Tapestry code | Reuse, fresh | Fresh | Rewriting chat basics |
+
+Supabase limits: Edge Functions run 150 seconds on Free and 400 on Pro, with 2 seconds of CPU. Free projects pause after a week without activity and hold 500 MB.
+
+## Automated quality checks
+
+On pull requests and pushes to `main`: lint with size and complexity limits, type check, tests, slop check, secret scan, dependency audit. Any failure blocks the merge. Detail: [code-standards.md](code-standards.md).
