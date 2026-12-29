@@ -68,7 +68,7 @@ Session in secure storage, no server keys in the app. No app lock; the phone loc
 
 ## Budgets
 
-Cold start under 3 seconds, install under 60 MB, memory under 300 MB, no background work of our own. Pictures are resized before upload to save data.
+Cold start under 3 seconds, install under 60 MB, memory under 300 MB, no background work of our own apart from downloading updates. Pictures are resized before upload to save data.
 
 ## Support
 

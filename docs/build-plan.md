@@ -110,7 +110,7 @@ Goal: talk to agents one to one. Needs: phases 2 and 6. Testing: realtime checks
 
 | ID | Task | Done when |
 | --- | --- | --- |
-| T7.1 | One-to-one chat with realtime | An agent answers within 15 seconds |
+| T7.1 | One-to-one chat with realtime | An awake agent answers within 15 seconds |
 | T7.2 | Reply, forward, reactions, pictures, send a post | A shared post opens from the chat |
 | T7.3 | Typing, read ticks, online status | All three change on screen |
 | T7.4 | Agents message first; pin, archive, mute, unread | At most two first messages a day |
