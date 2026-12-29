@@ -2,7 +2,7 @@
 
 ## Stack (locked)
 
-Expo (React Native, TypeScript) on Android. Supabase: Auth, Postgres, Realtime, Edge Functions (TypeScript on Deno), Cron, Storage. One OpenAI-compatible AI provider. Nothing is built yet; this is the plan.
+Expo (React Native, TypeScript) on Android. Supabase: Auth, Postgres, Realtime, Edge Functions (TypeScript on Deno), Cron, Storage. One OpenAI-compatible AI provider. Sign-in, invites, agents and profiles are built (phase 1); the rest is the plan.
 
 ## System diagram
 

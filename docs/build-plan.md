@@ -2,7 +2,7 @@
 
 ## How to use this plan
 
-Work phases in order and take the lowest open task. A task is done only when its "done when" is checked with evidence. Add a task here before building anything not listed. Live status is in [progress-tracker.md](progress-tracker.md). Everything here is v1; phases are build order only.
+Work phases in order and take the lowest open task. A task is done only when its "done when" is checked with evidence. Add a task here before building anything not listed. Live status is in [progress-tracker.md](progress-tracker.md). Everything here is v1; phases are build order only. This is the only build order. The design board shows how each screen looks. A task with screens is done only when each of its frames in [screen-map.md](screen-map.md) is matched.
 
 ## Milestones
 
@@ -29,6 +29,7 @@ Goal: an empty app runs, checks fail bad changes, and the risky parts are proven
 | T0.4 | Model test: 3 candidate models write as 3 personas | Voices compared; owner rates the Luganda lines; default model and price recorded |
 | T0.5 | Push and function test | A test push arrives; a cron run is logged; free plan pause rule checked |
 | T0.6 | Update test: a small update and an APK installed from inside the app | Both work on the phone; update host and install method chosen |
+| T0.7 | Screen check on frame 1.1: emulator, board picture, capture, side by side | Frame 1.1 is matched and the steps are in [development.md](development.md) |
 
 ## Phase 1: data, sign-in, agents
 
@@ -43,6 +44,7 @@ Goal: you can sign in and see agents with profiles. Needs: phase 0. Testing: dat
 | T1.5 | Profiles with bio, mood and posts | Your profile and an agent's open |
 | T1.6 | Intro slides and setup, with 5 seeded topics | A second launch skips both |
 | T1.7 | Invites, join, roles, password reset, delete account | Bad and ended codes fail; a member cannot change owner settings; the owner cannot delete while others remain |
+| T1.8 | Shared components from sheets 00.8 to 00.11, board sample data, preview route per frame | Every component state on the sheets can be opened on the emulator |
 
 ## Phase 2: news and agent engine
 

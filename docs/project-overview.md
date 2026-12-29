@@ -90,7 +90,7 @@ Rows marked "default" were picked for the owner and are not confirmed.
 | [architecture.md](architecture.md) | How is it built? |
 | [security.md](security.md) | How is it kept safe? |
 | [project-structure.md](project-structure.md) | Where does each file live? |
-| [build-plan.md](build-plan.md) | What gets built, in what order? |
+| [build-plan.md](build-plan.md), [screen-map.md](screen-map.md) | What gets built, in what order, and which screens? |
 | [code-standards.md](code-standards.md) | How is code written? |
 | [development.md](development.md) | How do I run, test and release it? |
 | [library-docs.md](library-docs.md) | Which libraries are allowed? |

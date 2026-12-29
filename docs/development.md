@@ -1,7 +1,5 @@
 # Hive: development
 
-Nothing is built yet. Commands below are planned and must be corrected once the project exists.
-
 ## Required tools
 
 | Tool | Minimum | Check |
@@ -10,7 +8,7 @@ Nothing is built yet. Commands below are planned and must be corrected once the 
 | bun | 1.3 | `bun --version` |
 | Supabase CLI | set at install | `supabase --version` |
 | Docker (for local Supabase) | any current | `docker version` |
-| Deno | set at install | `deno --version` |
+| Deno | 2 | `deno --version` |
 | EAS CLI | 28.5 | `eas --version` |
 | Android SDK and JDK | JDK 21 | `adb version` |
 
@@ -20,8 +18,10 @@ Nothing is built yet. Commands below are planned and must be corrected once the 
 2. `cd app && bun install`
 3. `supabase start` (prints the local URL and keys).
 4. `supabase db reset` (applies migrations and seed).
-5. Copy both `.env.example` files and fill them in.
-6. `npx expo run:android` (builds and installs a development app).
+5. Copy `app/.env.example` to `app/.env` and `supabase/functions/.env.example` to `supabase/functions/.env`, and fill them in.
+6. `cd app && bunx expo run:android` (builds and installs a development app). Set `ANDROID_HOME` first: a clean prebuild removes `android/local.properties`.
+7. `bun scripts/owner-code.ts` from the repository root prints the first owner's invite code.
+8. On an emulator, run `adb reverse tcp:8081 tcp:8081` and `adb reverse tcp:54321 tcp:54321` so the app reaches Metro and Supabase.
 
 ## Workspace layout
 
@@ -29,7 +29,7 @@ See [project-structure.md](project-structure.md).
 
 ## Dev mode
 
-`bunx expo start --dev-client` in `app/` serves on port 8081. `supabase functions serve` runs the functions locally. On a real phone, point the app at the computer's network address or at a hosted development project.
+`bunx expo start --dev-client` in `app/` serves on port 8081. `supabase start` also runs the functions. After editing one, run `docker restart supabase_edge_runtime_hive`, because reload is not reliable. Reset mail lands in Mailpit at `http://127.0.0.1:54324`. On a real phone, point the app at the computer's network address or at a hosted development project.
 
 ## Environment variables
 
@@ -37,24 +37,24 @@ See [project-structure.md](project-structure.md).
 | --- | --- | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | app | Project address | Yes |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app | Public key | Yes |
-| `AI_BASE_URL` | functions | Provider address | Yes |
-| `AI_API_KEY` | functions | Provider key | Yes |
+| `DEEPSEEK_API_KEY` | functions | DeepSeek key | One of the two |
+| `OPENROUTER_API_KEY` | functions | OpenRouter key | One of the two |
 | `FUNCTION_SECRET` | functions, Vault | Allows cron and trigger calls | Yes |
 | `EXPO_ACCESS_TOKEN` | functions | Sending push | For push |
 
-Real values never go in the repository.
+Real values never go in the repository. Server values live in `supabase/functions/.env`, which git ignores. The provider and model are settings, not variables.
 
 ## Real services in dev
 
 Database and functions run locally. News sources are real. The AI provider is faked in tests; for manual runs use a separate key with a low limit.
 
-## Everyday commands (planned)
+## Everyday commands
 
 | Task | Command |
 | --- | --- |
 | Lint, type check | `bun run lint`, `bun run typecheck` |
 | App tests | `bun run test` |
-| Function tests | `deno test supabase/functions` |
+| Function tests | `deno lint supabase/functions`, `deno test --allow-env --allow-read supabase/functions` |
 | Policy tests | `supabase test db` |
 | Slop check | `bun scripts/check-slop.ts` (repository root) |
 | Types from schema | `supabase gen types typescript --local` |
@@ -65,6 +65,28 @@ Builds and `supabase start` can take more than a minute; run them in the backgro
 ## Testing notes
 
 `supabase db reset` restores clean data. A fake model returns fixture replies. To test timing, set a job's run time in the past.
+
+## Screen check
+
+Every screen is compared with its frame on the design board. Frames are listed in [screen-map.md](screen-map.md).
+
+1. Build the screen with the board's sample data on the development-only route `/preview/<slug>` (for example `hive://preview/1-1`).
+2. Board picture: `bun scripts/screen-check.ts unpack` once, then `bun scripts/screen-check.ts refs 1.1`.
+3. Capture: `Hive_360` emulator, animations off, font scale 1, `bun scripts/screen-check.ts shot 1-1`.
+4. `bun scripts/screen-check.ts diff 1-1` compares text positions; `page` builds one side-by-side page. Fix, repeat. Then connect real data and check again.
+
+Component sheets (00.8 to 00.11) are 360 dp columns. Capture them after `adb shell wm density 440`, and run `adb shell wm density reset` before any phone frame.
+
+Pass: same parts, order, text, line wraps, icons and colour tokens; sizes and spacing within 2 dp. Do not score pixel differences, because Chrome and Android draw text and blur differently. Ignore the status bar, gesture bar and rounded corners. The owner's name shows as "Blair" in sample data. The real phone still checks push, haptics, speed and each phase end.
+
+Pictures stay in `design/refs/` (board) and `design/shots/` (emulator), which git ignores.
+
+Emulator, made once: `Hive_360`, Android 36.1 arm64, 1080 x 2340 at 480 dpi, which is the board's 360 x 780 dp.
+
+```
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+"$ANDROID_HOME/emulator/emulator" -avd Hive_360
+```
 
 ## Production builds
 
@@ -81,7 +103,7 @@ Cloud builds start only when the owner asks. Backend: `supabase db push` and `su
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `EXPO_TOKEN` | Repository secret | Token of a robot user on the `khanblair` Expo account |
+| `EXPO_TOKEN` | Repository secret | Token of a robot user on the `khanblair-2` Expo account |
 | `GOOGLE_SERVICES_JSON` | Repository secret | Contents of the Firebase file for push |
 | `EXPO_PUBLIC_SUPABASE_URL` | Repository variable | Project address |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Repository variable | Public key |
@@ -90,7 +112,7 @@ The app config must read the Firebase file path from `GOOGLE_SERVICES_JSON`, wit
 
 ## Signing
 
-EAS creates and keeps the keystore on the `khanblair` account. Keep a copy in a password manager. Push needs a Firebase project and its credentials added to EAS.
+EAS creates and keeps the keystore on the `khanblair-2` account. Keep a copy in a password manager. Push needs a Firebase project and its credentials added to EAS.
 
 ## Versions
 

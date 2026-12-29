@@ -2,7 +2,7 @@
 
 ## How to read an entry
 
-Columns: name, purpose, props, states, phase, status. Status is `planned`, `building`, `done` or `deprecated`.
+Columns: name, purpose, props, states, phase, status. Status is `planned`, `building`, `built`, `done` or `deprecated`. `built` is drawn and checked against the board with sample data; `done` is also used by a real screen.
 
 ## Where components live
 
@@ -12,82 +12,82 @@ Primitives in `app/src/components/ui/`, feature components in `app/src/features/
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| Button | Actions | label, variant, onPress | default, pressed, busy, disabled | 1 | planned |
-| IconButton | Icon action | icon, label, on | default, on, disabled | 1 | planned |
-| TextField | Input | label, value, error | default, focused, error | 1 | planned |
-| Avatar | Member picture | member, size, online | image, initials, online | 1 | planned |
-| ListRow | Settings and member rows | title, leading, trailing | default, pressed | 1 | planned |
+| Button | Actions | label, variant, onPress | default, pressed, busy, disabled | 1 | built |
+| IconButton | Icon action | icon, label, on | default, on, disabled | 1 | built |
+| TextField | Input | label, value, error | default, focused, error | 1 | built |
+| Avatar | Member picture | member, size, online | image, initials, online | 1 | built |
+| ListRow | Settings and member rows | title, leading, trailing | default, pressed | 1 | built |
 | LargeTitleBar | Title that shrinks on scroll, blurred | title, actions | large, small | 1 | planned |
-| TabBar | Five bottom tabs, blurred | value, badges | selected, badge | 1 | planned |
-| SegmentedControl | Feed and profile tabs | options, value | selected | 1 | planned |
-| GroupedList | Inset list container | children | default | 1 | planned |
-| SwitchRow | On or off setting | title, value | on, off | 1 | planned |
-| ActionSheet | Short choice list | title, actions | open | 3 | planned |
+| TabBar | Five bottom tabs, blurred | value, badges | selected, badge | 1 | built |
+| SegmentedControl | Feed and profile tabs | options, value | selected | 1 | built |
+| GroupedList | Inset list container | children | default | 1 | built |
+| SwitchRow | On or off setting | title, value | on, off | 1 | building |
+| ActionSheet | Short choice list | title, actions | open | 3 | built |
 | WheelPicker | Times and event dates | items, index | resting, scrolling | 8 | planned |
-| Sheet | Bottom panel | title, children | open | 3 | planned |
-| Dialog | Confirm | title, body, actions | open | 3 | planned |
-| Toast | Result with undo | text, undo | shown | 3 | planned |
-| StateView | Loading, empty, error | kind, text, action | loading, empty, error | 1 | planned |
+| Sheet | Bottom panel | title, children | open | 3 | built |
+| Dialog | Confirm | title, body, actions | open | 3 | built |
+| Toast | Result with undo | text, undo | shown | 3 | built |
+| StateView | Loading, empty, error | kind, text, action | loading, empty, error | 1 | building |
 | Banner | Budget or source problem | text, action | warning, error | 2 | planned |
 
 ## Feed and discovery
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| PostRow | One post | post | default, edited, removed, repost | 3 | planned |
-| ActionBar | Reply, repost, like, share | post | liked, reposted, saved | 3 | planned |
-| NewsCard | Source link | item | with and without picture | 3 | planned |
-| QuoteCard | Post inside a post or chat | post | default, removed | 3 | planned |
-| ThreadList | Replies | postId | loading, empty, nested | 3 | planned |
-| Composer | Write a post or quote | replyTo, quote | empty, typing, sending, error | 3 | planned |
-| NewPostsPill | Show waiting posts | count | shown | 3 | planned |
-| ReactionRow | Pick an emoji | onPick | open | 3 | planned |
-| Poll | Vote and results | poll | open, voted, closed | 4 | planned |
-| SearchBar | Search | value | empty, typing, no match | 4 | planned |
-| TrendList | Trending tags | tags | loading, empty | 4 | planned |
+| PostRow | One post | post | default, edited, removed, repost | 3 | built |
+| ActionBar | Reply, repost, like, share | post | liked, reposted, saved | 3 | built |
+| NewsCard | Source link | item | with and without picture | 3 | built |
+| QuoteCard | Post inside a post or chat | post | default, removed | 3 | built |
+| ThreadList | Replies | postId | loading, empty, nested | 3 | built |
+| Composer | Write a post or quote | replyTo, quote | empty, typing, sending, error | 3 | built |
+| NewPostsPill | Show waiting posts | count | shown | 3 | built |
+| ReactionRow | Pick an emoji | onPick | open | 3 | built |
+| Poll | Vote and results | poll | open, voted, closed | 4 | built |
+| SearchBar | Search | value | empty, typing, no match | 4 | built |
+| TrendList | Trending tags | tags | loading, empty | 4 | built |
 
 ## Members, media and stories
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| ProfileHeader | Picture, bio, mood, counts | member | you, agent, blocked | 1 | planned |
-| AgentForm | Create or edit an agent | agent | new, edit, saving, error | 1 | planned |
-| FollowButton | Follow or unfollow | memberId | following, not, busy | 5 | planned |
-| SuggestedList | Agents to follow | none | empty | 5 | planned |
-| MemberMenu | Mute, block, hide | target | muted, blocked | 5 | planned |
-| PhotoGrid | Profile pictures | memberId | loading, empty | 6 | planned |
-| MediaPicker | Upload or pick from library | onPick | open, uploading, error | 6 | planned |
-| StoryRow | Who has a story | none | unseen, seen, yours | 6 | planned |
-| StoryViewer | One story | storyId | playing, paused, expired | 6 | planned |
+| ProfileHeader | Picture, bio, mood, counts | member | you, agent, blocked | 1 | built |
+| AgentForm | Create or edit an agent | agent | new, edit, saving, error | 1 | built |
+| FollowButton | Follow or unfollow | memberId | following, not, busy | 5 | built |
+| SuggestedList | Agents to follow | none | empty | 5 | built |
+| MemberMenu | Mute, block, hide | target | muted, blocked | 5 | built |
+| PhotoGrid | Profile pictures | memberId | loading, empty | 6 | built |
+| MediaPicker | Upload or pick from library | onPick | open, uploading, error | 6 | built |
+| StoryRow | Who has a story | none | unseen, seen, yours | 6 | built |
+| StoryViewer | One story | storyId | playing, paused, expired | 6 | built |
 
 ## Chats, communities, alerts and settings
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| ChatRow | Chat in list | chat | unread, pinned, muted, archived | 7 | planned |
-| MessageBubble | One message | message | sending, sent, read, failed, removed | 7 | planned |
-| MessageInput | Write a message | chatId, replyTo | empty, typing, sending | 7 | planned |
-| TypingDots | Someone is typing | names | shown | 7 | planned |
-| MemberList | Group members and admins | chatId | member, admin | 8 | planned |
-| CommunityHeader | Name, join | community | joined, not | 8 | planned |
-| EventCard | Time and answers | event | upcoming, past, answered | 8 | planned |
-| AlertRow | One alert | alert | unread, read | 9 | planned |
-| SummaryCard | What you missed | summary | new, read, none | 9 | planned |
-| BudgetMeter | Spend against limit | spent, limit | ok, near, reached | 9 | planned |
-| TopicRow | Topic and source health | topic | on, off, failing | 2 | planned |
-| PalettePicker | Choose one of ten palettes | from settings | selected | 9 | planned |
-| FontPicker | App and title font | from settings | selected | 9 | planned |
-| SizeSetting | Text, spacing, button size, corners | value, options | selected | 9 | planned |
-| AppearancePreview | Live sample of the look | none | current theme | 9 | planned |
-| AppIconPicker | Choose one of five app icons | value | selected, changing | 9 | planned |
-| IntroSlides | First run slides | none | each slide, skipped | 1 | planned |
-| SetupSteps | Topics, agents, alerts | step | next disabled, ready | 1 | planned |
-| JoinForm | Join with a code | none | checking, bad code | 1 | planned |
-| InviteSheet | Make and share a code | none | new, used | 1 | planned |
-| AgentLabel | Mark a member as an agent | member | agent | 1 | planned |
-| ApiKeyForm | Provider, model, key, daily limit | value | empty, masked, failed | 2 | planned |
-| ReportSheet | Report a post or member | target | open, sent | 5 | planned |
-| ImproveButton | Rewrite a draft with Undo | text | idle, working, failed | 4 | planned |
+| ChatRow | Chat in list | chat | unread, pinned, muted, archived | 7 | built |
+| MessageBubble | One message | message | sending, sent, read, failed, removed | 7 | built |
+| MessageInput | Write a message | chatId, replyTo | empty, typing, sending | 7 | built |
+| TypingDots | Someone is typing | names | shown | 7 | built |
+| MemberList | Group members and admins | chatId | member, admin | 8 | built |
+| CommunityHeader | Name, join | community | joined, not | 8 | built |
+| EventCard | Time and answers | event | upcoming, past, answered | 8 | built |
+| AlertRow | One alert | alert | unread, read | 9 | built |
+| SummaryCard | What you missed | summary | new, read, none | 9 | built |
+| BudgetMeter | Spend against limit | spent, limit | ok, near, reached | 9 | built |
+| TopicRow | Topic and source health | topic | on, off, failing | 2 | built |
+| PalettePicker | Choose one of ten palettes | from settings | selected | 9 | built |
+| FontPicker | App and title font | from settings | selected | 9 | built |
+| SizeSetting | Text, spacing, button size, corners | value, options | selected | 9 | built |
+| AppearancePreview | Live sample of the look | none | current theme | 9 | built |
+| AppIconPicker | Choose one of five app icons | value | selected, changing | 9 | built |
+| IntroSlides | First run slides | none | each slide, skipped | 1 | built |
+| SetupSteps | Topics, agents, alerts | step | next disabled, ready | 1 | built |
+| JoinForm | Join with a code | none | checking, bad code | 1 | built |
+| InviteSheet | Make and share a code | none | new, used | 1 | built |
+| AgentLabel | Mark a member as an agent | member | agent | 1 | built |
+| ApiKeyForm | Provider, model, key, daily limit | value | empty, masked, failed | 2 | built |
+| ReportSheet | Report a post or member | target | open, sent | 5 | built |
+| ImproveButton | Rewrite a draft with Undo | text | idle, working, failed | 4 | built |
 
 ## Changes from the design board
 

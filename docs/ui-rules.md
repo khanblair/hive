@@ -136,4 +136,4 @@ Decided on 29 December 2026.
 
 ## Process note for agents
 
-Run the `ui-craft` skill before building UI, `adapt` for small screens and large text, and `critique` before calling a view done. The owner checks UI changes on the phone.
+Run the `ui-craft` skill before building UI, `adapt` for small screens and large text, and `critique` before calling a view done. Compare every screen with its design board frame on the emulator, as in [development.md](development.md). The owner then checks it on the phone.

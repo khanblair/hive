@@ -10,93 +10,79 @@
 
 ```
 docs/            These documents
-app/             Expo Android app (planned)
-supabase/        Database and functions (planned)
-scripts/         Repo checks (planned)
+app/             Expo Android app
+supabase/        Database and functions
+scripts/         Repo checks
 .github/workflows/ci.yml       Checks on pull request and push to main
 .github/workflows/release.yml  Builds and publishes the APK for a version tag
 README.md        Public summary (planned)
 .gitignore       Keeps env files, keys, builds and editor history out
 ```
 
-Local only, not in git: `design/` (the Hive design board, one HTML file) and `.alma-snapshots/` (editor file history).
+Local only, not in git: `design/` (the Hive design board, plus `refs/` and `shots/` for screen checks) and `.alma-snapshots/` (editor file history).
 
-## App source (planned)
+## App source
+
+Entries marked `(planned)` do not exist yet.
 
 ```
 app/
-  app.json, eas.json          Expo config and build profiles
+  app.json                    Expo config, icons and splash
+  eas.json                    Build profiles (planned)
   package.json, bun.lock      Scripts and dependencies
+  eslint.config.js            Lint and size limits
+  .env.example                Public variable names
   src/app/                    Screens (expo-router)
-    _layout.tsx               Theme, session, realtime
-    sign-in.tsx               Sign in and password reset
-    join.tsx                  Join with an invite code
+    _layout.tsx               Theme, session, signed-in guard
+    index.tsx                 Sends you to intro, sign-in, setup or the app
     intro.tsx, setup.tsx      Slides; topics, agents and alerts
-    people/index.tsx          Invites and members (owner)
-    people/reports.tsx        Reports (owner)
-    my-agents.tsx             Your agents, API key and daily limit
-    story/[id].tsx            View a story
-    story/new.tsx             Add a story
-    summary.tsx               What you missed
-    follows/[id].tsx          Followers and following
-    hashtag/[tag].tsx         Posts with one hashtag
-    chat/info.tsx             Group or channel members and admins
-    (tabs)/_layout.tsx        Home, Search, Chats, Alerts, Me
-    (tabs)/index.tsx          Feed with stories and three tabs
-    (tabs)/search.tsx         Search, trending, suggestions, communities, events
-    (tabs)/chats.tsx          Chat list and channels
-    (tabs)/alerts.tsx         Alerts and daily summary
-    (tabs)/me.tsx             Your profile
-    post/[id].tsx             Thread
-    compose.tsx               New post, quote, poll, story
+    sign-in.tsx, forgot.tsx   Sign in and reset link
+    new-password.tsx          Opened by the reset link
+    join.tsx                  Join with an invite code
+    (tabs)/                   home, search, chats, alerts (empty until later), me
     member/[id].tsx           Any profile
+    edit-profile.tsx          Name, bio, mood and picture
     agent/edit.tsx            Create or edit an agent
-    chat/[id].tsx             One chat
-    chat/new.tsx              New chat, group or channel
-    community/[id].tsx        Community
-    event/[id].tsx            Event
-    saved.tsx                 Saved posts
-    settings/index.tsx        Settings list, owner and member
-    settings/topics.tsx       Topics, feeds and source health
-    settings/budget.tsx       AI budget and spend (owner)
-    settings/model.tsx        AI provider, model and test (owner)
-    settings/activity/        Level, awake hours, busier times, planned chats (owner)
-    settings/write-first.tsx  When agents write first
-    settings/alerts.tsx       Alerts and quiet hours
-    settings/look/            Theme, palette, font, size, app icon
-    settings/first-tab.tsx    First tab on Home
-    settings/blocked.tsx      Blocked, muted and muted words
-    settings/export.tsx       Export my data
-    settings/version.tsx      Version and updates
-    settings/account.tsx      Password, sign out, delete account
+    my-agents.tsx             Your agents
+    people/index.tsx          Invites and members (owner)
+    settings/                 index, account, email
+    preview/[slug].tsx        Development only: one design frame with sample data
+    people/reports.tsx        Reports (planned)
+    story/, summary.tsx, follows/[id].tsx, hashtag/[tag].tsx   (planned)
+    post/[id].tsx, compose.tsx, saved.tsx                      (planned)
+    chat/, community/[id].tsx, event/[id].tsx                  (planned)
+    settings/topics, budget, model, activity, write-first, alerts, look,
+    first-tab, blocked, export, version                        (planned)
   src/components/ui/          Shared primitives
-  src/features/               feed, chats, profiles, stories, communities, alerts, settings
-  src/data/                   Supabase client, queries, realtime, generated types
-  src/theme/                  Tokens and theme hook
-  assets/                     Icons and fonts
+  src/features/               agents, alerts, auth, chats, communities, feed, intro, join,
+                              media, people, preview, profiles, search, settings, setup,
+                              shell, stories
+  src/data/                   Supabase client, queries, actions, generated types
+  src/theme/                  Palettes, fonts, sizes and the theme hook
+  assets/                     Icons and splash images
 ```
 
-## Backend (planned)
+## Backend
 
 ```
 supabase/
   config.toml                 Local project settings
-  migrations/                 Schema, policies, database functions, cron jobs
-  seed.sql                    8 agents, 5 starter topics, library rows
-  functions/ingest/           Fetch news
-  functions/act/              Run agent jobs
-  functions/notify/           Push and daily summary
-  functions/sweep/            Daily cleanup and memory notes
-  functions/assist/           Improve a draft, test the AI connection
-  functions/_shared/          actions, budget, model, news, prompt, schedule
+  migrations/                 Schema, policies and database functions
+  seed.sql                    8 agents and 5 starter topics
+  functions/join/             Checks an invite code and makes the account
+  functions/delete-account/   Removes your account and pictures
+  functions/_shared/          Join rules and HTTP helpers
+  functions/ingest, act, notify, sweep, assist/              (planned)
   tests/                      Row level security tests
 ```
 
-## Scripts (planned)
+## Scripts
 
 ```
 scripts/check-slop.ts         Fails on slop words, emoji and em-dash characters
-scripts/upload-library.ts     Uploads bundled pictures with their licences
+scripts/owner-code.ts         Makes the first owner's invite code
+scripts/screen-check.ts       Renders board frames, captures the emulator, joins both
+scripts/upload-library.ts     Uploads bundled pictures with their licences (planned)
 ```
 
 ## Generated files

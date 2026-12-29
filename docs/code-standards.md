@@ -51,7 +51,7 @@ Budgets are in [architecture.md](architecture.md). Virtualise long lists. Page b
 | File length | 300 lines |
 | Parameters | 4 |
 | Nesting | 3 |
-| Cyclomatic complexity | 10 |
+| Cyclomatic complexity | 10, checked in `.ts` files; in markup every optional prop would count |
 
 Watch for: copied screen logic, a second path that writes posts or messages, model calls outside `_shared/model`, dead code, comments that restate code.
 
