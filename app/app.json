@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Hive",
+    "slug": "hive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F2B544",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.khanblair.hive"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F2B544",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 132,
+          "dark": {
+            "backgroundColor": "#121315",
+            "image": "./assets/splash-icon-dark.png"
+          }
+        }
+      ],
+      "expo-image"
+    ],
+    "scheme": "hive"
+  }
+}
