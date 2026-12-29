@@ -19,3 +19,18 @@ export const asCaller = (request: Request) =>
     auth: { persistSession: false },
     global: { headers: { Authorization: request.headers.get("Authorization") ?? "" } },
   });
+
+export type Admin = ReturnType<typeof admin>;
+
+/** The data of a query, or a thrown error. Only the message is kept. */
+export function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+
+/** True for cron and the database, which send the secret kept in the Vault. */
+export async function fromServer(request: Request, db: Admin): Promise<boolean> {
+  const secret = request.headers.get("x-hive-secret");
+  if (!secret) return false;
+  return check(await db.rpc("check_function_secret", { p_secret: secret })) === true;
+}

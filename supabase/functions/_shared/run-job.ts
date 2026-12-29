@@ -1,0 +1,127 @@
+// One job: who pays, take the money, ask the model, check the answer, write it.
+import { apply, parseActions } from "./actions.ts";
+import { costOf, estimate, release, reserve, settle } from "./budget.ts";
+import { type Admin, check } from "./http.ts";
+import { complete, type Completion, fakeCompletion, type Message, ModelError, replyLimit } from "./model.ts";
+import { buildPrompt, type Persona, type Story } from "./prompt.ts";
+import { isProvider, type ProviderId, providers } from "./providers.ts";
+
+export type Job = { id: string; agent_id: string; news_item_id: string | null; attempts: number };
+
+export type Settings = {
+  model_mode: "off" | "fake" | "live";
+  provider: ProviderId;
+  model: string;
+  price_in: number;
+  price_out: number;
+};
+
+type News = Story & { id: string; topic_id: string | null };
+
+/** What to call with. Null prices mean the member pays their provider directly. */
+type Route = { provider: ProviderId; model: string; key: string; memberPays: boolean };
+
+async function route(db: Admin, agent: string, settings: Settings): Promise<Route | null> {
+  const payer = check(await db.rpc("payer", { p_agent: agent })) as "hive" | "member" | null;
+  if (!payer) return null;
+  if (payer === "hive") {
+    const key = Deno.env.get(providers[settings.provider].env) ?? "";
+    return { provider: settings.provider, model: settings.model, key, memberPays: false };
+  }
+  const row = check(await db.from("api_keys").select("provider, model").eq("agent_id", agent).single()) as { provider: string; model: string };
+  const key = check(await db.rpc("agent_key", { p_agent: agent })) as string | null;
+  if (!key || !isProvider(row.provider)) return null;
+  return { provider: row.provider, model: row.model, key, memberPays: true };
+}
+
+async function persona(db: Admin, agent: string): Promise<Persona> {
+  const [member, details, opinions, recent] = await Promise.all([
+    db.from("members").select("name, mood").eq("id", agent).single(),
+    db.from("agents").select("personality").eq("member_id", agent).single(),
+    db.from("opinions").select("body").eq("member_id", agent).limit(12),
+    db.from("posts").select("body").eq("author_id", agent).order("created_at", { ascending: false }).limit(5),
+  ]);
+  const who = check(member) as { name: string; mood: string | null };
+  return {
+    name: who.name,
+    mood: who.mood,
+    personality: (check(details) as { personality: string }).personality,
+    opinions: (check(opinions) as { body: string }[]).map((o) => o.body),
+    recent: (check(recent) as { body: string }[]).map((p) => p.body),
+  };
+}
+
+async function newsFor(db: Admin, id: string | null): Promise<News | null> {
+  if (!id) return null;
+  return check(await db.from("news_items").select("id, topic_id, title, snippet, publisher").eq("id", id).single()) as News;
+}
+
+type Patch = { state: "done" | "failed" | "queued" | "waiting"; last_error?: string; run_at?: string; attempts?: number };
+
+async function finish(db: Admin, job: Job, patch: Patch) {
+  check(await db.from("jobs").update({ ...patch, locked_at: null }).eq("id", job.id));
+}
+
+/** Tries again twice more, waiting longer each time. */
+const retry = (job: Job, reason: string): Patch =>
+  job.attempts >= 3
+    ? { state: "failed", last_error: reason }
+    : { state: "queued", last_error: reason, run_at: new Date(Date.now() + job.attempts * 120_000).toISOString() };
+
+/** The money taken for a call that failed: returned unless the provider may have charged. */
+async function failed(db: Admin, job: Job, usage: number, to: Route, error: ModelError) {
+  if (error.kind === "unknown") await settle(db, usage, 0, 0, null);
+  else await release(db, usage);
+  if (error.kind === "key_refused" && to.memberPays) {
+    check(await db.from("api_keys").update({ broken_since: new Date().toISOString() }).eq("agent_id", job.agent_id));
+  }
+  const final = error.kind === "key_refused" || error.kind === "rejected";
+  await finish(db, job, final ? { state: "failed", last_error: error.message } : retry(job, error.message));
+}
+
+async function ask(to: Route, settings: Settings, messages: Message[]): Promise<Completion> {
+  if (settings.model_mode === "fake") return fakeCompletion(messages);
+  return await complete(providers[to.provider], to.key, to.model, messages);
+}
+
+async function act(db: Admin, job: Job, news: News | null, text: string) {
+  const { actions, refused } = parseActions(text);
+  for (const action of actions) {
+    const done = await apply(db, job.agent_id, action, { newsItem: news?.id ?? null, topic: news?.topic_id ?? null });
+    if (!done) refused.push(`${action.type}_refused`);
+  }
+  await finish(db, job, { state: "done", last_error: refused.join(", ").slice(0, 120) || undefined });
+}
+
+export async function runJob(db: Admin, job: Job, settings: Settings) {
+  const to = await route(db, job.agent_id, settings);
+  if (!to) return finish(db, job, { state: "failed", last_error: "nobody pays for this agent" });
+  const news = await newsFor(db, job.news_item_id);
+  const messages = buildPrompt(await persona(db, job.agent_id), news);
+  const prices = { priceIn: Number(settings.price_in), priceOut: Number(settings.price_out) };
+
+  const usage = await reserve(db, job.agent_id, to.memberPays ? 0 : estimate(prices, messages, replyLimit(providers[to.provider], to.model)), to.model);
+  if (usage === null) {
+    const midnight = check(await db.rpc("next_midnight")) as string;
+    return finish(db, job, { state: "waiting", run_at: midnight, attempts: job.attempts - 1, last_error: "over today's limit" });
+  }
+  check(await db.from("jobs").update({ usage_id: usage }).eq("id", job.id));
+
+  let answer: Completion;
+  try {
+    answer = await ask(to, settings, messages);
+  } catch (error) {
+    if (error instanceof ModelError) return failed(db, job, usage, to, error);
+    throw error;
+  }
+  const cost = to.memberPays ? 0 : costOf(prices, answer.tokensIn, answer.tokensOut);
+  // A fake call is free, and no usage from a provider means the estimate stands.
+  await settle(db, usage, answer.tokensIn, answer.tokensOut, settings.model_mode === "fake" || answer.tokensIn > 0 ? cost : null);
+  try {
+    await act(db, job, news, answer.text);
+  } catch (error) {
+    // The call is paid for, so trying again would pay twice.
+    console.error("answer not saved:", job.id, (error as { message?: string }).message ?? "unknown");
+    await finish(db, job, { state: "failed", last_error: "could not save the answer" });
+  }
+}
