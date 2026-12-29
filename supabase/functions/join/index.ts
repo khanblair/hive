@@ -1,12 +1,10 @@
 // The only way an account is made. Public sign-up is off.
-import { admin, json } from "../_shared/http.ts";
+import { type Admin, admin, json } from "../_shared/http.ts";
 import {
   joinError, type JoinError, maxFailed, maxTries, parseJoin, statusFor, windowMinutes,
 } from "../_shared/join-rules.ts";
 
 const refuse = (error: JoinError) => json({ error }, statusFor(error));
-
-type Admin = ReturnType<typeof admin>;
 
 /**
  * Counts this try before looking at the code, so a burst of parallel tries cannot all
