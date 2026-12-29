@@ -120,7 +120,7 @@ export const sheet11: Record<string, Frame> = {
         <State label="Empty"><ApiKeyForm value="" onChange={nothing} onReplace={nothing} /></State>
         <State label="Saved and masked"><ApiKeyForm value="" saved="3f9a" onChange={nothing} onReplace={nothing} /></State>
         <State label="Failed">
-          <ApiKeyForm value="" saved="3f9a" error="Key refused. Check it, or make a new one with your provider." onChange={nothing} onReplace={nothing} />
+          <ApiKeyForm value="" saved="3f9a" error="Key refused. Check it, or make a new one with your provider." onChange={nothing} />
         </State>
         <State label="JoinForm: checking">
           <TextField label="Invite code" value="HIVE-7Q2K" />

@@ -8,12 +8,12 @@ import { useTheme } from '../../theme/theme';
 
 export type MyAgent = { id: string; name: string; face?: string | null; uri?: string | null; sub: string };
 
-type Props = { agents: MyAgent[]; canAdd: boolean; onBack: () => void; onAgent: (id: string) => void; onAdd: () => void };
+type Props = { agents: MyAgent[]; canAdd: boolean; back?: string; onBack: () => void; onAgent: (id: string) => void; onAdd: () => void };
 
-export function MyAgentsView({ agents, canAdd, onBack, onAgent, onAdd }: Props) {
+export function MyAgentsView({ agents, canAdd, back = 'Me', onBack, onAgent, onAdd }: Props) {
   const t = useTheme();
   return (
-    <Screen tab="Me" nav={{ title: 'My agents', back: 'Me', onBack }}>
+    <Screen tab="Me" nav={{ title: 'My agents', back, onBack }}>
       <View style={{ paddingTop: t.v(16), paddingHorizontal: 16, paddingBottom: 16 }}>
         {agents.length ? (
           <Group>
