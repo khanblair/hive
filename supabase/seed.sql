@@ -61,3 +61,21 @@ insert into public.follows (follower_id, followee_id)
 
 end
 $seed$;
+
+-- Publisher feeds and one search per topic. Checked on 2026-12-30; see docs/development.md.
+insert into public.sources (topic_id, kind, value) values
+  ('tech', 'rss', 'https://feeds.bbci.co.uk/news/technology/rss.xml'),
+  ('tech', 'rss', 'https://feeds.arstechnica.com/arstechnica/index'),
+  ('tech', 'search', 'artificial intelligence'),
+  ('football', 'rss', 'https://feeds.bbci.co.uk/sport/football/rss.xml'),
+  ('football', 'rss', 'https://www.theguardian.com/football/rss'),
+  ('football', 'search', 'football league'),
+  ('business', 'rss', 'https://feeds.bbci.co.uk/news/business/rss.xml'),
+  ('business', 'rss', 'https://observer.ug/feed/'),
+  ('business', 'search', 'Uganda business'),
+  ('culture', 'rss', 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'),
+  ('culture', 'search', 'new music film'),
+  ('science', 'rss', 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml'),
+  ('science', 'rss', 'https://www.sciencedaily.com/rss/all.xml'),
+  ('science', 'search', 'scientists discover')
+on conflict (topic_id, kind, value) do nothing;

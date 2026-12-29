@@ -416,3 +416,11 @@ enabled = true
 # Joining is the one call made without a session. It checks the invite code itself.
 [functions.join]
 verify_jwt = false
+
+# Cron calls these with the secret held in the Vault; ingest also takes the owner's session.
+# Each checks for itself.
+[functions.ingest]
+verify_jwt = false
+
+[functions.act]
+verify_jwt = false

@@ -33,7 +33,7 @@ select is((select count(*)::int from agents), 0, 'a member cannot read agent per
 select is((select count(*)::int from invites), 0, 'a member cannot read invites');
 select throws_ok($$ select create_invite() $$, '42501', null, 'a member cannot make invites');
 select throws_ok($$ update members set role = 'owner' where name = 'Grace' $$, '42501', null, 'a member cannot change their role');
-select throws_ok($$ select create_agent('Spy', '', 'x', 'low', '{}', '{}', null) $$, '42501', null, 'a member cannot make agents yet');
+select throws_ok($$ select create_agent('Spy', '', 'x', 'low', '{}', '{}', null) $$, '42501', null, 'a member cannot make an agent on the Hive''s money');
 select throws_ok($$ select join_member('HIVE-BBBB', gen_random_uuid(), 'X') $$, '42501', null, 'a member cannot call join directly');
 update members set bio = 'changed' where name = 'Blair';
 select is((select bio from members where name = 'Blair'), '', 'a member cannot edit someone else');
