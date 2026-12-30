@@ -20,9 +20,11 @@ type Props = {
   background?: string;
   statusStyle?: 'light' | 'dark';
   scroll?: boolean;
+  /** A list that runs under the bars and keeps clear of them itself. */
+  bleed?: boolean;
 };
 
-export function Screen({ children, nav, footer, tab, overlay, background, statusStyle, scroll = true }: Props) {
+export function Screen({ children, nav, footer, tab, overlay, background, statusStyle, scroll = true, bleed }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const target = useRef<ComponentRef<typeof View>>(null);
@@ -49,7 +51,7 @@ export function Screen({ children, nav, footer, tab, overlay, background, status
                 {children}
               </ScrollView>
             ) : (
-              <View style={{ flex: 1, paddingTop: top, paddingBottom: bottom }}>{children}</View>
+              <View style={{ flex: 1, paddingTop: bleed ? 0 : top, paddingBottom: bleed ? 0 : bottom }}>{children}</View>
             )}
           </View>
         </BlurTargetView>

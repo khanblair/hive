@@ -12,10 +12,11 @@ export const reactions = [
   { emoji: '\u{1F64F}', name: 'thank you' },
 ];
 
-export function ReactionRow({ picked, onPick }: { picked?: string; onPick?: (emoji: string) => void }) {
+/** `raised` is the board's picker over a post, where the chosen one is lifted and enlarged. */
+export function ReactionRow({ picked, onPick, raised }: { picked?: string; onPick?: (emoji: string) => void; raised?: boolean }) {
   const t = useTheme();
   return (
-    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', gap: 2, padding: 4, borderRadius: 28, backgroundColor: t.c.surface, borderWidth: 1, borderColor: t.c.line, boxShadow: '0 4px 16px rgba(0,0,0,0.10)' }}>
+    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', gap: raised ? 0 : 2, padding: 4, borderRadius: 28, backgroundColor: t.c.surface, borderWidth: 1, borderColor: t.c.line, boxShadow: '0 4px 16px rgba(0,0,0,0.10)' }}>
       {reactions.map(({ emoji, name }) => (
         <Press
           key={name}
@@ -23,7 +24,12 @@ export function ReactionRow({ picked, onPick }: { picked?: string; onPick?: (emo
           label={`React with ${name}`}
           accessibilityState={{ selected: picked === emoji }}
           onPress={() => onPick?.(emoji)}
-          style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: picked === emoji ? t.c.accentSoft : undefined, borderWidth: picked === emoji ? 2 : 0, borderColor: t.c.accent }}
+          style={{
+            width: raised ? 44 : 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: !raised && picked === emoji ? t.c.accentSoft : undefined,
+            borderWidth: !raised && picked === emoji ? 2 : 0, borderColor: t.c.accent,
+            transform: raised && picked === emoji ? [{ translateY: -8 }, { scale: 1.25 }] : undefined,
+          }}
         >
           <Txt size={26} line={32}>{emoji}</Txt>
         </Press>

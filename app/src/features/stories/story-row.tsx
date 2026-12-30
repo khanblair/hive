@@ -17,10 +17,10 @@ export function StoryRow({ stories, onStory }: { stories: StoryHead[]; onStory?:
           key={story.id}
           label={story.yours ? 'Your story, add a story' : `${story.name}, ${story.fresh ? 'new story' : 'seen'}`}
           onPress={() => onStory?.(story.id)}
-          style={{ width: 76, alignItems: 'center' }}
+          style={{ width: 76 * Math.max(1, t.textSize), alignItems: 'center' }}
         >
           <View style={{ margin: 6, borderRadius: 99, padding: 3, boxShadow: story.yours ? undefined : story.fresh ? `0 0 0 3px ${t.c.accent}` : `0 0 0 1px ${t.c.control}` }}>
-            <Avatar name={story.name} face={story.face} uri={story.uri} size={64 / t.textSize} />
+            <Avatar name={story.name} face={story.face} uri={story.uri} size={64} />
             {story.yours ? (
               <View style={{ position: 'absolute', right: 1, bottom: 1, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: t.c.bg, backgroundColor: t.c.accent, alignItems: 'center', justifyContent: 'center' }}>
                 <Plus size={14} strokeWidth={2} color={t.c.onAccent} />

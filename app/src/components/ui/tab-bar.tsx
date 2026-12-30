@@ -32,6 +32,8 @@ export function TabBar({ active }: { active: TabName }) {
   const data = useContext(TabBarContext);
   const { bottom } = useSafeAreaInsets();
   const counts: Partial<Record<TabName, number>> = { Chats: data.chats, Alerts: data.alerts };
+  // Labels grow and shrink less than other text, so five still fit.
+  const label = Math.min(13.5, Math.max(11, 12 * t.textSize));
 
   return (
     <Glass opacity={0.82} line="top" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: bottom }}>
@@ -51,10 +53,11 @@ export function TabBar({ active }: { active: TabName }) {
             >
               {Icon ? (
                 <View>
-                  <Icon size={24} strokeWidth={1.75} color={color} />
+                  <Icon size={24 * t.iconScale} strokeWidth={on ? 2.1 : 1.75} color={color} />
                   {count ? (
                     <View style={{ position: 'absolute', left: 14, top: -6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: t.c.accent }}>
-                      <Txt variant="caption" weight="700" size={11} line={18} tone="onAccent" align="center">
+                      {/* The badge keeps one size, whatever the text size. */}
+                      <Txt variant="caption" weight="700" size={11 / t.textSize} line={18 / t.textSize} tone="onAccent" align="center" maxFontSizeMultiplier={1}>
                         {count}
                       </Txt>
                     </View>
@@ -65,7 +68,7 @@ export function TabBar({ active }: { active: TabName }) {
                   <Avatar {...data.me} size={24 / t.textSize} />
                 </View>
               )}
-              <Txt variant="caption" weight={on ? '600' : '500'} color={color} maxFontSizeMultiplier={1}>
+              <Txt variant="caption" weight={on ? '600' : '500'} color={color} size={label / t.textSize} line={16 / t.textSize} maxFontSizeMultiplier={1}>
                 {name}
               </Txt>
             </Press>
