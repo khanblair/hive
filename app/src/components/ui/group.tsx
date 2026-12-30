@@ -53,7 +53,7 @@ type RowProps = {
   sub?: string;
   subTone?: 'textMuted' | 'warning';
   value?: string;
-  valueTone?: 'textMuted' | 'warning';
+  valueTone?: 'textMuted' | 'warning' | 'accent';
   valueSize?: 'body' | 'subheadline';
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -98,7 +98,7 @@ export function Row(props: RowProps) {
   };
   if (!onPress) return <View style={style}>{body}</View>;
   return (
-    <Press onPress={onPress} style={style}>
+    <Press label={title} onPress={onPress} style={style}>
       {body}
     </Press>
   );
