@@ -32,5 +32,5 @@ export default function Index() {
     return <Failed onRetry={() => void Promise.all([refetch(), settings.refetch()])} />;
   }
   if (removed || !settings.data) return <Loading />;
-  return <Redirect href={settings.data.setupDone ? '/me' : '/setup'} />;
+  return <Redirect href={settings.data.setupDone ? '/home' : '/setup'} />;
 }

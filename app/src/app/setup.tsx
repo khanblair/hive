@@ -35,13 +35,13 @@ export default function Setup() {
   const topics = useTopics();
   const following = useFollowing(me?.id);
 
-  const finish = async (to: '/me' | '/home') => {
+  const finish = async () => {
     if (!me) return;
     setBusy(true);
     try {
       await finishSetup();
       cache.setQueryData(['settings', me.id], { setupDone: true });
-      router.replace(to);
+      router.replace('/home');
     } catch (failure) {
       setNote(messageFor(failure));
       setBusy(false);
@@ -66,7 +66,7 @@ export default function Setup() {
           blocked={alerts.blocked}
           busy={busy}
           onAction={alerts.turnOn}
-          onSkip={() => finish('/me')}
+          onSkip={() => void finish()}
           onOpenSettings={() => void Linking.openSettings()}
         />
       ) : null}
