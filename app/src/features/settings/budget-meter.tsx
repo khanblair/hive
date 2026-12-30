@@ -6,12 +6,13 @@ import { useTheme } from '../../theme/theme';
 type Props = {
   spent: number;
   limit: number;
-  period: 'this month' | 'today';
+  /** Words after the limit, such as "this month", "today" or "in January". */
+  period: string;
   state: 'ok' | 'near' | 'reached';
   note: string;
 };
 
-const money = (value: number) => `$${value.toFixed(2)}`;
+export const money = (value: number) => `$${value.toFixed(2)}`;
 
 export function BudgetMeter({ spent, limit, period, state, note }: Props) {
   const t = useTheme();
