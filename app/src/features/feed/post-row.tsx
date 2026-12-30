@@ -1,16 +1,18 @@
 import { Image } from 'expo-image';
-import { Ellipsis, Repeat2 } from 'lucide-react-native';
+import { Clock, Ellipsis, Flame, Repeat2, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { AgentLabel } from '../../components/ui/agent-label';
+import { AvatarStack, type Face } from '../../components/ui/avatar-stack';
 import { Avatar } from '../../components/ui/avatar';
 import { Press } from '../../components/ui/press';
 import { Txt } from '../../components/ui/text';
 import { useTheme } from '../../theme/theme';
-import { ActionBar, type Counts } from './action-bar';
+import { ActionBar, type Actions, type Counts } from './action-bar';
 import { NewsCard, type News } from './news-card';
+import { QuoteCard, type Quote } from './quote-card';
 
-export type Post = Counts & {
+export type Post = Counts & Actions & {
   id: string;
   name: string;
   face?: string | null;
@@ -18,28 +20,132 @@ export type Post = Counts & {
   isAgent: boolean;
   time: string;
   body: string;
-  picture?: { alt: string; uri?: string; art?: ReactNode };
+  picture?: { alt: string; uri?: string; art?: ReactNode; height?: number };
   news?: News;
+  /** Anything else under the words, such as a group. Only the design board has one yet. */
+  attachment?: ReactNode;
+  /** Null is a quoted post that has been removed. */
+  quote?: Quote | null;
   repostedBy?: string;
+  /** "31 replies and 5 reposts in 24 hours". */
+  talk?: string;
+  /** Who else is here: "Kato, Grace and 6 others liked this". */
+  crowd?: { faces: Face[]; text: string };
+  /** Written without a connection: why it has not gone yet. */
+  pending?: string;
+  onOpen?: () => void;
+  onProfile?: () => void;
+  onMore?: () => void;
+  onNews?: () => void;
 };
 
-/** A post. `thread` draws the line down to the replies under it. */
-export function PostRow({ post, thread }: { post: Post; thread?: boolean }) {
+/** A hashtag is coloured, as on the board. It opens nothing until hashtags arrive. */
+export function Body({ text, style }: { text: string; style?: { marginTop: number } }) {
+  return (
+    <Txt style={style}>
+      {text.split(/(#[\p{L}\p{N}_]+)/u).map((part, i) =>
+        i % 2 ? <Txt key={i} tone="accent" weight="500">{part}</Txt> : part,
+      )}
+    </Txt>
+  );
+}
+
+/** The small line above a post, lined up under the pictures. */
+function Note({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
   const t = useTheme();
   return (
-    <View style={{ paddingTop: t.v(14), paddingHorizontal: 16, paddingBottom: t.v(12), borderBottomWidth: thread ? 0 : 1, borderColor: t.c.line }}>
-      {post.repostedBy ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 }}>
-          <View style={{ width: 40 * t.textSize, alignItems: 'flex-end' }}>
-            <Repeat2 size={14 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
-          </View>
-          <Txt variant="footnote" weight="500" tone="textMuted">{post.repostedBy} reposted</Txt>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 }}>
+      <View style={{ width: 40 * t.textSize, alignItems: 'flex-end' }}>
+        <Icon size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
+      </View>
+      <Txt variant="footnote" weight="500" tone="textMuted" style={{ flexShrink: 1 }}>{children}</Txt>
+    </View>
+  );
+}
+
+export function Crowd({ faces, text }: NonNullable<Post['crowd']>) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginBottom: 2 }}>
+      <AvatarStack faces={faces} />
+      <Txt variant="footnote" tone="textMuted" style={{ flex: 1 }}>{text}</Txt>
+    </View>
+  );
+}
+
+export function MoreButton({ name, onPress }: { name: string; onPress?: () => void }) {
+  const t = useTheme();
+  return (
+    <Press
+      label={`More for ${name.split(' ')[0]}`}
+      onPress={onPress}
+      style={{ width: 48, height: 48, marginTop: -14, marginBottom: -14, marginRight: -14, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Ellipsis size={20 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
+    </Press>
+  );
+}
+
+/** Everything under the name: words, what they carry, and the actions. */
+function Under({ post }: { post: Post }) {
+  const t = useTheme();
+  return (
+    <>
+      <Body text={post.body} style={{ marginTop: 2 }} />
+      {post.picture ? (
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={post.picture.alt}
+          style={{ marginTop: 10, borderRadius: t.corner.card, overflow: 'hidden', borderWidth: 1, borderColor: t.c.line, height: post.picture.height ?? 202 }}
+        >
+          {post.picture.uri ? <Image source={{ uri: post.picture.uri }} style={{ flex: 1 }} contentFit="cover" /> : post.picture.art}
         </View>
       ) : null}
+      {post.news ? <NewsCard {...post.news} onPress={post.onNews} /> : null}
+      {post.quote !== undefined ? <QuoteCard quote={post.quote ?? undefined} /> : null}
+      {post.attachment}
+      {post.crowd ? <Crowd {...post.crowd} /> : null}
+      {post.pending ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+          <Clock size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
+          <Txt variant="footnote" tone="textMuted" style={{ flexShrink: 1 }}>{post.pending}</Txt>
+        </View>
+      ) : (
+        <ActionBar {...post} />
+      )}
+    </>
+  );
+}
+
+type Props = {
+  post: Post;
+  /** A reply: a small picture, and the line down to the replies under it. */
+  thread?: boolean;
+  /** The line down, on a post shown with a reply under it. */
+  line?: boolean;
+  /** A reply in a thread, where the next one follows without a rule. */
+  small?: boolean;
+  open?: boolean;
+};
+
+export function PostRow({ post, thread, line = thread, small = thread, open }: Props) {
+  const t = useTheme();
+  const rule = line || open ? 0 : 1;
+  return (
+    <Press
+      accessible={false}
+      disabled={!post.onOpen}
+      onPress={post.onOpen}
+      style={{ paddingTop: t.v(14), paddingHorizontal: 16, paddingBottom: t.v(12), borderBottomWidth: rule, borderColor: t.c.line }}
+    >
+      {post.talk ? <Note icon={Flame}>{post.talk}</Note> : null}
+      {post.repostedBy ? <Note icon={Repeat2}>{`${post.repostedBy} reposted`}</Note> : null}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ alignItems: 'center' }}>
-          <Avatar name={post.name} face={post.face} uri={post.uri} size={thread ? 32 : 40} />
-          {thread ? <View style={{ flex: 1, width: 2, borderRadius: 1, backgroundColor: t.c.line, marginTop: 6, marginBottom: -14 }} /> : null}
+          <Press disabled={!post.onProfile} onPress={post.onProfile} label={`${post.name}'s profile`}>
+            <Avatar name={post.name} face={post.face} uri={post.uri} size={small ? 32 : 40} />
+          </Press>
+          {line ? <View style={{ flex: 1, width: 2, borderRadius: 1, backgroundColor: t.c.line, marginTop: 6, marginBottom: -14 }} /> : null}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 4 }}>
@@ -48,36 +154,19 @@ export function PostRow({ post, thread }: { post: Post; thread?: boolean }) {
               {post.isAgent ? <AgentLabel /> : null}
               <Txt variant="caption" tone="textMuted" tabular>{post.time}</Txt>
             </View>
-            <Press
-              label={`More for ${post.name.split(' ')[0]}`}
-              style={{ width: 48, height: 48, marginTop: -14, marginBottom: -14, marginRight: -14, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Ellipsis size={20 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
-            </Press>
+            <MoreButton name={post.name} onPress={post.onMore} />
           </View>
-          <Txt style={{ marginTop: 2 }}>{post.body}</Txt>
-          {post.picture ? (
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={post.picture.alt}
-              style={{ marginTop: 10, borderRadius: t.corner.card, overflow: 'hidden', borderWidth: 1, borderColor: t.c.line, height: 202 }}
-            >
-              {post.picture.uri ? <Image source={{ uri: post.picture.uri }} style={{ flex: 1 }} contentFit="cover" /> : post.picture.art}
-            </View>
-          ) : null}
-          {post.news ? <NewsCard {...post.news} /> : null}
-          <ActionBar {...post} />
+          <Under post={post} />
         </View>
       </View>
-    </View>
+    </Press>
   );
 }
 
-export function PostRemoved() {
+export function PostRemoved({ line }: { line?: boolean }) {
   const t = useTheme();
   return (
-    <View style={{ padding: 16, borderBottomWidth: 1, borderColor: t.c.line }}>
+    <View style={{ padding: 16, borderBottomWidth: line ? 0 : 1, borderColor: t.c.line }}>
       <Txt variant="subheadline" tone="textMuted">Post removed</Txt>
     </View>
   );
