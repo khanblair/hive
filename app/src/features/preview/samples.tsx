@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { engineFrames } from './engine-frames';
+import { feedFrames } from './feed-frames';
 import { Txt } from '../../components/ui/text';
 import { Screen } from '../../components/ui/screen';
 import { ThemeProvider, type Settings } from '../../theme/theme';
@@ -24,6 +25,7 @@ const frames: Record<string, Frame> = {
   ...profileFrames,
   ...manageFrames,
   ...engineFrames,
+  ...feedFrames,
   ...sheet8,
   ...sheet9,
   ...sheet10,
@@ -31,10 +33,12 @@ const frames: Record<string, Frame> = {
 };
 
 // The counts the board draws on the tab bar.
-const tabs = (slug: string): TabBarData =>
-  ['12-10', '12-11', '12-12', '12-13', '12-15', '12-16'].includes(slug)
-    ? { me: { name: 'Grace', face: 'Grace' }, chats: 1, alerts: 1, onSelect: nothing }
-    : { me: { name: 'Blair', face: 'Blair' }, chats: 3, alerts: 2, onSelect: nothing };
+const tabs = (slug: string): TabBarData => {
+  if (['12-10', '12-11', '12-12', '12-13', '12-15', '12-16'].includes(slug)) return { me: { name: 'Grace', face: 'Grace' }, chats: 1, alerts: 1, onSelect: nothing };
+  // Loading and a brand new Hive have nothing unread.
+  const quiet = slug === '2-7' || slug === '2-8';
+  return { me: { name: 'Blair', face: 'Blair' }, chats: quiet ? 0 : 3, alerts: quiet ? 0 : slug === '2-6' ? 3 : 2, onSelect: nothing };
+};
 
 export function PreviewFrame({ slug }: { slug: string }) {
   const frame = frames[slug];
