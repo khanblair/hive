@@ -49,7 +49,7 @@ export function AlertsView({ blocked, busy, onAction, onSkip, onOpenSettings }: 
               Your phone blocks them. New replies still show in the Alerts tab.
             </Txt>
             <Press onPress={onOpenSettings} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}>
-              <Txt variant="subheadline" weight="600" tone="accent">Open phone settings</Txt>
+              <Txt variant="button" tone="accent">Open phone settings</Txt>
             </Press>
           </View>
         </View>

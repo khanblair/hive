@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Button } from '../../components/ui/button';
 import { Press } from '../../components/ui/press';
 import { Txt } from '../../components/ui/text';
+import { type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 import { storyGround } from './story-screen-view';
 
@@ -78,7 +79,7 @@ export function StoryComposeView(props: Props) {
               {caption === null || !art ? (
                 <Press onPress={onAddCaption} disabled={!art} style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: art ? 1 : 0.6 }}>
                   <Captions size={20} strokeWidth={1.75} color={white} />
-                  <Txt variant="subheadline" weight="600" color={white}>Add a caption</Txt>
+                  <Txt variant="button" color={white}>Add a caption</Txt>
                 </Press>
               ) : (
                 <TextInput
@@ -89,7 +90,7 @@ export function StoryComposeView(props: Props) {
                   maxLength={200}
                   placeholder="What the picture shows"
                   placeholderTextColor="rgba(255,255,255,0.7)"
-                  style={{ minHeight: 40, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.6)', ...t.face('400'), fontSize: 15 * t.textSize, color: white, padding: 0, includeFontPadding: false }}
+                  style={{ minHeight: 40, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.6)', ...t.face('400'), fontSize: type.subheadline.size * t.textSize, color: white, padding: 0, includeFontPadding: false }}
                 />
               )}
               <Txt variant="caption" color={white}>Everyone sees it for 24 hours.</Txt>

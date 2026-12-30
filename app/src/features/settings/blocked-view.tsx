@@ -27,7 +27,7 @@ type Props = {
 function Action({ text, label, onPress }: { text: string; label: string; onPress: () => void }) {
   return (
     <Press label={label} onPress={onPress} style={{ minHeight: 48, justifyContent: 'center', paddingLeft: 8 }}>
-      <Txt variant="subheadline" weight="600" tone="accent">{text}</Txt>
+      <Txt variant="button" tone="accent">{text}</Txt>
     </Press>
   );
 }

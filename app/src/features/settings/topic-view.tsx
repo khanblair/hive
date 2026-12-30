@@ -35,7 +35,7 @@ function Trouble({ text, busy, onRetry }: { text: string; busy?: boolean; onRetr
         <Txt variant="subheadline" weight="600" tone="warning">No source is working for this topic</Txt>
         <Txt variant="subheadline" style={{ marginTop: 2 }}>{text}</Txt>
         <Press onPress={onRetry} disabled={busy} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <Txt variant="subheadline" weight="600" tone="accent">{busy ? 'Trying' : 'Try again'}</Txt>
+          <Txt variant="button" tone="accent">{busy ? 'Trying' : 'Try again'}</Txt>
         </Press>
       </View>
     </View>

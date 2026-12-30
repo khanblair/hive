@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Avatar } from '../../components/ui/avatar';
 import { Press } from '../../components/ui/press';
 import { Txt } from '../../components/ui/text';
+import { type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 
 export const storyGround = '#17181A';
@@ -104,7 +105,7 @@ function Foot({ reply, seen, to }: Pick<StoryProps, 'reply' | 'seen'> & { to: st
             returnKeyType="send"
             placeholder={`Reply to ${to}`}
             placeholderTextColor="rgba(255,255,255,0.8)"
-            style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', borderRadius: 24, paddingHorizontal: 18, ...t.face('400'), fontSize: 17 * t.textSize, color: white, includeFontPadding: false }}
+            style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', borderRadius: 24, paddingHorizontal: 18, ...t.face('400'), fontSize: type.body.size * t.textSize, color: white, includeFontPadding: false }}
           />
           {['\u{1F602}', '\u{1F525}'].map((emoji) => (
             <Press key={emoji} haptic label={`React with ${emoji}`} onPress={() => reply.onReact(emoji)}
@@ -115,7 +116,7 @@ function Foot({ reply, seen, to }: Pick<StoryProps, 'reply' | 'seen'> & { to: st
         </>
       ) : (
         <Press onPress={seen!.onPress} style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt variant="subheadline" weight="600" color={white}>{seen!.label}</Txt>
+          <Txt variant="button" color={white}>{seen!.label}</Txt>
         </Press>
       )}
     </View>

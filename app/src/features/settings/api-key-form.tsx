@@ -34,7 +34,7 @@ export function ApiKeyForm({ value, saved, error, placeholder = 'Paste a key', o
       trailing={
         saved && onReplace ? (
           <Press onPress={onReplace} style={{ minHeight: roomy ? 48 : 46, justifyContent: 'center' }}>
-            <Txt variant="subheadline" weight="600" tone="accent">Replace</Txt>
+            <Txt variant="button" tone="accent">Replace</Txt>
           </Press>
         ) : null
       }
