@@ -30,7 +30,7 @@ function Trouble({ text, busy, onRetry }: { text: string; busy?: boolean; onRetr
       accessibilityRole="alert"
       style={{ flexDirection: 'row', gap: 12, paddingTop: 12, paddingHorizontal: 16, paddingBottom: 4, backgroundColor: t.c.surface, borderBottomWidth: 1, borderColor: t.c.line }}
     >
-      <TriangleAlert size={20 * t.textSize} strokeWidth={1.75} color={t.c.warning} />
+      <TriangleAlert size={20 * t.iconScale} strokeWidth={1.75} color={t.c.warning} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt variant="subheadline" weight="600" tone="warning">No source is working for this topic</Txt>
         <Txt variant="subheadline" style={{ marginTop: 2 }}>{text}</Txt>
@@ -62,7 +62,7 @@ export function TopicView(props: Props) {
                   subTone={source.failing ? 'warning' : 'textMuted'}
                   minHeight={62}
                   chevron
-                  leading={source.failing ? <TriangleAlert size={20 * t.textSize} strokeWidth={1.75} color={t.c.warning} /> : null}
+                  leading={source.failing ? <TriangleAlert size={20 * t.iconScale} strokeWidth={1.75} color={t.c.warning} /> : null}
                   onPress={() => props.onSource(source.id)}
                 />
               ))}
@@ -71,7 +71,7 @@ export function TopicView(props: Props) {
           </>
         ) : null}
         <Group>
-          <Row title="Add a feed" leading={<Plus size={20 * t.textSize} strokeWidth={1.75} color={t.c.accent} />} onPress={props.onAddFeed} />
+          <Row title="Add a feed" leading={<Plus size={20 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />} onPress={props.onAddFeed} />
         </Group>
         {gap}
         <Group>

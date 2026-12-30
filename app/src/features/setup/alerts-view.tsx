@@ -42,7 +42,7 @@ export function AlertsView({ blocked, busy, onAction, onSkip, onOpenSettings }: 
             backgroundColor: t.c.surface, borderBottomWidth: 1, borderColor: t.c.line,
           }}
         >
-          <BellOff size={20 * t.textSize} strokeWidth={1.75} color={t.c.warning} style={{ marginTop: 1 }} />
+          <BellOff size={20 * t.iconScale} strokeWidth={1.75} color={t.c.warning} style={{ marginTop: 1 }} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt variant="subheadline" weight="600" tone="warning">Alerts are off</Txt>
             <Txt variant="subheadline" style={{ marginTop: 2 }}>
@@ -58,7 +58,7 @@ export function AlertsView({ blocked, busy, onAction, onSkip, onOpenSettings }: 
         <Group>
           {rows.map(({ icon: Icon, title }) => (
             <View key={title} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 }}>
-              <Icon size={20 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+              <Icon size={20 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
               <Txt style={{ flex: 1 }}>{title}</Txt>
             </View>
           ))}

@@ -11,7 +11,7 @@ export function SearchBar({ value, onChange, noMatch }: Props) {
   return (
     <View>
       <View style={{ minHeight: 48, borderRadius: t.corner.input, backgroundColor: t.c.tile, borderWidth: 1, borderColor: t.c.line, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11 }}>
-        <Search size={18 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+        <Search size={18 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
         <TextInput
           accessibilityLabel="Search"
           value={value}
@@ -23,7 +23,7 @@ export function SearchBar({ value, onChange, noMatch }: Props) {
         />
         {value ? (
           <Press label="Clear search" hitSlop={14} onPress={() => onChange('')}>
-            <CircleX size={18 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+            <CircleX size={18 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
           </Press>
         ) : null}
       </View>

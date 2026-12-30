@@ -51,7 +51,7 @@ export function ProfileHeader({ profile, faded, children }: { profile: Profile; 
       {profile.bio ? <Txt variant="subheadline" style={{ marginTop: 3 }}>{profile.bio}</Txt> : null}
       {profile.mood ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-          <MessageCircleMore size={16 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+          <MessageCircleMore size={16 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
           <Txt variant="subheadline" tone="textMuted">{profile.mood}</Txt>
         </View>
       ) : null}

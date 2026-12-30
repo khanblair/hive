@@ -35,7 +35,7 @@ export function PalettePicker({ value, options = Object.keys(palettes) as Palett
               ))}
             </View>
             <Txt style={{ flex: 1 }}>{paletteLabels[name]}</Txt>
-            {on ? <Check size={20 * t.textSize} strokeWidth={2.2} color={t.c.accent} /> : <View style={{ width: 20 }} />}
+            {on ? <Check size={20 * t.iconScale} strokeWidth={2.2} color={t.c.accent} /> : <View style={{ width: 20 }} />}
           </Press>
         );
       })}

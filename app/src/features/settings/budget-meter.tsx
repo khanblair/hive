@@ -28,7 +28,7 @@ export function BudgetMeter({ spent, limit, period, state, note }: Props) {
         <View style={{ width: `${percent}%`, height: 10, borderRadius: 5, backgroundColor: t.c.accent }} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {Icon ? <Icon size={16 * t.textSize} strokeWidth={1.75} color={t.c[tone]} /> : null}
+        {Icon ? <Icon size={16 * t.iconScale} strokeWidth={1.75} color={t.c[tone]} /> : null}
         <Txt variant="footnote" tone={tone} style={{ flexShrink: 1 }}>{note}</Txt>
       </View>
     </View>

@@ -22,7 +22,7 @@ export function TopicRow({ name, sources, on, failing, onChange, onOpen }: Props
       <Txt>{name}</Txt>
       {failing ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <TriangleAlert size={14 * t.textSize} strokeWidth={1.75} color={t.c.warning} />
+          <TriangleAlert size={14 * t.iconScale} strokeWidth={1.75} color={t.c.warning} />
           <Txt variant="footnote" tone="warning">No source is working</Txt>
         </View>
       ) : (
@@ -43,7 +43,7 @@ export function TopicRow({ name, sources, on, failing, onChange, onOpen }: Props
       <Switch label={name} value={on} onChange={onChange} />
       {onOpen ? (
         <Press onPress={onOpen} label={`Open ${name}`} style={{ minHeight: 46, justifyContent: 'center' }}>
-          <ChevronRight size={18 * t.textSize} strokeWidth={1.75} color={t.c.control} />
+          <ChevronRight size={18 * t.iconScale} strokeWidth={1.75} color={t.c.control} />
         </Press>
       ) : null}
     </View>

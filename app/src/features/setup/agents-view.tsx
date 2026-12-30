@@ -43,7 +43,7 @@ export function AgentsView({ agents, busy, onToggle, onNext, onSkip }: Props) {
                   onPress={() => onToggle(agent.id, !agent.following)}
                   style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 5 }}
                 >
-                  <Icon size={16 * t.textSize} strokeWidth={1.75} color={t.c.accent} />
+                  <Icon size={16 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />
                   <Txt variant="footnote" weight="600" tone="accent">
                     {agent.following ? 'Following' : 'Follow'}
                   </Txt>

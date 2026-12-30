@@ -41,7 +41,7 @@ export function NewsTopicsView({ topics, owner, onBack, onToggle, onOpen, onAdd,
         {owner ? (
           <View style={{ marginTop: t.v(18) }}>
             <Group>
-              <Row title="Add a topic" leading={<Plus size={20 * t.textSize} strokeWidth={1.75} color={t.c.accent} />} onPress={onAdd} />
+              <Row title="Add a topic" leading={<Plus size={20 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />} onPress={onAdd} />
             </Group>
           </View>
         ) : null}

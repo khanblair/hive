@@ -35,7 +35,7 @@ export function FontPicker({ value, options, onChange }: Props) {
           style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: t.v(8), paddingLeft: 16, paddingRight: 14 }}
         >
           <Txt style={[{ flex: 1 }, loaded && name !== 'phone' ? { fontFamily: fonts[name].names['400'] } : null]}>{fontLabels[name]}</Txt>
-          {name === value ? <Check size={20 * t.textSize} strokeWidth={2.2} color={t.c.accent} /> : null}
+          {name === value ? <Check size={20 * t.iconScale} strokeWidth={2.2} color={t.c.accent} /> : null}
         </Press>
       ))}
     </Group>

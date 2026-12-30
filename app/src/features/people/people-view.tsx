@@ -105,7 +105,7 @@ export function PeopleView(props: Props) {
                 valueTone="warning"
                 minHeight={56}
                 chevron
-                leading={<Flag size={20 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />}
+                leading={<Flag size={20 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />}
                 onPress={props.onReports}
               />
             </Group>

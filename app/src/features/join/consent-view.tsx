@@ -25,7 +25,7 @@ function Items({ items, color }: { items: Item[]; color: string }) {
     <Group>
       {items.map(({ icon: Icon, title, sub }) => (
         <View key={title} style={{ flexDirection: 'row', gap: 12, paddingVertical: t.v(11), paddingLeft: 16, paddingRight: 14 }}>
-          <Icon size={20 * t.textSize} strokeWidth={1.75} color={color} style={{ marginTop: 1 }} />
+          <Icon size={20 * t.iconScale} strokeWidth={1.75} color={color} style={{ marginTop: 1 }} />
           <View style={{ flex: 1 }}>
             <Txt>{title}</Txt>
             {sub ? <Txt variant="footnote" tone="textMuted">{sub}</Txt> : null}
