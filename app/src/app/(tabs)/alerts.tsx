@@ -1,5 +1,3 @@
-import { NotYet } from '../../features/shell/status';
+import { AlertsScreen } from '../../features/alerts/alerts-screen';
 
-export default function Alerts() {
-  return <NotYet tab="Alerts" line="Alerts arrive in a later update." />;
-}
+export default AlertsScreen;
