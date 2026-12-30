@@ -3,7 +3,7 @@ import { feedSchema, isOffline, isRefused, liked, nextPage, patch, voted, type F
 const post: Shown = {
   id: 'p1', removed: false, kind: 'post', author_id: 'a', body: 'Hello', created_at: '2026-12-30T10:00:00Z',
   edited: false, parent_id: null, news: null, quote: null, replies: 0, reposts: 0, likes: 2,
-  liked: false, emoji: null, reposted: false, likers: [], poll: null, saved: false,
+  liked: false, emoji: null, reposted: false, likers: [], poll: null, saved: false, media: null, chat: null,
 };
 const item: FeedItem = { id: 'p1', at: post.created_at, reposted_by: null, post, preview: null, others: null, talk: null };
 

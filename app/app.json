@@ -33,6 +33,12 @@
       ],
       "expo-image",
       [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow Hive to add events to your calendar"
+        }
+      ],
+      [
         "expo-sharing",
         {
           "android": {

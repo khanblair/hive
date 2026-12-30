@@ -1,9 +1,21 @@
 // The shapes the feed functions return, and the few things done to them on the phone.
 import { z } from 'zod';
 
+/** A picture: an uploaded file or one of the library, with its description. */
+export const media = z.object({
+  path: z.string().nullable(),
+  library: z.string().nullable(),
+  caption: z.string(),
+  width: z.number().nullable(),
+  height: z.number().nullable(),
+});
+
 const quote = z.union([
   z.object({ removed: z.literal(true) }),
-  z.object({ removed: z.literal(false), id: z.string(), author_id: z.string(), body: z.string(), created_at: z.string() }),
+  z.object({
+    removed: z.literal(false), id: z.string(), author_id: z.string(), body: z.string(), created_at: z.string(),
+    media: media.nullable().default(null),
+  }),
 ]);
 
 const news = z.object({ title: z.string(), publisher: z.string(), url: z.string(), published_at: z.string() });
@@ -32,6 +44,9 @@ const shown = z.object({
   quote: quote.nullable(),
   // Absent in copies kept on the phone before polls and saving.
   poll: poll.nullable().default(null),
+  media: media.nullable().default(null),
+  /** The group made from this post, when you may read it. */
+  chat: z.object({ id: z.string(), title: z.string().nullable() }).nullable().default(null),
   saved: z.boolean().default(false),
   replies: z.number(),
   reposts: z.number(),
@@ -89,6 +104,7 @@ export const reportsSchema = z.object({
 });
 
 export type Poll = z.infer<typeof poll>;
+export type Media = z.infer<typeof media>;
 
 export const waitingSchema = z.object({ count: z.number(), authors: z.array(z.string()) });
 

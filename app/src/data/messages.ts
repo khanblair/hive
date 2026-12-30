@@ -26,6 +26,9 @@ const known: Record<string, string> = {
   assist_off: 'Improve is off while the agents are switched off.',
   assist_limit: 'No more Improve today. Try again tomorrow.',
   assist_failed: 'Could not improve this. Your words are unchanged.',
+  bad_media: 'This picture could not be sent. Choose it again.',
+  bad_time: 'Pick a time that is still to come.',
+  no_members: 'Choose at least one member.',
 };
 
 export const message = (code: string | undefined | null): string =>

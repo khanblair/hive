@@ -110,3 +110,35 @@ export const shareText = (body: string, url?: string): string => (url ? `${body}
 
 /** "1 post today", "28 posts today". */
 export const postsToday = (n: number): string => `${counted(n, 'post', 'posts')} today`;
+
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** "19:42". */
+export const clock = (iso: string): string => {
+  const date = new Date(iso);
+  return `${two(date.getHours())}:${two(date.getMinutes())}`;
+};
+
+export const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const daysBetween = (then: Date, now: Date) =>
+  Math.round((new Date(now.toDateString()).getTime() - new Date(then.toDateString()).getTime()) / 86_400_000);
+
+/** The heading over a day of talk: "Today", "Yesterday", "28 December". */
+export function dayHeading(iso: string, now = new Date()): string {
+  const days = daysBetween(new Date(iso), now);
+  if (days <= 0) return 'Today';
+  return days === 1 ? 'Yesterday' : day(iso);
+}
+
+/** The time on a chat in the list: the clock today, then "Mon", then the date. */
+export function chatTime(iso: string, now = new Date()): string {
+  const then = new Date(iso);
+  const days = daysBetween(then, now);
+  if (days <= 0) return clock(iso);
+  return days < 7 ? weekdays[then.getDay()]!.slice(0, 3) : day(iso);
+}
+
+/** "Sanyu, Okello and 4 more", or every name when there are few. `total` counts you too. */
+export const memberLine = (others: string[], total: number): string =>
+  others.length <= 3 ? others.join(', ') : `${others[0]}, ${others[1]} and ${total - 2} more`;

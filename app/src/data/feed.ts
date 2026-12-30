@@ -2,6 +2,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 import { feedSchema, isOffline, isRefused, liked, nextPage, patch, threadSchema, voted, waitingSchema, type FeedItem } from './cards';
+import { sendMedia, type Attach } from './media';
 import { need } from './queries';
 import { hold, keepFeed, outbox, sent } from './saved';
 import { supabase } from './supabase';
@@ -67,16 +68,27 @@ export const refreshPosts = (cache: QueryClient) =>
   Promise.all(['feed', 'thread', 'waiting', 'profile', 'saved', 'tag', 'search', 'trending'].map((key) => cache.invalidateQueries({ queryKey: [key] })));
 
 export type NewPoll = { options: string[]; hours: number };
-export type NewPost = { body: string; client: string; parent?: string; quote?: string; poll?: NewPoll };
+export type NewPost = {
+  body: string;
+  client: string;
+  parent?: string;
+  quote?: string;
+  poll?: NewPoll;
+  picture?: Attach;
+  community?: string;
+};
 
 export const newId = (): string =>
   'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 
 async function send(post: NewPost): Promise<string> {
+  // The file goes first, into your own folder, and the post then names it.
+  const user = post.picture ? (await supabase.auth.getSession()).data.session?.user.id : undefined;
+  const media = post.picture ? await sendMedia(user!, post.picture) : undefined;
   return need(
     await supabase.rpc('write_post', {
       p_body: post.body, p_client: post.client, p_parent: post.parent, p_quote: post.quote,
-      p_options: post.poll?.options, p_hours: post.poll?.hours,
+      p_options: post.poll?.options, p_hours: post.poll?.hours, p_media: media, p_community: post.community,
     }),
   ) as string;
 }
@@ -91,7 +103,7 @@ export function useWritePost(meId: string | undefined) {
         await send(post);
       } catch (error) {
         // A poll is not kept: its end time would be counted from when it is sent.
-        if (!meId || post.parent || post.quote || post.poll || !isOffline(error)) throw error;
+        if (!meId || post.parent || post.quote || post.poll || post.picture || post.community || !isOffline(error)) throw error;
         hold(meId, { client: post.client, body: post.body, at: new Date().toISOString() });
       }
     },
