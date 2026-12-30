@@ -5,6 +5,7 @@ import { useDirectory, useMe, useProfile } from '../../data/queries';
 import { FollowingList } from '../../features/profiles/following-list';
 import { ProfileView, type ProfileTab } from '../../features/profiles/profile-view';
 import { toProfile } from '../../features/profiles/to-profile';
+import { ProfilePhotos } from '../../features/profiles/profile-photos';
 import { useProfilePosts } from '../../features/profiles/use-profile-posts';
 import { Failed, Loading } from '../../features/shell/status';
 
@@ -28,7 +29,9 @@ export default function Me() {
       profile={profile}
       posts={tab === 'Posts' ? written.posts : []}
       list={
-        tab === 'Following' ? (
+        tab === 'Photos' ? (
+          <ProfilePhotos member={me.id} />
+        ) : tab === 'Following' ? (
           <FollowingList
             members={(directory.data ?? []).filter((m) => !m.removed_at && numbers.data.following.includes(m.id))}
             onMember={(id) => router.push(`/member/${id}`)}

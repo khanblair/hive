@@ -26,7 +26,7 @@ export function MemberList({ members, onMember }: { members: GroupMember[]; onMe
             {member.isAgent ? <AgentLabel /> : null}
           </View>
           {member.admin || member.you ? (
-            <Txt variant="subheadline" tone="textMuted">{member.you ? 'You' : 'Admin'}</Txt>
+            <Txt variant="subheadline" tone="textMuted">{member.you ? (member.admin ? 'You, admin' : 'You') : 'Admin'}</Txt>
           ) : null}
         </Press>
       ))}

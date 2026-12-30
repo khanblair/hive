@@ -3,6 +3,9 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import type { ToastProps } from '../../components/ui/toast';
 import { setFollow } from '../../data/actions';
+import { openDm } from '../../data/chats';
+import { messageFor } from '../../data/messages';
+import { ProfilePhotos } from '../../features/profiles/profile-photos';
 import { setBlock, useHeld } from '../../data/safety';
 import { useAgents, useDirectory, useMe, useProfile } from '../../data/queries';
 import { FollowingList } from '../../features/profiles/following-list';
@@ -12,6 +15,18 @@ import { ProfileView, type ProfileTab } from '../../features/profiles/profile-vi
 import { toProfile } from '../../features/profiles/to-profile';
 import { useProfilePosts } from '../../features/profiles/use-profile-posts';
 import { Failed, Loading } from '../../features/shell/status';
+
+/** What a tab shows when it is not a list of posts. */
+function TabList({ tab, id, blocked, following }: { tab: ProfileTab; id: string; blocked: boolean; following: string[] }) {
+  const directory = useDirectory();
+  if (tab === 'Photos') return blocked ? null : <ProfilePhotos member={id} />;
+  return (
+    <FollowingList
+      members={(directory.data ?? []).filter((m) => !m.removed_at && following.includes(m.id))}
+      onMember={(next) => router.push(`/member/${next}`)}
+    />
+  );
+}
 
 export default function MemberProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,14 +75,7 @@ export default function MemberProfile() {
     <ProfileView
       profile={removed ? { ...profile, bio: 'No longer in this Hive.', mood: null } : profile}
       posts={tab === 'Posts' ? written.posts : []}
-      list={
-        tab === 'Following' ? (
-          <FollowingList
-            members={directory.data.filter((m) => !m.removed_at && numbers.data.following.includes(m.id))}
-            onMember={(next) => router.push(`/member/${next}`)}
-          />
-        ) : undefined
-      }
+      list={tab === 'Photos' || tab === 'Following' ? <TabList tab={tab} id={id} blocked={blocked} following={numbers.data.following} /> : undefined}
       tab={tab}
       onTab={setTab}
       onFollows={(list) => router.push({ pathname: '/follows/[id]', params: { id, list } })}
@@ -92,7 +100,9 @@ export default function MemberProfile() {
           setBusy(true);
           void run(() => setFollow(me.id, id, !following)).finally(() => setBusy(false));
         },
-        onMessage: () => setNote({ message: 'Chats arrive in a later update.' }),
+        onMessage: () => {
+          void openDm(id).then((chat) => router.push(`/chat/${chat}`), (error) => setNote({ message: messageFor(error) }));
+        },
         onUnblock: blocked ? () => void run(() => setBlock(me.id, id, false)) : undefined,
       }}
     />

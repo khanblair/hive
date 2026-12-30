@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { AvatarStack } from '../../components/ui/avatar-stack';
 import { Button } from '../../components/ui/button';
+import { PickRow, type Pick as ChatPick } from '../chats/pick-row';
 import { Hairline } from '../../components/ui/group';
 import { Press } from '../../components/ui/press';
 import { Screen } from '../../components/ui/screen';
@@ -18,10 +19,10 @@ import type { Trend } from './trend-list';
 export const searchTabs = ['Posts', 'Members', 'Chats'] as const;
 export type SearchTab = (typeof searchTabs)[number];
 
-export type SearchResults = { posts: Post[]; members: Suggestion[] };
+export type SearchResults = { posts: Post[]; members: Suggestion[]; chats?: ChatPick[] };
 
-/** A community to join. Sample data only until communities exist. */
-export type Community = { id: string; name: string; members: number; art?: ReactNode };
+/** A community to open or join. */
+export type Community = { id: string; name: string; members: number; art?: ReactNode; joined?: boolean };
 
 export type SearchProps = {
   query: string;
@@ -35,6 +36,10 @@ export type SearchProps = {
   onFollow: (id: string) => void;
   onMember: (id: string) => void;
   onJoin?: (id: string) => void;
+  onCommunity?: (id: string) => void;
+  /** Set where a community can be made. */
+  onNewCommunity?: () => void;
+  onChat?: (id: string) => void;
   /** Null while nothing is typed or while loading. */
   results?: SearchResults | null;
   loading?: boolean;
@@ -71,7 +76,7 @@ function TrendRows({ trends, onTag }: { trends: Trend[]; onTag: (tag: string) =>
   );
 }
 
-function CommunityRows({ communities, onJoin }: { communities: Community[]; onJoin?: (id: string) => void }) {
+function CommunityRows({ communities, onJoin, onCommunity }: { communities: Community[]; onJoin?: (id: string) => void; onCommunity?: (id: string) => void }) {
   const t = useTheme();
   return (
     <View>
@@ -79,12 +84,18 @@ function CommunityRows({ communities, onJoin }: { communities: Community[]; onJo
         <View key={community.id}>
           {i ? <Hairline inset={56} /> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: t.v(9) }}>
+            <Press
+              label={community.name}
+              onPress={() => onCommunity?.(community.id)}
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0 }}
+            >
             <View style={{ width: 44, height: 44, borderRadius: 12, overflow: 'hidden', backgroundColor: t.c.tile }}>{community.art}</View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Txt variant="headline" numberOfLines={1}>{community.name}</Txt>
               <Txt variant="footnote" tone="textMuted">{`${community.members} members`}</Txt>
             </View>
-            <Button label="Join" slim onPress={() => onJoin?.(community.id)} />
+                        </Press>
+<Button label={community.joined ? 'Joined' : 'Join'} variant={community.joined ? 'tinted' : 'filled'} slim onPress={() => onJoin?.(community.id)} />
           </View>
         </View>
       ))}
@@ -93,9 +104,9 @@ function CommunityRows({ communities, onJoin }: { communities: Community[]; onJo
 }
 
 /** What the Search tab shows before anything is typed. */
-function Discover(props: Pick<SearchProps, 'trends' | 'suggestions' | 'communities' | 'onTag' | 'onFollow' | 'onJoin' | 'onMember'>) {
+function Discover(props: Pick<SearchProps, 'trends' | 'suggestions' | 'communities' | 'onTag' | 'onFollow' | 'onJoin' | 'onMember' | 'onCommunity' | 'onNewCommunity'>) {
   const t = useTheme();
-  const { trends, suggestions, communities, onTag, onFollow, onJoin, onMember } = props;
+  const { trends, suggestions, communities, onTag, onFollow, onJoin, onMember, onCommunity, onNewCommunity } = props;
   return (
     <View style={{ paddingTop: t.v(18) }}>
       <View style={section}>
@@ -108,13 +119,14 @@ function Discover(props: Pick<SearchProps, 'trends' | 'suggestions' | 'communiti
       <View style={{ paddingHorizontal: 16 }}>
         <SuggestedList compact members={suggestions} onFollow={onFollow} onMember={onMember} />
       </View>
-      {communities?.length ? (
+      {communities?.length || onNewCommunity ? (
         <>
-          <View style={[section, { paddingTop: t.v(18) }]}>
+          <View style={[section, { paddingTop: t.v(18), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
             <Txt variant="title" accessibilityRole="header">Communities</Txt>
+            {onNewCommunity ? <Button label="New" variant="plain" slim onPress={onNewCommunity} /> : null}
           </View>
           <View style={{ paddingHorizontal: 16 }}>
-            <CommunityRows communities={communities} onJoin={onJoin} />
+            <CommunityRows communities={communities ?? []} onJoin={onJoin} onCommunity={onCommunity} />
           </View>
         </>
       ) : null}
@@ -135,9 +147,9 @@ function NoMatch({ query, spelling, onSpelling }: Pick<SearchProps, 'query' | 's
   );
 }
 
-/** The rows for the chosen tab. Chats are not in the results yet, so that tab is always empty. */
-function Found(props: Pick<SearchProps, 'query' | 'tab' | 'results' | 'loading' | 'spelling' | 'onSpelling' | 'onFollow' | 'onMember'>) {
-  const { query, tab, results, loading, spelling, onSpelling, onFollow, onMember } = props;
+/** The rows for the chosen tab. */
+function Found(props: Pick<SearchProps, 'query' | 'tab' | 'results' | 'loading' | 'spelling' | 'onSpelling' | 'onFollow' | 'onMember' | 'onChat'>) {
+  const { query, tab, results, loading, spelling, onSpelling, onFollow, onMember, onChat } = props;
   if (loading) return <SkeletonPosts />;
   if (!results) return null;
   if (tab === 'Members' && results.members.length) {
@@ -154,6 +166,18 @@ function Found(props: Pick<SearchProps, 'query' | 'tab' | 'results' | 'loading' 
           <PostRow key={post.id} post={post} />
         ))}
       </>
+    );
+  }
+  if (tab === 'Chats' && results.chats?.length) {
+    return (
+      <View style={{ paddingHorizontal: 16 }}>
+        {results.chats.map((chat, i) => (
+          <View key={chat.id}>
+            {i ? <Hairline inset={56} /> : null}
+            <PickRow pick={chat} onPress={() => onChat?.(chat.id)} />
+          </View>
+        ))}
+      </View>
     );
   }
   return <NoMatch query={query} spelling={spelling} onSpelling={onSpelling} />;

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TabBarContext, type TabName } from '../components/ui/tab-bar';
+import { useChats, useChatSignals, usePresence } from '../data/chats';
 import { useMe } from '../data/queries';
 import { SessionProvider, useSession } from '../data/session';
 import { ThemeProvider, useTheme } from '../theme/theme';
@@ -18,9 +19,14 @@ function Screens() {
   const t = useTheme();
   const session = useSession();
   const { me } = useMe();
+  usePresence();
+  useChatSignals();
+  const chats = useChats(!!me);
+  // Chats with something unread, leaving out the muted ones.
+  const unread = session ? (chats.data?.filter((chat) => chat.unread && !chat.muted && !chat.archived).length ?? 0) : 0;
   const tabs = useMemo(
-    () => ({ me: { name: me?.name ?? 'Me', face: me?.face, uri: me?.uri }, chats: 0, alerts: 0, onSelect: select }),
-    [me?.name, me?.face, me?.uri],
+    () => ({ me: { name: me?.name ?? 'Me', face: me?.face, uri: me?.uri }, chats: unread, alerts: 0, onSelect: select }),
+    [me?.name, me?.face, me?.uri, unread],
   );
 
   useEffect(() => {
@@ -68,6 +74,13 @@ function Screens() {
           <Stack.Screen name="follows/[id]" />
           <Stack.Screen name="saved" />
           <Stack.Screen name="people/reports" />
+          <Stack.Screen name="chat/[id]/index" />
+          <Stack.Screen name="chat/[id]/info" />
+          <Stack.Screen name="new-group" />
+          <Stack.Screen name="story/[id]" />
+          <Stack.Screen name="story/new" />
+          <Stack.Screen name="community/[id]" />
+          <Stack.Screen name="event/[id]" />
         </Stack.Protected>
       </Stack>
     </TabBarContext.Provider>
