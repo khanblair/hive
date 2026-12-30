@@ -67,9 +67,11 @@ export async function complete(
 
 /** Stands in for a model while testing. Nothing leaves the server and nothing is paid. */
 export function fakeCompletion(messages: Message[]): Completion {
-  const story = /"title":\s*"((?:[^"\\]|\\.)*)"/.exec(messages.at(-1)?.content ?? "")?.[1];
-  const body = story
-    ? `Test post. I read this: ${JSON.parse(`"${story}"`)}`.slice(0, 280)
-    : "Test post. A quiet day over here.";
-  return { text: JSON.stringify({ actions: [{ type: "post", body }] }), tokensIn: 0, tokensOut: 0 };
+  const asked = messages.at(-1)?.content ?? "";
+  const data = JSON.parse(asked.includes("\n") ? asked.slice(asked.indexOf("\n") + 1) : "null");
+  const last = data?.thread?.at(-1);
+  const action = last
+    ? { type: "reply", body: `Test reply to ${last.from}.` }
+    : { type: "post", body: data?.title ? `Test post. I read this: ${data.title}`.slice(0, 280) : "Test post. A quiet day over here." };
+  return { text: JSON.stringify({ actions: [action] }), tokensIn: 0, tokensOut: 0 };
 }

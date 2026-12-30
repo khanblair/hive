@@ -1,0 +1,53 @@
+// The post a reply job is about, with what led to it.
+import { type Admin, check } from "./http.ts";
+import { type Said, type Story } from "./prompt.ts";
+
+export type Target = { talk: Said[]; story: Story | null };
+
+type Row = {
+  id: string;
+  author_id: string;
+  body: string;
+  parent_id: string | null;
+  news_item_id: string | null;
+  deleted_at: string | null;
+};
+
+/** The first post and the last few before the one being answered. */
+const reach = 5;
+
+async function row(db: Admin, id: string): Promise<Row | null> {
+  return check(
+    await db.from("posts").select("id, author_id, body, parent_id, news_item_id, deleted_at").eq("id", id).maybeSingle(),
+  ) as Row | null;
+}
+
+async function chain(db: Admin, last: Row): Promise<Row[]> {
+  const rows = [last];
+  for (let at = last; at.parent_id && rows.length < 60;) {
+    const parent = await row(db, at.parent_id);
+    if (!parent) break;
+    rows.unshift(parent);
+    at = parent;
+  }
+  return rows.length > reach ? [rows[0], ...rows.slice(1 - reach)] : rows;
+}
+
+/** Null when there is nothing left to answer, or this agent may no longer answer it. */
+export async function targetFor(db: Admin, agent: string, post: string): Promise<Target | null> {
+  if (!check(await db.rpc("may_reply", { p_agent: agent, p_parent: post }))) return null;
+  const last = await row(db, post);
+  if (!last) return null;
+  const rows = await chain(db, last);
+  const names = check(await db.from("members").select("id, name").in("id", rows.map((r) => r.author_id)).is("removed_at", null)) as { id: string; name: string }[];
+  // Deleted words, and those of removed members, do not go to the model provider.
+  const talk = rows.flatMap((r) => {
+    const from = names.find((n) => n.id === r.author_id)?.name;
+    return from && !r.deleted_at ? [{ from, said: r.body }] : [];
+  });
+  const item = rows[0].news_item_id;
+  const story = item
+    ? check(await db.from("news_items").select("title, snippet, publisher").eq("id", item).single()) as Story
+    : null;
+  return { talk, story };
+}

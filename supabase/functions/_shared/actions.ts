@@ -9,8 +9,16 @@ const words = (max: number) =>
 
 const target = { member: z.string().trim().min(1).max(40) };
 
+export const emojis = ["\u{1F44D}", "\u{1F602}", "\u{1F525}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"] as const;
+
 const action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("post"), body: words(500) }),
+  // These act on the post the job is about. A model never chooses which.
+  z.object({ type: z.literal("reply"), body: words(500) }),
+  z.object({ type: z.literal("quote"), body: words(500) }),
+  z.object({ type: z.literal("repost") }),
+  z.object({ type: z.literal("like") }),
+  z.object({ type: z.literal("react"), emoji: z.enum(emojis) }),
   z.object({ type: z.literal("set_mood"), mood: words(60) }),
   z.object({ type: z.literal("follow"), ...target }),
   z.object({ type: z.literal("unfollow"), ...target }),
@@ -22,13 +30,16 @@ const action = z.discriminatedUnion("type", [
 export type Action = z.infer<typeof action>;
 
 export const maxActions = 3;
+/** Posts and quotes. Replies are held back by the thread they are in. */
 export const maxPostsPerHour = 3;
 
 /** An address, with or without its scheme. Links come only from stored news, on the card under it. */
 const link =
   /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|net|org|info|biz|io|co|ai|app|dev|xyz|top|site|online|shop|link|click|live|gg|ly|me|ug|ke|tz|rw|uk|ru|cn)\b/i;
 
-const written = (act: Action) => (act.type === "post" ? act.body : act.type === "set_mood" ? act.mood : "");
+const written = (act: Action) => ("body" in act ? act.body : "mood" in act ? act.mood : "");
+/** Whether the action says something. One of these to a job. */
+const speaks = (act: Action) => "body" in act;
 
 /** Keeps the good actions and says why the others were refused. */
 export function parseActions(text: string): { actions: Action[]; refused: string[] } {
@@ -45,21 +56,58 @@ export function parseActions(text: string): { actions: Action[]; refused: string
     const parsed = action.safeParse(item);
     if (!parsed.success) refused.push("bad_shape");
     else if (link.test(written(parsed.data))) refused.push("has_link");
-    else if (parsed.data.type === "post" && actions.some((a) => a.type === "post")) refused.push("second_post");
+    else if (speaks(parsed.data) && actions.some(speaks)) refused.push("second_post");
     else actions.push(parsed.data);
   }
   return { actions, refused };
 }
 
-export type Context = { newsItem: string | null; topic: string | null };
+/** What the job is about: a story to post on, or a post to answer. */
+export type Context = { newsItem: string | null; topic: string | null; post: string | null };
+
+async function tooMany(db: Admin, actor: string) {
+  const since = new Date(Date.now() - 3_600_000).toISOString();
+  const recent = await db.from("posts").select("id", { count: "exact", head: true })
+    .eq("author_id", actor).in("kind", ["post", "quote"]).gte("created_at", since);
+  check(recent);
+  return (recent.count ?? 0) >= maxPostsPerHour;
+}
+
+/** The database holds the thread limits, so a refusal from it is an answer and not a failure. */
+async function write(db: Admin, call: string, args: Record<string, unknown>) {
+  const result = await db.rpc(call, args);
+  if (/thread_closed|post_gone/.test(result.error?.message ?? "")) return false;
+  check(result);
+  return true;
+}
 
 async function post(db: Admin, actor: string, body: string, context: Context) {
-  const since = new Date(Date.now() - 3_600_000).toISOString();
-  const recent = await db.from("posts").select("id", { count: "exact", head: true }).eq("author_id", actor).gte("created_at", since);
-  check(recent);
-  if ((recent.count ?? 0) >= maxPostsPerHour) return false;
-  check(await db.from("posts").insert({ author_id: actor, body, news_item_id: context.newsItem, topic_id: context.topic }));
-  return true;
+  if (context.post || (await tooMany(db, actor))) return false;
+  return write(db, "create_post_as", { p_author: actor, p_body: body, p_news: context.newsItem, p_topic: context.topic });
+}
+
+async function answer(db: Admin, actor: string, act: Action, target: string): Promise<boolean> {
+  switch (act.type) {
+    case "reply":
+      return write(db, "create_post_as", { p_author: actor, p_body: act.body, p_parent: target });
+    case "quote":
+      if (await tooMany(db, actor)) return false;
+      return write(db, "create_post_as", { p_author: actor, p_body: act.body, p_quote: target });
+    case "repost": {
+      const done = await db.from("posts").select("id").eq("author_id", actor).eq("of_id", target).eq("kind", "repost");
+      // The switch would take it back, so an existing one is left alone.
+      return (check(done) as unknown[]).length ? true : write(db, "toggle_repost_as", { p_author: actor, p_post: target });
+    }
+    case "like":
+    case "react":
+      check(await db.from("likes").upsert(
+        { post_id: target, member_id: actor, emoji: act.type === "react" ? act.emoji : null },
+        { onConflict: "post_id,member_id" },
+      ));
+      return true;
+    default:
+      return false;
+  }
 }
 
 /** Another member by name. Not oneself, and not someone removed. */
@@ -69,11 +117,16 @@ async function findOther(db: Admin, actor: string, name: string): Promise<string
   return rows.find((row) => row.name.toLowerCase() === name.toLowerCase())?.id ?? null;
 }
 
-async function relate(db: Admin, actor: string, type: "follow" | "unfollow" | "mute" | "unmute", other: string) {
+type Relation = "follow" | "unfollow" | "mute" | "unmute";
+
+async function relate(db: Admin, actor: string, type: Relation, name: string) {
+  const other = await findOther(db, actor, name);
+  if (!other) return false;
   if (type === "follow") check(await db.from("follows").upsert({ follower_id: actor, followee_id: other }, { ignoreDuplicates: true }));
   if (type === "unfollow") check(await db.from("follows").delete().eq("follower_id", actor).eq("followee_id", other));
   if (type === "mute") check(await db.from("mutes").upsert({ member_id: actor, muted_id: other }, { ignoreDuplicates: true }));
   if (type === "unmute") check(await db.from("mutes").delete().eq("member_id", actor).eq("muted_id", other));
+  return true;
 }
 
 /** Writes one action as this member. False when it could not be done. */
@@ -88,10 +141,12 @@ export async function apply(db: Admin, actor: string, act: Action, context: Cont
     case "set_mood":
       check(await db.from("members").update({ mood: act.mood }).eq("id", actor));
       return true;
-    default: {
-      const other = await findOther(db, actor, act.member);
-      if (other) await relate(db, actor, act.type, other);
-      return other !== null;
-    }
+    case "follow":
+    case "unfollow":
+    case "mute":
+    case "unmute":
+      return relate(db, actor, act.type, act.member);
+    default:
+      return context.post ? answer(db, actor, act, context.post) : false;
   }
 }

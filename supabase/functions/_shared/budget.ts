@@ -11,8 +11,9 @@ export const costOf = (prices: Prices, tokensIn: number, tokensOut: number): num
 export const estimate = (prices: Prices, messages: Message[], replyTokens = maxReplyTokens): number =>
   costOf(prices, Math.ceil(messages.reduce((sum, m) => sum + m.content.length, 0) / 3), replyTokens);
 
-export async function reserve(db: Admin, agent: string, cost: number, model: string): Promise<number | null> {
-  return check(await db.rpc("reserve_spend", { p_agent: agent, p_cost: cost, p_reply: false, p_model: model })) as number | null;
+/** An answer to a person may use the part of the day kept for people. */
+export async function reserve(db: Admin, agent: string, cost: number, model: string, toPerson: boolean): Promise<number | null> {
+  return check(await db.rpc("reserve_spend", { p_agent: agent, p_cost: cost, p_reply: toPerson, p_model: model })) as number | null;
 }
 
 /** A null cost keeps the estimate, for a call whose real cost is not known. */
