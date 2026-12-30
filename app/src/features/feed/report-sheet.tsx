@@ -19,7 +19,7 @@ export function ReportSheet({ reason, busy, onReason, onSend, onClose }: Props) 
           <Row
             key={option}
             title={option}
-            trailing={reason === option ? <Check size={20 * t.textSize} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Chosen" /> : null}
+            trailing={reason === option ? <Check size={20 * t.iconScale} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Chosen" /> : null}
             onPress={() => onReason(option)}
           />
         ))}

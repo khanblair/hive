@@ -57,7 +57,7 @@ export function Button({ label, onPress, variant = 'filled', icon: Icon, iconSiz
       ]}
     >
       {waiting ? <ActivityIndicator size={18} color={fg} /> : null}
-      {Icon && !waiting ? <Icon size={iconSize * t.textSize} strokeWidth={1.75} color={fg} /> : null}
+      {Icon && !waiting ? <Icon size={iconSize * t.iconScale} strokeWidth={1.75} color={fg} /> : null}
       <Txt variant="subheadline" weight="600" color={fg} numberOfLines={1}>
         {text}
       </Txt>

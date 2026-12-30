@@ -35,7 +35,7 @@ export function ActionSheet({ title, actions, onClose }: Props) {
             <View key={action.label}>
               {title || i > 0 ? <Hairline inset={0} /> : null}
               <Press onPress={action.onPress} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                {action.icon ? <action.icon size={20 * t.textSize} strokeWidth={1.75} color={action.destructive ? t.c.danger : t.c.accent} /> : null}
+                {action.icon ? <action.icon size={20 * t.iconScale} strokeWidth={1.75} color={action.destructive ? t.c.danger : t.c.accent} /> : null}
                 <Txt tone={action.destructive ? 'danger' : 'accent'} weight={action.selected ? '600' : '400'}>
                   {action.label}
                 </Txt>

@@ -85,7 +85,7 @@ export function KeyedAgentView(props: Props) {
               <Avatar name={form.name || 'Agent'} face={form.face} uri={form.uri} size={64} />
             ) : (
               <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: t.c.tile, borderWidth: 1, borderColor: t.c.control, alignItems: 'center', justifyContent: 'center' }}>
-                <ImagePlus size={22 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+                <ImagePlus size={22 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
               </View>
             )}
           </Press>

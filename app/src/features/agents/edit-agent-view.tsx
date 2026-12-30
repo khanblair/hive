@@ -82,7 +82,7 @@ export function EditAgentView(props: Props) {
                 alignItems: 'center', justifyContent: 'center',
               }}
             >
-              <ImagePlus size={24 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+              <ImagePlus size={24 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
             </Press>
           )}
           <Button label={hasPicture ? 'Change picture' : 'Choose a picture'} variant="plain" onPress={props.onPicture} />

@@ -43,7 +43,7 @@ export function Poll({ options, footer, onVote }: { options: PollOption[]; foote
             />
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Txt variant="subheadline" weight={weight} style={{ flexShrink: 1 }}>{option.label}</Txt>
-              {option.mine ? <CircleCheck size={16 * t.textSize} strokeWidth={1.75} color={t.c.accent} /> : null}
+              {option.mine ? <CircleCheck size={16 * t.iconScale} strokeWidth={1.75} color={t.c.accent} /> : null}
             </View>
             <Txt variant="subheadline" weight={weight} tabular>{option.percent}%</Txt>
           </View>

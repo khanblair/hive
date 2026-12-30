@@ -36,6 +36,8 @@ export type Theme = Settings & {
   dark: boolean;
   reduceMotion: boolean;
   corner: (typeof corners)[CornerName];
+  /** What icons are multiplied by. They stop shrinking before text does. */
+  iconScale: number;
   /** A vertical gap or padding, scaled by the spacing setting. */
   v: (value: number) => number;
   face: (weight: Weight, title?: boolean) => TextStyle;
@@ -72,6 +74,7 @@ export function ThemeProvider({ children, settings }: { children: ReactNode; set
       dark,
       reduceMotion: merged.motion === 'off' || systemReduced,
       corner: corners[merged.corners],
+      iconScale: Math.max(merged.textSize, 0.9),
       v: (value) => value * merged.spacing,
       face: (weight, title) => {
         const chosen = title ? heading : body;

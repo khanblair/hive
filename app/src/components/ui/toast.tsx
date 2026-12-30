@@ -18,7 +18,7 @@ export function ToastPill({ message, tick, action }: ToastProps) {
         backgroundColor: t.c.surface, borderWidth: 1, borderColor: t.c.line,
       }}
     >
-      {tick ? <Check size={18 * t.textSize} strokeWidth={2.2} color={t.c.success} /> : null}
+      {tick ? <Check size={18 * t.iconScale} strokeWidth={2.2} color={t.c.success} /> : null}
       <Txt variant="subheadline" weight="500" style={{ flexShrink: 1 }}>{message}</Txt>
       {action ? (
         <Press onPress={action.onPress} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 4 }}>

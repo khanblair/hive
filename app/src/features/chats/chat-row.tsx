@@ -52,14 +52,14 @@ export function ChatRow({ chat, onPress }: { chat: Chat; onPress?: () => void })
           {/* The pad stops Android clipping the last dot of a cut name. */}
           <Txt variant="headline" numberOfLines={1} style={{ flexShrink: 1, paddingRight: 2 }}>{chat.name}</Txt>
           {chat.isAgent ? <AgentLabel /> : null}
-          {chat.muted ? <BellOff size={14 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Muted" /> : null}
+          {chat.muted ? <BellOff size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Muted" /> : null}
           <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            {chat.pinned ? <Pin size={14 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Pinned" /> : null}
+            {chat.pinned ? <Pin size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Pinned" /> : null}
             <Txt variant="caption" tabular weight={unread ? '600' : '400'} tone={unread ? 'accent' : 'textMuted'}>{chat.time}</Txt>
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
-          {chat.read ? <CheckCheck size={15 * t.textSize} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" /> : null}
+          {chat.read ? <CheckCheck size={15 * t.iconScale} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" /> : null}
           <Txt
             variant="subheadline"
             numberOfLines={1}

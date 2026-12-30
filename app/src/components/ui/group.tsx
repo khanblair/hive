@@ -84,7 +84,7 @@ export function Row(props: RowProps) {
         </Txt>
       ) : null}
       {trailing}
-      {chevron ? <ChevronRight size={18 * t.textSize} strokeWidth={1.75} color={t.c.control} /> : null}
+      {chevron ? <ChevronRight size={18 * t.iconScale} strokeWidth={1.75} color={t.c.control} /> : null}
     </>
   );
   const style = {

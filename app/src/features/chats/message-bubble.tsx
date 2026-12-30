@@ -21,9 +21,9 @@ export type Message = {
 
 function Ticks({ state }: { state: Message['state'] }) {
   const t = useTheme();
-  if (state === 'sending') return <Clock4 size={13 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Sending" />;
-  if (state === 'sent') return <Check size={15 * t.textSize} strokeWidth={2.2} color={t.c.textMuted} accessibilityLabel="Sent" />;
-  if (state === 'read') return <CheckCheck size={15 * t.textSize} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" />;
+  if (state === 'sending') return <Clock4 size={13 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} accessibilityLabel="Sending" />;
+  if (state === 'sent') return <Check size={15 * t.iconScale} strokeWidth={2.2} color={t.c.textMuted} accessibilityLabel="Sent" />;
+  if (state === 'read') return <CheckCheck size={15 * t.iconScale} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" />;
   return null;
 }
 

@@ -32,7 +32,7 @@ export function SummaryCard({ period, lines, read, onLine, onOpen }: Props) {
           <Press onPress={() => onLine?.(line.id)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 56 }}>
             <Avatar {...line.face} size={32} />
             <Txt variant="subheadline" style={{ flex: 1 }}>{line.text}</Txt>
-            <ChevronRight size={18 * t.textSize} strokeWidth={1.75} color={t.c.control} />
+            <ChevronRight size={18 * t.iconScale} strokeWidth={1.75} color={t.c.control} />
           </Press>
         </View>
       ))}

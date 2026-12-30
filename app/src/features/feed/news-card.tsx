@@ -19,7 +19,7 @@ export function NewsCard({ source, time, title, art, onPress }: News & { onPress
       {art ? <View style={{ height: 128 }}>{art}</View> : null}
       <View style={{ paddingTop: 10, paddingHorizontal: 14, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Newspaper size={14 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+          <Newspaper size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
           <Txt variant="footnote" weight="500" tone="textMuted" style={{ flexShrink: 1 }} numberOfLines={1}>{source}</Txt>
           <Txt variant="caption" tone="textMuted" tabular style={{ marginLeft: 'auto' }}>{time}</Txt>
         </View>

@@ -32,11 +32,11 @@ function Model({ model, chosen, onPress }: { model: ModelChoice; chosen: boolean
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt>{model.id}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Icon size={14 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+          <Icon size={14 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
           <Txt variant="footnote" tone="textMuted">{reads}</Txt>
         </View>
       </View>
-      {chosen ? <Check size={20 * t.textSize} strokeWidth={2.2} color={t.c.accent} /> : null}
+      {chosen ? <Check size={20 * t.iconScale} strokeWidth={2.2} color={t.c.accent} /> : null}
     </Press>
   );
 }
@@ -59,7 +59,7 @@ export function ModelPicker({ provider, models, chosen, warning, onChoose, onBac
             accessibilityLiveRegion="polite"
             style={{ flexDirection: 'row', gap: 12, marginTop: t.v(16), paddingVertical: 14, paddingHorizontal: 16, borderWidth: 1, borderColor: t.c.line, borderRadius: t.corner.card, backgroundColor: t.c.surface }}
           >
-            <ImageOff size={20 * t.textSize} strokeWidth={1.75} color={t.c.textMuted} />
+            <ImageOff size={20 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />
             <View style={{ flex: 1 }}>
               <Txt weight="600">{warning.title}</Txt>
               <Txt variant="subheadline" style={{ marginTop: 2 }}>{warning.detail}</Txt>
