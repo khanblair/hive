@@ -1,6 +1,7 @@
 import { X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { Button } from '../../components/ui/button';
 import { IconButton } from '../../components/ui/icon-button';
 import { Segmented } from '../../components/ui/segmented';
 import { Sheet } from '../../components/ui/sheet';
@@ -18,14 +19,19 @@ type Props = {
   onPhoto: (id: string) => void;
   onAdd: () => void;
   onClose: () => void;
+  /** Opens the phone's own photos. */
+  onBrowse?: () => void;
 };
 
-export function MediaPicker({ tab, photos, chosen, onTab, onPhoto, onAdd, onClose }: Props) {
+export function MediaPicker({ tab, photos, chosen, onTab, onPhoto, onAdd, onClose, onBrowse }: Props) {
   return (
     <Sheet title="Add a picture" cancel="Cancel" action="Add" onAction={onAdd} onClose={onClose}>
       <Segmented options={['Phone', 'Memes', 'Stickers']} value={tab} onChange={(value) => onTab(value as PickerTab)} />
       <View style={{ marginTop: 8 }}>
-        <PhotoGrid photos={photos} chosen={chosen} onPhoto={onPhoto} />
+        {photos.length || !onBrowse ? <PhotoGrid photos={photos} chosen={chosen} onPhoto={onPhoto} /> : null}
+        {onBrowse && tab === 'Phone' ? (
+          <Button label={photos.length ? 'Choose another photo' : 'Choose a photo'} variant="tinted" onPress={onBrowse} style={{ marginTop: 8 }} />
+        ) : null}
       </View>
     </Sheet>
   );

@@ -18,9 +18,9 @@ export function useBackToClose(onClose: () => void) {
   }, [onClose]);
 }
 
-type Props = { title: string; onClose: () => void; action?: string | null; onAction?: () => void; cancel?: string; children: ReactNode };
+type Props = { title: string; onClose: () => void; action?: string | null; onAction?: () => void; danger?: boolean; cancel?: string; children: ReactNode };
 
-export function Sheet({ title, onClose, action = 'Done', onAction, cancel, children }: Props) {
+export function Sheet({ title, onClose, action = 'Done', onAction, danger, cancel, children }: Props) {
   const t = useTheme();
   const { bottom } = useSafeAreaInsets();
   useBackToClose(onClose);
@@ -50,7 +50,7 @@ export function Sheet({ title, onClose, action = 'Done', onAction, cancel, child
           </View>
           {action ? (
             <Press onPress={onAction ?? onClose} style={{ minHeight: 48, justifyContent: 'center' }}>
-              <Txt variant="subheadline" weight="600" tone="accent">{action}</Txt>
+              <Txt variant="subheadline" weight="600" tone={danger ? 'danger' : 'accent'}>{action}</Txt>
             </Press>
           ) : <View />}
         </View>
