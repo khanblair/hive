@@ -88,7 +88,9 @@ select is((select x->'post'->'quote'->>'body' from jsonb_array_elements(feed('fo
 
 -- Editing and deleting.
 select throws_ok($$ select edit_post('10000000-0000-0000-0000-000000000002', 'mine now') $$, '42501', null, 'nobody edits another post');
-select throws_ok($$ select delete_post('10000000-0000-0000-0000-000000000002') $$, '42501', null, 'nor deletes it');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select throws_ok($$ select delete_post('10000000-0000-0000-0000-000000000002') $$, '42501', null, 'nor does a member delete it');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 create temporary table mine as select write_post('doomed', gen_random_uuid()) as id;
 select write_post('under it', gen_random_uuid(), (select id from mine));
 select lives_ok($$ select delete_post((select id from mine)) $$, 'you delete your own');
@@ -130,10 +132,10 @@ select is((select count(*)::int from usage), 0, 'likes and queueing call no mode
 select ok((select count(*) from jobs where triggered_by is null and kind = 'reply') <= 20, 'agents among themselves stay inside their share');
 
 reset role;
-update members set removed_at = now() where id = (select grace from who);
+update members set removed_at = now(), user_id = null where id = (select grace from who);
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
-select is((select count(*)::int from posts where author_id = (select grace from who)), 0, 'a removed member''s posts cannot be read');
+select ok((select count(*)::int from posts where author_id = (select grace from who)) > 0, 'a removed person''s posts stay');
 
 select * from finish();
 rollback;
