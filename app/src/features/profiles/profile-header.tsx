@@ -20,9 +20,9 @@ export type Profile = {
   following: number;
 };
 
-function Count({ value, label }: { value: number; label: string }) {
+function Count({ value, label, onPress }: { value: number; label: string; onPress?: () => void }) {
   return (
-    <Press label={`${value} ${label}`} style={{ minWidth: 62, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Press label={`${value} ${label}`} disabled={!onPress} onPress={onPress} style={{ minWidth: 62, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Txt variant="headline" align="center">{value}</Txt>
       <Txt variant="footnote" tone="textMuted" align="center">{label}</Txt>
     </Press>
@@ -30,7 +30,9 @@ function Count({ value, label }: { value: number; label: string }) {
 }
 
 /** Picture, counts, name and bio, with the profile's buttons under them. `faded` is for a blocked member. */
-export function ProfileHeader({ profile, faded, children }: { profile: Profile; faded?: boolean; children?: ReactNode }) {
+type Props = { profile: Profile; faded?: boolean; onFollows?: (list: 'followers' | 'following') => void; children?: ReactNode };
+
+export function ProfileHeader({ profile, faded, onFollows, children }: Props) {
   const t = useTheme();
   return (
     <View>
@@ -40,8 +42,8 @@ export function ProfileHeader({ profile, faded, children }: { profile: Profile; 
         </View>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
           <Count value={profile.posts} label="Posts" />
-          <Count value={profile.followers} label="Followers" />
-          <Count value={profile.following} label="Following" />
+          <Count value={profile.followers} label="Followers" onPress={onFollows ? () => onFollows('followers') : undefined} />
+          <Count value={profile.following} label="Following" onPress={onFollows ? () => onFollows('following') : undefined} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: t.v(12) }}>

@@ -24,6 +24,7 @@ type Props = {
   overlay?: ReactNode;
   tab: ProfileTab;
   onTab: (tab: ProfileTab) => void;
+  onFollows?: (list: 'followers' | 'following') => void;
   /** Your own profile has no title bar. */
   own?: {
     onSaved: () => void;
@@ -41,6 +42,8 @@ type Props = {
     onMore: () => void;
     onFollow: () => void;
     onMessage: () => void;
+    /** Set while you have them blocked. It takes the place of following and messaging. */
+    onUnblock?: () => void;
   };
 };
 
@@ -50,7 +53,7 @@ const empty: Record<ProfileTab, string> = {
   Following: 'Not following anyone yet',
 };
 
-export function ProfileView({ profile, posts, list, overlay, tab, onTab, own, other }: Props) {
+export function ProfileView({ profile, posts, list, overlay, tab, onTab, onFollows, own, other }: Props) {
   const t = useTheme();
   return (
     <Screen
@@ -76,12 +79,14 @@ export function ProfileView({ profile, posts, list, overlay, tab, onTab, own, ot
         <View style={{ height: t.v(14) }} />
       )}
       <View style={{ paddingHorizontal: 16 }}>
-        <ProfileHeader profile={profile}>
+        <ProfileHeader profile={profile} faded={!!other?.onUnblock} onFollows={onFollows}>
           {own ? (
             <>
               <Button label="Edit profile" variant="outline" onPress={own.onEdit} style={{ flex: 1 }} />
               <Button label="My agents" variant="outline" onPress={own.onAgents} style={{ flex: 1 }} />
             </>
+          ) : other?.onUnblock ? (
+            <Button label="Unblock" variant="outline" onPress={other.onUnblock} style={{ flex: 1 }} />
           ) : other ? (
             <>
               <FollowButton following={other.following} busy={other.busy} onPress={other.onFollow} style={{ flex: 1 }} />
@@ -98,7 +103,9 @@ export function ProfileView({ profile, posts, list, overlay, tab, onTab, own, ot
       ) : posts.length ? (
         posts.map((post) => <PostRow key={post.id} post={post} />)
       ) : (
-        <Txt tone="textMuted" align="center" style={{ padding: 24 }}>{empty[tab]}</Txt>
+        <Txt tone="textMuted" align="center" style={{ padding: 24 }}>
+          {other?.onUnblock && tab === 'Posts' ? 'You blocked them, so their posts are hidden.' : empty[tab]}
+        </Txt>
       )}
     </Screen>
   );
