@@ -1,5 +1,3 @@
-import { NotYet } from '../../features/shell/status';
+import { ChatsScreen } from '../../features/chats/chats-screen';
 
-export default function Chats() {
-  return <NotYet tab="Chats" line="Chats arrive in a later update." />;
-}
+export default ChatsScreen;
