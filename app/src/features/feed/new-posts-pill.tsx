@@ -14,7 +14,7 @@ export function NewPostsPill({ faces, count, onPress }: { faces: Face[]; count: 
       style={{ alignSelf: 'flex-start', height: 48, borderRadius: 24, paddingLeft: 10, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.c.accent }}
     >
       <AvatarStack faces={faces} ring={t.c.accent} />
-      <Txt variant="subheadline" weight="600" tone="onAccent">{label}</Txt>
+      <Txt variant="button" tone="onAccent">{label}</Txt>
       <ArrowUp size={16 * t.iconScale} strokeWidth={1.75} color={t.c.onAccent} />
     </Press>
   );

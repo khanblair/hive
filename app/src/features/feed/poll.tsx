@@ -26,7 +26,7 @@ export function Poll({ options, footer, onVote }: { options: PollOption[]; foote
               onPress={() => onVote?.(option.label)}
               style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: t.corner.button, borderWidth: 1, borderColor: t.c.control, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Txt variant="subheadline" weight="600" tone="accent" align="center">{option.label}</Txt>
+              <Txt variant="button" tone="accent" align="center">{option.label}</Txt>
             </Press>
           );
         }

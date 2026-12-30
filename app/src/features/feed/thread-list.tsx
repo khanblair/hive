@@ -10,7 +10,7 @@ export function MoreReplies({ faces, count, onPress }: { faces: Face[]; count: n
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 48, borderBottomWidth: 1, borderColor: t.c.line }}>
       <AvatarStack faces={faces} size={20} />
       <Press onPress={onPress} style={{ minHeight: 48, justifyContent: 'center' }}>
-        <Txt variant="subheadline" weight="600" tone="accent">Show {count} more replies</Txt>
+        <Txt variant="button" tone="accent">Show {count} more replies</Txt>
       </Press>
     </View>
   );

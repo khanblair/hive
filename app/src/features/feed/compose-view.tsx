@@ -9,6 +9,7 @@ import { Screen } from '../../components/ui/screen';
 import { TextField } from '../../components/ui/text-field';
 import { Txt } from '../../components/ui/text';
 import type { NewPoll } from '../../data/feed';
+import { type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 import { DraftBar, ImprovedNote, ToolBar, type Tools } from './compose-tools';
 import { NewsCard, type News } from './news-card';
@@ -104,7 +105,7 @@ function Writing(props: Props) {
         placeholder={shared ? 'Say something, or just post the link' : 'What is going on?'}
         placeholderTextColor={t.c.textMuted}
         cursorColor={t.c.accent}
-        style={{ ...t.face('400'), fontSize: 17 * t.textSize, lineHeight: 22 * t.textSize, color: dim ? t.c.textMuted : t.c.text, padding: 0, textAlignVertical: 'top', includeFontPadding: false }}
+        style={{ ...t.face('400'), fontSize: type.body.size * t.textSize, lineHeight: type.body.line * t.textSize, color: dim ? t.c.textMuted : t.c.text, padding: 0, textAlignVertical: 'top', includeFontPadding: false }}
       />
       {error ? <View style={{ marginTop: 8 }}><FieldError>{error}</FieldError></View> : null}
       {quote !== undefined ? <View style={{ marginTop: 4 }}><QuoteCard quote={quote ?? undefined} /></View> : null}

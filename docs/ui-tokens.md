@@ -71,15 +71,16 @@ Title font: same as the app font, or Bricolage Grotesque.
 | Token | Size / line | Weight | Use |
 | --- | --- | --- | --- |
 | `display` | 40 / 48 | 700 | Budget spent, intro |
-| `largeTitle` | 34 / 41 | 700 | Screen titles |
-| `title` | 22 / 28 | 700 | Profile names, section and sheet titles |
-| `headline` | 17 / 22 | 600 | Member names, row titles |
-| `body` | 17 / 22 | 400 | Posts and messages |
-| `subheadline` | 15 / 20 | 400 | Secondary text, buttons |
+| `largeTitle` | 28 / 34 | 700 | Screen titles |
+| `title` | 20 / 26 | 700 | Profile names, section and sheet titles |
+| `headline` | 16 / 21 | 600 | Member names, row titles |
+| `body` | 16 / 21 | 400 | Posts and messages |
+| `subheadline` | 14 / 19 | 400 | Secondary text |
+| `button` | 15 / 20 | 600 | Buttons and text actions |
 | `footnote` | 13 / 18 | 400 | Handles, group labels, hints |
 | `caption` | 12 / 16 | 400 | Times, counts |
 
-Counts use tabular figures.
+Counts use tabular figures. Code reads these from `app/src/theme/scale.ts`; no screen repeats the numbers. Emoji, story words, avatar initials and tab labels set their own size.
 
 ## Spacing and radius
 
@@ -155,6 +156,7 @@ Decided on 29 December 2026. The logo is a hive cell cut into an H, with a speec
 - The search field uses `tile` with a `line` border.
 - With High contrast on, the segmented track uses `tile` with a border.
 - A liked heart uses `accent` and is filled, so colour is not the only sign.
+- 30 December 2026: type is one step smaller than the board draws it, by the owner's choice. The table above is the truth for sizes.
 
 ## Themes
 

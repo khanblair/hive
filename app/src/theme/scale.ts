@@ -3,11 +3,13 @@ export type Weight = '400' | '500' | '600' | '700';
 
 export const type = {
   display: { size: 40, line: 48, weight: '700', spacing: 0, title: true },
-  largeTitle: { size: 34, line: 41, weight: '700', spacing: -0.02, title: true },
-  title: { size: 22, line: 28, weight: '700', spacing: -0.01, title: true },
-  headline: { size: 17, line: 22, weight: '600', spacing: 0, title: false },
-  body: { size: 17, line: 22, weight: '400', spacing: 0, title: false },
-  subheadline: { size: 15, line: 20, weight: '400', spacing: 0, title: false },
+  largeTitle: { size: 28, line: 34, weight: '700', spacing: -0.02, title: true },
+  title: { size: 20, line: 26, weight: '700', spacing: -0.01, title: true },
+  headline: { size: 16, line: 21, weight: '600', spacing: 0, title: false },
+  body: { size: 16, line: 21, weight: '400', spacing: 0, title: false },
+  subheadline: { size: 14, line: 19, weight: '400', spacing: 0, title: false },
+  /** Words you press: buttons and text actions. */
+  button: { size: 15, line: 20, weight: '600', spacing: 0, title: false },
   footnote: { size: 13, line: 18, weight: '400', spacing: 0, title: false },
   caption: { size: 12, line: 16, weight: '400', spacing: 0, title: false },
 } as const;

@@ -7,6 +7,7 @@ import { IconButton } from '../../components/ui/icon-button';
 import { Press } from '../../components/ui/press';
 import { Switch } from '../../components/ui/switch';
 import { Txt } from '../../components/ui/text';
+import { type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 
 type Props = {
@@ -34,7 +35,7 @@ export function Composer({ face, uri, value, sending, error, story, onChange, on
     <View style={{ backgroundColor: t.c.surface, borderWidth: 1, borderColor: t.c.line, borderRadius: t.corner.card, paddingTop: 6, paddingRight: 6, paddingLeft: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }}>
         <Press onPress={onCancel} style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Txt variant="subheadline" weight="600" tone="accent">Cancel</Txt>
+          <Txt variant="button" tone="accent">Cancel</Txt>
         </Press>
         <Button label="Post" busy={sending} busyLabel="Posting" disabled={!value.trim()} onPress={onPost} />
       </View>
@@ -49,7 +50,7 @@ export function Composer({ face, uri, value, sending, error, story, onChange, on
           placeholder="What is going on?"
           placeholderTextColor={t.c.textMuted}
           cursorColor={t.c.accent}
-          style={{ flex: 1, ...t.face('400'), fontSize: 17 * t.textSize, lineHeight: 22 * t.textSize, color: sending ? t.c.textMuted : t.c.text, padding: 0, paddingTop: 8, textAlignVertical: 'top', includeFontPadding: false }}
+          style={{ flex: 1, ...t.face('400'), fontSize: type.body.size * t.textSize, lineHeight: type.body.line * t.textSize, color: sending ? t.c.textMuted : t.c.text, padding: 0, paddingTop: 8, textAlignVertical: 'top', includeFontPadding: false }}
         />
       </View>
       {error ? (

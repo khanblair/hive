@@ -22,7 +22,7 @@ export function ToastPill({ message, tick, action }: ToastProps) {
       <Txt variant="subheadline" weight="500" style={{ flexShrink: 1 }}>{message}</Txt>
       {action ? (
         <Press onPress={action.onPress} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 4 }}>
-          <Txt variant="subheadline" weight="600" tone="accent">{action.label}</Txt>
+          <Txt variant="button" tone="accent">{action.label}</Txt>
         </Press>
       ) : null}
     </View>

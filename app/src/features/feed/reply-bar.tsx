@@ -3,6 +3,7 @@ import { TextInput, View } from 'react-native';
 import { Avatar, type AvatarProps } from '../../components/ui/avatar';
 import { FieldError } from '../../components/ui/field-error';
 import { Press } from '../../components/ui/press';
+import { type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 
 export type ReplyProps = {
@@ -37,7 +38,7 @@ export function ReplyBar({ me, placeholder, value, onChange, onSend, sending, er
           cursorColor={t.c.accent}
           style={{
             flex: 1, minHeight: 48, maxHeight: 120, borderWidth: 1, borderColor: t.c.control, borderRadius: 24, backgroundColor: t.c.surface,
-            paddingVertical: 12, paddingHorizontal: 16, ...t.face('400'), fontSize: 17 * t.textSize, lineHeight: 22 * t.textSize,
+            paddingVertical: 12, paddingHorizontal: 16, ...t.face('400'), fontSize: type.body.size * t.textSize, lineHeight: type.body.line * t.textSize,
             color: sending ? t.c.textMuted : t.c.text, includeFontPadding: false,
           }}
         />

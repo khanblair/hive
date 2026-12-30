@@ -33,7 +33,7 @@ function Improve({ improving, onImprove }: Pick<Tools, 'improving' | 'onImprove'
       ) : (
         <Sparkles size={20 * t.iconScale} strokeWidth={1.75} color={colour} />
       )}
-      <Txt variant="subheadline" weight="600" color={colour}>{improving ? 'Improving' : 'Improve'}</Txt>
+      <Txt variant="button" color={colour}>{improving ? 'Improving' : 'Improve'}</Txt>
     </Press>
   );
 }
@@ -67,7 +67,7 @@ export function ImprovedNote({ onUndo }: { onUndo: () => void }) {
       <Check size={18 * t.iconScale} strokeWidth={2} color={t.c.success} />
       <Txt variant="subheadline" style={{ flex: 1 }}>Improved. No facts were added.</Txt>
       <Press onPress={onUndo} style={{ minHeight: 48, justifyContent: 'center' }}>
-        <Txt variant="subheadline" weight="600" tone="accent">Undo</Txt>
+        <Txt variant="button" tone="accent">Undo</Txt>
       </Press>
     </View>
   );
@@ -79,7 +79,7 @@ export function DraftBar({ from, onStartOver }: { from: string; onStartOver: () 
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: t.c.line, backgroundColor: t.c.surface }}>
       <Txt variant="subheadline" tone="textMuted">{`Draft from ${from}`}</Txt>
       <Press onPress={onStartOver} style={{ minHeight: 48, justifyContent: 'center' }}>
-        <Txt variant="subheadline" weight="600" tone="accent">Start over</Txt>
+        <Txt variant="button" tone="accent">Start over</Txt>
       </Press>
     </View>
   );

@@ -36,7 +36,7 @@ export function PollEditor({ poll, onChange }: { poll: NewPoll; onChange: (poll:
           style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}
         >
           <Plus size={20 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />
-          <Txt variant="subheadline" weight="600" tone="accent">Add an option</Txt>
+          <Txt variant="button" tone="accent">Add an option</Txt>
         </Press>
       ) : null}
       <Txt variant="footnote" weight="500" tone="textMuted">Ends in</Txt>

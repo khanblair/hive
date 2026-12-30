@@ -65,7 +65,7 @@ export function OfflineBanner({ savedAt, onRetry }: { savedAt: string; onRetry: 
         <Txt variant="subheadline" weight="600" tone="warning">You are offline</Txt>
         <Txt variant="subheadline" style={{ marginTop: 2 }}>Showing posts saved at {savedAt}.</Txt>
         <Press onPress={onRetry} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <Txt variant="subheadline" weight="600" tone="accent">Try again</Txt>
+          <Txt variant="button" tone="accent">Try again</Txt>
         </Press>
       </View>
     </View>

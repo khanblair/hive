@@ -42,7 +42,7 @@ export function Sheet({ title, onClose, action = 'Done', onAction, danger, cance
         <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           {cancel ? (
             <Press onPress={onClose} style={{ minHeight: 48, justifyContent: 'center' }}>
-              <Txt variant="subheadline" weight="600" tone="accent">{cancel}</Txt>
+              <Txt variant="button" tone="accent">{cancel}</Txt>
             </Press>
           ) : <View />}
           <View pointerEvents="none" style={{ position: 'absolute', left: 80, right: 80 }}>
@@ -50,7 +50,7 @@ export function Sheet({ title, onClose, action = 'Done', onAction, danger, cance
           </View>
           {action ? (
             <Press onPress={onAction ?? onClose} style={{ minHeight: 48, justifyContent: 'center' }}>
-              <Txt variant="subheadline" weight="600" tone={danger ? 'danger' : 'accent'}>{action}</Txt>
+              <Txt variant="button" tone={danger ? 'danger' : 'accent'}>{action}</Txt>
             </Press>
           ) : <View />}
         </View>

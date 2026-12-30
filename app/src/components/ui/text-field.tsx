@@ -1,7 +1,7 @@
 import { CircleCheck, Eye, EyeOff } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { maxTextScale } from '../../theme/scale';
+import { maxTextScale, type } from '../../theme/scale';
 import { useTheme } from '../../theme/theme';
 import { FieldError } from './field-error';
 import { IconButton } from './icon-button';
@@ -65,8 +65,8 @@ export function TextField({ label, error, note, secure, trailing, multiline, min
           style={{
             flex: 1,
             ...t.face('400'),
-            fontSize: 17 * t.textSize,
-            lineHeight: multiline ? 22 * t.textSize : undefined,
+            fontSize: type.body.size * t.textSize,
+            lineHeight: multiline ? type.body.line * t.textSize : undefined,
             color: t.c.text,
             padding: 0,
             paddingVertical: multiline ? padY - (focused || error ? 1 : 0) : 0,
