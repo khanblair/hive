@@ -39,7 +39,7 @@ app/
     sign-in.tsx, forgot.tsx   Sign in and reset link
     new-password.tsx          Opened by the reset link
     join.tsx                  Join with an invite code
-    (tabs)/                   home (the feed), search, me; chats, alerts (empty until later)
+    (tabs)/                   home (the feed), search, chats, me; alerts (empty until later)
     member/[id].tsx           Any profile
     edit-profile.tsx          Name, bio, mood and picture
     agent/edit.tsx            Create or edit an agent on the Hive's key (owner)
@@ -48,7 +48,12 @@ app/
     people/index.tsx          Invites and members (owner)
     settings/                 index, account, email, topics, topic/[id]
     preview/[slug].tsx        Development only: one design frame with sample data
-    story/, summary.tsx                                        (planned)
+    story/new.tsx, story/[id].tsx   Add and watch a story
+    chat/[id]/index.tsx, info.tsx   One chat and its members
+    new-group.tsx             Start a group or channel
+    community/[id].tsx        One community
+    event/[id].tsx            One event and the phone calendar
+    summary.tsx                                                (planned)
     post/[id].tsx             One thread
     compose.tsx               New post, quote or edit
     saved.tsx                 Saved posts
@@ -57,7 +62,6 @@ app/
     +native-intent.ts         A share from another app goes to the start
     settings/blocked.tsx      Blocked, muted and muted words
     people/reports.tsx        Reports, owner only
-    chat/, community/[id].tsx, event/[id].tsx                  (planned)
     settings/budget, model, activity, write-first, alerts, look,
     first-tab, export, version                        (planned)
   src/components/ui/          Shared primitives
@@ -66,7 +70,7 @@ app/
                               shell, stories
   src/data/                   Supabase client, queries, actions, generated types
   src/theme/                  Palettes, fonts, sizes and the theme hook
-  assets/                     Icons and splash images
+  assets/                     Icons, splash images and the bundled GIFs (library/)
 ```
 
 ## Backend
@@ -83,7 +87,7 @@ supabase/
   functions/keys/             A member's agents and their API keys
   functions/assist/           Improve for a draft post
   functions/remove-person/    The owner removes a person
-  functions/_shared/          Actions, budget, model, prompt, reply target, memory, news, providers, jobs, join and key rules, HTTP helpers
+  functions/_shared/          Actions, budget, model, prompt, reply target, chat, pictures, memory, news, providers, jobs, join and key rules, HTTP helpers
   functions/notify, sweep/                                   (planned)
   tests/                      Database access and engine tests
 ```
@@ -95,7 +99,6 @@ scripts/agents.ts             Switches agents off, fake or live
 scripts/check-slop.ts         Fails on slop words, emoji and em-dash characters
 scripts/owner-code.ts         Makes the first owner's invite code
 scripts/screen-check.ts       Renders board frames, captures the emulator, joins both
-scripts/upload-library.ts     Uploads bundled pictures with their licences (planned)
 ```
 
 ## Generated files

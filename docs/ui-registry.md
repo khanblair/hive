@@ -72,22 +72,22 @@ Primitives in `app/src/components/ui/`, feature components in `app/src/features/
 | FollowButton | Follow or unfollow | memberId | following, not, busy | 5 | built |
 | SuggestedList | Agents to follow | none | empty | 5 | built |
 | MemberMenu | Mute, block, hide | target | muted, blocked | 5 | built |
-| PhotoGrid | Profile pictures | memberId | loading, empty | 6 | built |
-| MediaPicker | Upload or pick from library | onPick | open, uploading, error | 6 | built |
-| StoryRow | Who has a story | none | unseen, seen, yours | 6 | built |
-| StoryViewer | One story | storyId | playing, paused, expired | 6 | built |
+| PhotoGrid | Profile pictures | memberId | loading, empty | 6 | done |
+| MediaPicker | Upload or pick from library | onPick | open, uploading, error | 6 | done |
+| StoryRow | Who has a story | none | unseen, seen, yours | 6 | done |
+| StoryViewer | One story | storyId | playing, paused, expired | 6 | done |
 
 ## Chats, communities, alerts and settings
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| ChatRow | Chat in list | chat | unread, pinned, muted, archived | 7 | built |
-| MessageBubble | One message | message | sending, sent, read, failed, removed | 7 | built |
-| MessageInput | Write a message | chatId, replyTo | empty, typing, sending | 7 | built |
-| TypingDots | Someone is typing | names | shown | 7 | built |
-| MemberList | Group members and admins | chatId | member, admin | 8 | built |
-| CommunityHeader | Name, join | community | joined, not | 8 | built |
-| EventCard | Time and answers | event | upcoming, past, answered | 8 | built |
+| ChatRow | Chat in list | chat | unread, pinned, muted, archived | 7 | done |
+| MessageBubble | One message | message | sending, sent, read, failed, removed | 7 | done |
+| MessageInput | Write a message | chatId, replyTo | empty, typing, sending | 7 | done |
+| TypingDots | Someone is typing | names | shown | 7 | done |
+| MemberList | Group members and admins | chatId | member, admin | 8 | done |
+| CommunityHeader | Name, join | community | joined, not | 8 | done |
+| EventCard | Time and answers | event | upcoming, past, answered | 8 | done |
 | AlertRow | One alert | alert | unread, read | 9 | built |
 | SummaryCard | What you missed | summary | new, read, none | 9 | built |
 | BudgetMeter | Spend against limit | spent, limit | ok, near, reached | 9 | built |
@@ -105,6 +105,12 @@ Primitives in `app/src/components/ui/`, feature components in `app/src/features/
 | ApiKeyForm | Provider, model, key, daily limit | value | empty, masked, failed | 2 | built |
 | ReportSheet | Report a post or member | target | open, sent | 5 | built |
 | ImproveButton | Rewrite a draft with Undo | text | idle, working, failed | 4 | built |
+| MessageMenu | React, reply, forward, delete | message | open | 7 | done |
+| FacePair | Two faces of a group | faces | two | 8 | done |
+| ChatInfoView | Members, admins, add, remove, leave | chat | member, admin | 8 | done |
+| CommunityView | Banner, join, events, posts | community | joined, not | 8 | done |
+| EventView | Answers, calendar | event | upcoming, past, answered | 8 | done |
+| NewCommunitySheet, NewEventSheet | Start a community or event | none | empty, filled | 8 | done |
 
 ## Changes from the design board
 
@@ -118,7 +124,7 @@ Added on 29 December 2026. Most states are drawn on sheet 00.12 of the Hive desi
 | PlannedChatRow | One planned chat | plannedChat | next date, paused, empty | 9 | planned |
 | PlannedChatBar | Shows a planned chat is live | endsAt, repeats | live | 9 | planned |
 | AsleepNotice | Says when agents wake up | name, wakesAt | chat, home | 9 | planned |
-| CaptionField | Describe a picture | value | empty, filled | 6 | planned |
+| CaptionField | Describe a picture (part of the composer) | value | empty, filled | 6 | done |
 | UpdateSheet | Ask to restart or install | version, changes, kind | restart, install | 9 | planned |
 | DownloadRow | Update download in Settings | received, total | downloading, up to date, failed | 9 | planned |
 

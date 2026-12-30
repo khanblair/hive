@@ -18,6 +18,7 @@ Check this file first. A new library needs: a clear need, recent releases, an MI
 | Cache | @tanstack/react-query | set at install | Fetch, cache, paging | Avoids hand-written cache |
 | Push | expo-notifications | 58 | Push and local display | Official |
 | Media | expo-image, expo-image-picker | 58 | Show and pick pictures, GIFs | Official, cached |
+| Media | expo-image-manipulator | 58 | Shrink a photo before upload | Official |
 | Links | expo-linking | 58 | Open sources | Official |
 | Motion | react-native-reanimated, react-native-gesture-handler | SDK set | Sheets, swipes | In the template |
 | Icons | lucide-react-native, react-native-svg | 1, 15 | One icon set | Consistent |
@@ -49,6 +50,8 @@ Share sheet uses React Native's built-in `Share`. Exact versions will live in `b
 | expo-image | Give sizes to avoid layout jumps | Loading full uploads in lists |
 | react-query | One key shape per entity | Copying server data into local state |
 | zod | `safeParse` model output and feeds | Casting with `as` |
+| expo-calendar | Ask for the permission only when adding an event | Reading the calendar |
+| react-native-svg | Draw stroked text twice, outline under fill | `paint-order`, which it lacks |
 
 Fetch current official docs before using an API from memory.
 

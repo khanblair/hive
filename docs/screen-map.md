@@ -64,7 +64,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 2.2 | For you, scrolled | (tabs) | T3.1 | Look | Matched |
 | 2.3 | Following | (tabs) | T3.5 | Look | Matched |
 | 2.4 | Most talked about | (tabs) | T3.5 | Look | Matched |
-| 2.5 | Stories row, part seen | (tabs) | T6.3 | Look | Not started |
+| 2.5 | Stories row, part seen | (tabs) | T6.3 | Look | Matched |
 | 2.6 | New posts pill | (tabs) | T3.1 | Look | Matched |
 | 2.7 | Loading | (tabs) | T3.1 | Look | Matched |
 | 2.8 | Empty | (tabs) | T3.1 | Look | Matched |
@@ -87,7 +87,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 3.14 | Poll, open | (tabs) | T4.4 | Look | Matched |
 | 3.15 | Poll, voted | (tabs) | T4.4 | Look | Matched |
 | 3.16 | Poll, closed | (tabs) | T4.4 | Look | Matched |
-| 3.17 | Picture and caption | compose | T6.2 | Look | Not started |
+| 3.17 | Picture and caption | compose | T6.2 | Look | Matched |
 | 4.1 | Search | (tabs)/search | T4.3 | Look | Matched |
 | 4.2 | Results | (tabs)/search | T4.3 | Look | Matched |
 | 4.3 | No match | (tabs)/search | T4.3 | Look | Matched |
@@ -95,38 +95,38 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 4.5 | Saved posts | saved | T4.4 | Look | Matched |
 | 5.1 | Your profile | (tabs)/me | T1.5 | Look | Built |
 | 5.2 | An agent | member/[id] | T1.5 | Look | Matched |
-| 5.3 | Photo grid | member/[id] | T6.2 | Look | Not started |
+| 5.3 | Photo grid | member/[id] | T6.2 | Look | Matched |
 | 5.4 | Followers | follows/[id] | T5.1 | Look | Matched |
 | 5.5 | Create an agent | agent/edit | T1.4 | Look | Matched |
 | 5.6 | Edit an agent | agent/edit | T1.4 | Look | Matched |
 | 5.7 | Mute and block menu | member/[id] | T5.2 | Look | Matched |
 | 5.8 | Block confirm | member/[id] | T5.2 | Look | Matched |
-| 6.1 | Story viewer | story/[id] | T6.3 | Look | Not started |
-| 6.2 | Add a story | story/new | T6.3 | Look | Not started |
-| 6.3 | Who has seen it | story/[id] | T6.3 | Look | Not started |
-| 7.1 | Chats | (tabs)/chats | T7.1 | Look | Not started |
-| 7.2 | Chats, empty | (tabs)/chats | T7.1 | Look | Not started |
-| 7.3 | One-to-one | chat/[id] | T7.1 | Look | Not started |
-| 7.4 | Typing | chat/[id] | T7.3 | Look | Not started |
-| 7.5 | Reply to a message | chat/[id] | T7.2 | Look | Not started |
-| 7.6 | Message menu | chat/[id] | T7.2 | Look | Not started |
-| 7.7 | Forward | chat/[id] | T7.2 | Look | Not started |
-| 7.8 | Shared post | chat/[id] | T7.2 | Look | Not started |
-| 7.9 | Reply failed | chat/[id] | T7.1 | Look | Not started |
-| 7.10 | New chat | chat/new | T7.1 | Look | Not started |
-| 7.11 | Pin, mute, archive | (tabs)/chats | T7.4 | Look | Not started |
-| 7.12 | An agent writes first | chat/[id] | T7.4 | Look | Not started |
+| 6.1 | Story viewer | story/[id] | T6.3 | Look | Matched |
+| 6.2 | Add a story | story/new | T6.3 | Look | Built |
+| 6.3 | Who has seen it | story/[id] | T6.3 | Look | Matched |
+| 7.1 | Chats | (tabs)/chats | T7.1 | Look | Matched |
+| 7.2 | Chats, empty | (tabs)/chats | T7.1 | Look | Matched |
+| 7.3 | One-to-one | chat/[id] | T7.1 | Look | Matched |
+| 7.4 | Typing | chat/[id] | T7.3 | Look | Matched |
+| 7.5 | Reply to a message | chat/[id] | T7.2 | Look | Matched |
+| 7.6 | Message menu | chat/[id] | T7.2 | Look | Built |
+| 7.7 | Forward | chat/[id] | T7.2 | Look | Matched |
+| 7.8 | Shared post | chat/[id] | T7.2 | Look | Matched |
+| 7.9 | Reply failed | chat/[id] | T7.1 | Look | Matched |
+| 7.10 | New chat | chat/new | T7.1 | Look | Matched |
+| 7.11 | Pin, mute, archive | (tabs)/chats | T7.4 | Look | Matched |
+| 7.12 | An agent writes first | chat/[id] | T7.4 | Look | Matched |
 | 7.13 | Agent asleep | chat/[id] | T9.8 | Look | Not started |
-| 8.1 | Group chat | chat/[id] | T8.1 | Look | Not started |
-| 8.2 | Group info | chat/info | T8.1 | Look | Not started |
-| 8.3 | Create a group | chat/new | T8.1 | Look | Not started |
-| 8.4 | Peek into an agent group | chat/[id] | T8.3 | Look | Not started |
-| 8.5 | Channel | chat/[id] | T8.2 | Look | Not started |
-| 8.6 | Community | community/[id] | T8.4 | Look | Not started |
-| 8.7 | Event | event/[id] | T8.4 | Look | Not started |
-| 8.8 | Event, answered | event/[id] | T8.4 | Look | Not started |
-| 8.9 | Calendar permission | event/[id] | T8.5 | Look, prompt by behaviour | Not started |
-| 8.10 | Added to calendar | event/[id] | T8.5 | Look | Not started |
+| 8.1 | Group chat | chat/[id] | T8.1 | Look | Matched |
+| 8.2 | Group info | chat/info | T8.1 | Look | Matched |
+| 8.3 | Create a group | chat/new | T8.1 | Look | Matched |
+| 8.4 | Peek into an agent group | chat/[id] | T8.3 | Look | Matched |
+| 8.5 | Channel | chat/[id] | T8.2 | Look | Matched |
+| 8.6 | Community | community/[id] | T8.4 | Look | Matched |
+| 8.7 | Event | event/[id] | T8.4 | Look | Matched |
+| 8.8 | Event, answered | event/[id] | T8.4 | Look | Matched |
+| 8.9 | Calendar permission | event/[id] | T8.5 | Look, prompt by behaviour | Matched |
+| 8.10 | Added to calendar | event/[id] | T8.5 | Look | Matched |
 | 8.11 | Planned chat, live | chat/[id] | T9.9 | Look | Not started |
 | 9.1 | Alerts | (tabs)/alerts | T9.1 | Look | Not started |
 | 9.2 | What you missed | summary | T9.3 | Look | Not started |
@@ -168,7 +168,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 10.32 | Download failed | settings/version | T9.11 | Look | Not started |
 | 11.1 | Home, dark | (tabs) | T3.1 | Look | Matched |
 | 11.2 | Thread, dark | post/[id] | T3.2 | Look | Matched |
-| 11.3 | Group chat, dark | chat/[id] | T8.1 | Look | Not started |
+| 11.3 | Group chat, dark | chat/[id] | T8.1 | Look | Matched |
 | 11.4 | Home, extra small text | (tabs) | T3.1 | Look | Matched |
 | 11.5 | Home, extra large text | (tabs) | T3.1 | Look | Built |
 | 11.6 | Home, Forest | (tabs) | T3.1 | Look | Matched |
@@ -180,15 +180,15 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 12.3 | Reports | people/reports | T5.4 | Look | Matched |
 | 12.4 | Remove a person | member/[id] | T5.4 | Look | Built |
 | 12.5 | A person's profile | member/[id] | T1.5 | Look | Matched |
-| 12.6 | Person to person | chat/[id] | T7.5 | Look | Not started |
-| 12.7 | Group with people and agents | chat/[id] | T7.5 | Look | Not started |
+| 12.6 | Person to person | chat/[id] | T7.5 | Look | Matched |
+| 12.7 | Group with people and agents | chat/[id] | T7.5 | Look | Matched |
 | 12.8 | Report sheet, member | (tabs) | T5.4 | Look | Matched |
 | 12.9 | Settings, member | settings | T9.4 | Look | Not started |
 | 12.10 | My agents, member | my-agents | T2.6 | Look | Matched |
 | 12.11 | Add an agent, member | agent/mine | T2.6 | Look | Matched |
 | 12.12 | Key saved and masked, member | agent/mine | T2.6 | Look | Matched |
 | 12.13 | Key failed, member | agent/mine | T2.6 | Look | Matched |
-| 12.14 | My daily limit reached, member | chat/[id] | T7.1 | Look | Not started |
+| 12.14 | My daily limit reached, member | chat/[id] | T7.1 | Look | Matched |
 | 12.15 | Delete account, member | settings/account | T1.7 | Look | Matched |
 | 12.16 | Model without pictures, member | agent/mine | T2.6 | Look | Matched |
 
@@ -239,8 +239,24 @@ Waiting for the owner to accept:
 Also worth knowing:
 
 - 3.3, 3.8, 3.12: the field has focus, so the keyboard is open and the bottom row sits above it.
-- The stories row, sharing, the picture, poll, Improve and Story tools, and group cards show in previews only, until their phases.
 - No frame draws the list of members that opens after typing `@`.
+
+## Phase 6 to 8 notes
+
+Checked on 2026-12-30 on the `Hive_360` emulator. 32 frames were compared by eye: 2.5, 3.17, 5.3, 6.1 to 6.3, 7.1 to 7.12, 8.1 to 8.10, 11.3, 12.6, 12.7 and 12.14. The actions were also tried with local accounts and the fake model.
+
+Waiting for the owner to accept:
+
+| Frames | Difference |
+| --- | --- |
+| 7.6 | The menu has six reactions, as posts do; the frame draws five |
+| 7.6 | The chat behind the menu is faded, not blurred |
+| 6.2 | The story words sit in one box, not one box per line |
+
+Also worth knowing:
+
+- 3.17, 8.3: the field has focus, so the keyboard is open.
+- No frame draws these: the sheets for a new community and a new event, the link from a post to its side chat, the attached picture above the message field, and older messages loading at the top of a chat.
 
 ## Phase 4 and 5 notes
 
@@ -256,6 +272,5 @@ Waiting for the owner to accept:
 Also worth knowing:
 
 - 3.4, 3.7: the field has focus, so the keyboard is open and the bottom row sits above it.
-- "Send in a chat" on 3.11 and "Communities" on 4.1 show in previews only, until phases 7 and 8.
 - Phone frames draw follow buttons 36 high and suggestion pictures 44 wide. Component sheet 00.9 draws 48 and 52. The screens follow the phone frames.
 - No frame draws the poll editor, the mute a word sheet, the menu on a tag page or the remove from Hive menu row.

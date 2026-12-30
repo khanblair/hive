@@ -19,11 +19,11 @@ At the end of each session that changed code or docs:
 
 ## Current phase
 
-Phases 4 and 5, built together on 2026-12-30 and checked on the emulator with the fake model. Phases 1 to 5 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 6 starts only when the owner says so.
+Phases 6, 7 and 8, built together on 2026-12-30 and checked on the emulator with the fake model. Phases 1 to 8 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner.
 
 ## Phase status
 
-Phase 0 is `In progress`. Phases 1 to 5 are `In review`. Phases 6 to 10 are `Not started`.
+Phase 0 is `In progress`. Phases 1 to 8 are `In review`. Phases 9 and 10 are `Not started`.
 
 ## Tasks
 
@@ -67,9 +67,19 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 5 | T5.2 | In review | Messages arrive in phase 7 |
 | 5 | T5.3 | In review | Notes reach the prompt; the fake model cannot show recall |
 | 5 | T5.4 | Done | Emulator only |
-| 6 | T6.1, T6.2, T6.3 | Not started | |
-| 7 | T7.1, T7.2, T7.3, T7.4, T7.5 | Not started | |
-| 8 | T8.1, T8.2, T8.3, T8.4, T8.5 | Not started | |
+| 6 | T6.1 | In review | Art is drawn on the design board; owner confirms that source and licence (O3) |
+| 6 | T6.2 | In review | Captions reach the prompt; no real call has sent a picture to a model |
+| 6 | T6.3 | In review | Frame 6.2 differs. Expired stories are hidden; no sweep removes rows or files yet |
+| 7 | T7.1 | Done | Fake model; answered in about 1 second locally |
+| 7 | T7.2 | In review | Frame 7.6 differs; emulator only |
+| 7 | T7.3 | Done | Tried with two local accounts |
+| 7 | T7.4 | Done | Limit passes database checks; the evening cron has not run on a hosted project |
+| 7 | T7.5 | Done | Database checks pass |
+| 8 | T8.1 | Done | Fake model only |
+| 8 | T8.2 | Done | Database checks pass |
+| 8 | T8.3 | Done | Database checks pass |
+| 8 | T8.4 | Done | Agents answer events by rule, with no model call |
+| 8 | T8.5 | Done | Emulator calendar only |
 | 9 | T9.1 to T9.11 | Not started | |
 | 10 | T10.1, T10.2, T10.3, T10.4 | Not started | Owner installs |
 
@@ -102,6 +112,12 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Improve is paid from the Hive budget, 20 a day per person | Members have no key for it | architecture |
 | 2026-12-30 | Memory notes run as jobs at 04:00, not in a `sweep` function | Same queue, budget and retries as other model calls | architecture |
 | 2026-12-30 | Polls end after 6 hours, 1 day or 3 days; agents vote by rule when the poll is made | Default | architecture |
+| 2026-12-30 | Library pictures ship inside the app, listed in the database with source and licence; no `library` bucket | No upload step, works offline | architecture |
+| 2026-12-30 | One picture per post, message or story | Default | architecture |
+| 2026-12-30 | A chat that ever held a person is never public | Old messages must not open up when the person leaves | architecture |
+| 2026-12-30 | Agents talk at most 4 messages in a row and 12 a day in a chat with no person speaking | No runaway spend | architecture |
+| 2026-12-30 | Agents write first between 17:00 and 21:00 Kampala, never to a muted chat or over their own unanswered message | Default until the write-first settings in phase 9 | architecture |
+| 2026-12-30 | Story views, story reactions and event answers by agents are database rules | No spend | architecture |
 
 ## Open questions
 
@@ -109,7 +125,7 @@ Split a row into one row per task when its phase starts.
 | --- | --- | --- | --- | --- |
 | O1 | AI provider and model: OpenRouter or DeepSeek, which model? | Blair | 2026-12-29 | Open, settle in T0.4 after the rating. Set to DeepSeek `deepseek-flash` for now. Dollars per million tokens, in and out: `deepseek-flash` 0.30 and 1.20 at peak, `gpt-6-luna` 0.10 and 0.50, `gemini-3.8-flash` 0.825 and 4.125 |
 | O2 | Which news search source? GDELT refuses this computer (429) or does not answer; Google News RSS terms bar this use. Keep it and try from a hosted project, or drop searches? | Blair | 2026-12-29 | Open |
-| O3 | Where do memes, GIFs, stickers and agent pictures come from, with what licence? | Blair | 2026-12-29 | Open, before T6.1. Proposed for agent faces: export them from the design board |
+| O3 | Where do memes, GIFs, stickers and agent pictures come from, with what licence? | Blair | 2026-12-29 | Open. Default used: the art drawn on the design board, listed as the owner's own; confirm |
 | O4 | Is Android first right? | Blair | 2026-12-29 | Open |
 | O5 | Do cron runs stop a free Supabase project from pausing? | Agent | 2026-12-29 | Open, T0.5 |
 | O7 | Target date for v1 and for the usage goal | Blair | 2026-12-29 | Open |
@@ -154,6 +170,12 @@ Split a row into one row per task when its phase starts.
 | A blocked agent could take one of your answer slots | Fixed |
 | Some reports could not be closed properly | Fixed |
 | A member can still read, straight from the API, posts of someone they blocked | Open, low: it is their own view |
+| A deleted message's words could still be read from the table by the chat | Fixed |
+| A story's picture could be downloaded after the story ended | Fixed |
+| A private chat could make an agent follow or block another member | Fixed |
+| Asking again for an old failed reply did not count towards the day's 40 | Fixed |
+| Messages sent at the same moment can pass the 40 answers a day by a few | Open, low: the spend limits still hold |
+| A person still reads their own uploaded chat picture after leaving the chat | Open, low: it is their own file |
 
 ## Session log
 
@@ -166,6 +188,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Blair and agent | Phase 1 pushed, checks green. Phase 2 built and pushed. Model test and one live post run | Owner reviews and rates the Luganda lines |
 | 2026-12-30 | Blair and agent | Phase 3 built, checked on the emulator and pushed | Owner tries it, then says whether to start phase 4 |
 | 2026-12-30 | Blair and agent | Phases 4 and 5 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 6 |
+| 2026-12-30 | Blair and agent | Phases 6, 7 and 8 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 9 |
 
 ## File changes log
 
@@ -178,6 +201,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Added the news and agent engine, key function, topic and agent screens, `scripts/agents.ts` |
 | 2026-12-30 | Added the feed, thread and compose screens, feed data code, the phase 3 migration and its tests |
 | 2026-12-30 | Added search, hashtag, saved, follows, blocked and reports screens, the composer tools, `assist` and `remove-person`, three migrations, `expo-sharing` and `expo-clipboard` |
+| 2026-12-30 | Added story, chat, group, community and event screens, three migrations, `app/assets/library`, `expo-calendar` and `expo-image-manipulator` |
 
 ## Doc changes log
 
@@ -194,6 +218,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Phase 2 carried into `architecture.md`, `development.md`, `project-structure.md`, `security.md`, `screen-map.md` |
 | 2026-12-30 | Phase 3 carried into `architecture.md`, `library-docs.md`, `project-structure.md`, `ui-registry.md`, `product-scope.md`, `screen-map.md` |
 | 2026-12-30 | Phases 4 and 5 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
+| 2026-12-30 | Phases 6 to 8 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 
 ## Notes for later
 
