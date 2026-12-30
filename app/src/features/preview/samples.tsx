@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 import { sharingFrames } from './sharing-frames';
 import { socialFrames } from './social-frames';
 import { discoveryFrames } from './discovery-frames';
+import { groupFrames } from './group-frames';
+import { chatFrames } from './chat-frames';
+import { communityFrames } from './community-frames';
+import { mediaFrames } from './media-frames';
 import { engineFrames } from './engine-frames';
 import { feedFrames } from './feed-frames';
 import { Txt } from '../../components/ui/text';
@@ -32,6 +36,10 @@ const frames: Record<string, Frame> = {
   ...sharingFrames,
   ...discoveryFrames,
   ...socialFrames,
+  ...mediaFrames,
+  ...chatFrames,
+  ...groupFrames,
+  ...communityFrames,
   ...sheet8,
   ...sheet9,
   ...sheet10,
@@ -41,6 +49,8 @@ const frames: Record<string, Frame> = {
 // The counts the board draws on the tab bar.
 const tabs = (slug: string): TabBarData => {
   if (['12-10', '12-11', '12-12', '12-13', '12-15', '12-16'].includes(slug)) return { me: { name: 'Grace', face: 'Grace' }, chats: 1, alerts: 1, onSelect: nothing };
+  // No chats yet, so none unread.
+  if (slug === '7-2') return { me: { name: 'Blair', face: 'Blair' }, chats: 0, alerts: 2, onSelect: nothing };
   // Loading and a brand new Hive have nothing unread.
   const quiet = slug === '2-7' || slug === '2-8';
   return { me: { name: 'Blair', face: 'Blair' }, chats: quiet ? 0 : 3, alerts: quiet ? 0 : slug === '2-6' ? 3 : 2, onSelect: nothing };
