@@ -5,6 +5,7 @@ import { useDirectory, useMe, useProfile } from '../../data/queries';
 import { FollowingList } from '../../features/profiles/following-list';
 import { ProfileView, type ProfileTab } from '../../features/profiles/profile-view';
 import { toProfile } from '../../features/profiles/to-profile';
+import { useProfilePosts } from '../../features/profiles/use-profile-posts';
 import { Failed, Loading } from '../../features/shell/status';
 
 export default function Me() {
@@ -14,17 +15,18 @@ export default function Me() {
   const { me } = useMe();
   const directory = useDirectory();
   const numbers = useProfile(me?.id, me?.id);
+  const written = useProfilePosts(me?.id);
 
   if (directory.isError || numbers.isError) {
     return <Failed onRetry={() => void Promise.all([directory.refetch(), numbers.refetch()])} />;
   }
   if (!me || !numbers.data) return <Loading />;
 
-  const { profile, posts } = toProfile(me, numbers.data);
+  const profile = toProfile(me, numbers.data);
   return (
     <ProfileView
       profile={profile}
-      posts={tab === 'Posts' ? posts : []}
+      posts={tab === 'Posts' ? written.posts : []}
       list={
         tab === 'Following' ? (
           <FollowingList
@@ -33,7 +35,12 @@ export default function Me() {
           />
         ) : undefined
       }
-      overlay={note ? <Toast message={note} onDone={done} /> : null}
+      overlay={
+        <>
+          {written.overlay}
+          {note ? <Toast message={note} onDone={done} /> : null}
+        </>
+      }
       tab={tab}
       onTab={setTab}
       own={{

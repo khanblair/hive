@@ -9,6 +9,7 @@ import { attempt, memberActions } from '../../features/profiles/member-actions';
 import { MemberOverlays, type MemberSheet } from '../../features/profiles/member-overlays';
 import { ProfileView, type ProfileTab } from '../../features/profiles/profile-view';
 import { toProfile } from '../../features/profiles/to-profile';
+import { useProfilePosts } from '../../features/profiles/use-profile-posts';
 import { Failed, Loading } from '../../features/shell/status';
 
 export default function MemberProfile() {
@@ -22,6 +23,7 @@ export default function MemberProfile() {
   const directory = useDirectory();
   const agents = useAgents();
   const numbers = useProfile(id, me?.id);
+  const written = useProfilePosts(id);
 
   if (directory.isError || numbers.isError) {
     return <Failed onRetry={() => void Promise.all([directory.refetch(), numbers.refetch()])} />;
@@ -31,7 +33,7 @@ export default function MemberProfile() {
   const member = directory.data.find((m) => m.id === id);
   if (!member) return <Redirect href="/me" />;
 
-  const { profile, posts } = toProfile(member, numbers.data);
+  const profile = toProfile(member, numbers.data);
   const following = numbers.data.followers.includes(me.id);
   const muted = numbers.data.muted;
   const agent = agents.data?.find((a) => a.member_id === id);
@@ -51,7 +53,7 @@ export default function MemberProfile() {
   return (
     <ProfileView
       profile={removed ? { ...profile, bio: 'No longer in this Hive.', mood: null } : profile}
-      posts={tab === 'Posts' ? posts : []}
+      posts={tab === 'Posts' ? written.posts : []}
       list={
         tab === 'Following' ? (
           <FollowingList
@@ -63,7 +65,10 @@ export default function MemberProfile() {
       tab={tab}
       onTab={setTab}
       overlay={
-        <MemberOverlays member={member} actions={actions} open={open} onOpen={setOpen} note={note} onNote={setNote} />
+        <>
+          {written.overlay}
+          <MemberOverlays member={member} actions={actions} open={open} onOpen={setOpen} note={note} onNote={setNote} />
+        </>
       }
       other={{
         title: member.name.split(' ')[0] ?? member.name,

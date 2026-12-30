@@ -50,6 +50,8 @@ function Screens() {
         <Stack.Protected guard={!!session}>
           <Stack.Screen name="setup" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="post/[id]" />
+          <Stack.Screen name="compose" />
           <Stack.Screen name="member/[id]" />
           <Stack.Screen name="agent/edit" />
           <Stack.Screen name="my-agents" />
