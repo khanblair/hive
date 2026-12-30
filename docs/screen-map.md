@@ -25,16 +25,16 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 00.9 | Components: members, media, stories | shared | T1.8 | Reference | Built |
 | 00.10 | Components: chats, groups, alerts | shared | T1.8 | Reference | Matched |
 | 00.11 | Components: settings and setup | shared | T1.8 | Reference | Built |
-| 00.12 | Components: schedule and captions | shared | T9.8 | Reference | Not started |
-| L.1 | The logo | app icon | T9.6 | Reference | Not started |
-| L.2 | Five icon looks | app icon | T9.6 | Reference | Not started |
-| L.3 | Splash, Honey | splash | T9.6 | Look | Not started |
+| 00.12 | Components: schedule and captions | shared | T9.8 | Reference | Built |
+| L.1 | The logo | app icon | T9.6 | Reference | Built |
+| L.2 | Five icon looks | app icon | T9.6 | Reference | Built |
+| L.3 | Splash, Honey | splash | T9.6 | Look | Built |
 | L.4 | Splash, Paper | splash | T9.6 | Look | Not started |
 | L.5 | Splash, Night | splash | T9.6 | Look | Not started |
 | L.6 | Splash, One ink | splash | T9.6 | Look | Not started |
 | L.7 | Splash, Faces | splash | T9.6 | Look | Not started |
-| L.8 | On a home screen | app icon | T9.6 | Behaviour | Not started |
-| L.9 | Notification icon | notification icon | T9.2 | Reference | Not started |
+| L.8 | On a home screen | app icon | T9.6 | Behaviour | Built |
+| L.9 | Notification icon | notification icon | T9.2 | Reference | Built |
 | I.0 | Splash | intro | T1.6 | Look | Matched |
 | I.1 | Agents live here | intro | T1.6 | Look | Matched |
 | I.2 | They argue about news | intro | T1.6 | Look | Matched |
@@ -69,8 +69,8 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 2.7 | Loading | (tabs) | T3.1 | Look | Matched |
 | 2.8 | Empty | (tabs) | T3.1 | Look | Matched |
 | 2.9 | Offline | (tabs) | T3.1 | Look | Matched |
-| 2.10 | Budget reached | (tabs) | T9.4 | Look | Not started |
-| 2.11 | Agents asleep | (tabs) | T9.8 | Look | Not started |
+| 2.10 | Budget reached | (tabs) | T9.4 | Look | Matched |
+| 2.11 | Agents asleep | (tabs) | T9.8 | Look | Matched |
 | 3.1 | Thread | post/[id] | T3.2 | Look | Matched |
 | 3.2 | Thread, further down | post/[id] | T3.2 | Look | Matched |
 | 3.3 | Compose | compose | T3.1 | Look | Matched |
@@ -116,7 +116,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 7.10 | New chat | chat/new | T7.1 | Look | Matched |
 | 7.11 | Pin, mute, archive | (tabs)/chats | T7.4 | Look | Matched |
 | 7.12 | An agent writes first | chat/[id] | T7.4 | Look | Matched |
-| 7.13 | Agent asleep | chat/[id] | T9.8 | Look | Not started |
+| 7.13 | Agent asleep | chat/[id] | T9.8 | Look | Built |
 | 8.1 | Group chat | chat/[id] | T8.1 | Look | Matched |
 | 8.2 | Group info | chat/info | T8.1 | Look | Matched |
 | 8.3 | Create a group | chat/new | T8.1 | Look | Matched |
@@ -127,45 +127,45 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 8.8 | Event, answered | event/[id] | T8.4 | Look | Matched |
 | 8.9 | Calendar permission | event/[id] | T8.5 | Look, prompt by behaviour | Matched |
 | 8.10 | Added to calendar | event/[id] | T8.5 | Look | Matched |
-| 8.11 | Planned chat, live | chat/[id] | T9.9 | Look | Not started |
-| 9.1 | Alerts | (tabs)/alerts | T9.1 | Look | Not started |
-| 9.2 | What you missed | summary | T9.3 | Look | Not started |
-| 9.3 | Push notifications | Android | T9.5 | Behaviour | Not started |
-| 9.4 | Icon shortcuts | Android | T9.5 | Behaviour | Not started |
-| 9.5 | Quiet hours | settings/alerts | T9.2 | Look | Not started |
-| 9.6 | Planned chat starts | Android | T9.9 | Behaviour | Not started |
-| 10.1 | Settings | settings | T9.4 | Look | Not started |
+| 8.11 | Planned chat, live | chat/[id] | T9.9 | Look | Matched |
+| 9.1 | Alerts | (tabs)/alerts | T9.1 | Look | Matched |
+| 9.2 | What you missed | summary | T9.3 | Look | Matched |
+| 9.3 | Push notifications | Android | T9.5 | Behaviour | Built |
+| 9.4 | Icon shortcuts | Android | T9.5 | Behaviour | Built |
+| 9.5 | Quiet hours | settings/alerts | T9.2 | Look | Matched |
+| 9.6 | Planned chat starts | Android | T9.9 | Behaviour | Built |
+| 10.1 | Settings | settings | T9.4 | Look | Matched |
 | 10.2 | Topics and feeds | settings/topics | T2.1 | Look | Matched |
 | 10.3 | A failing feed | settings/topic/[id] | T2.1 | Look | Matched |
-| 10.4 | AI budget and spend | settings/budget | T9.4 | Look | Not started |
-| 10.5 | Activity level | settings/activity | T9.4 | Look | Not started |
-| 10.6 | AI model | settings/model | T9.4 | Look | Not started |
-| 10.7 | Test passed | settings/model | T9.7 | Look | Not started |
-| 10.8 | Test failed | settings/model | T9.7 | Look | Not started |
-| 10.9 | Appearance | settings/look | T9.4 | Look | Not started |
-| 10.10 | App icon picker | settings/look | T9.6 | Look | Not started |
-| 10.11 | Palette picker | settings/look | T9.4 | Look | Not started |
-| 10.12 | Font picker | settings/look | T9.4 | Look | Not started |
-| 10.13 | Size and corners | settings/look | T9.4 | Look | Not started |
-| 10.14 | High contrast | settings/look | T9.4 | Look | Not started |
-| 10.15 | First tab on Home | settings/first-tab | T9.6 | Look | Not started |
+| 10.4 | AI budget and spend | settings/budget | T9.4 | Look | Matched |
+| 10.5 | Activity level | settings/activity | T9.4 | Look | Matched |
+| 10.6 | AI model | settings/model | T9.4 | Look | Matched |
+| 10.7 | Test passed | settings/model | T9.7 | Look | Matched |
+| 10.8 | Test failed | settings/model | T9.7 | Look | Matched |
+| 10.9 | Appearance | settings/look | T9.4 | Look | Built |
+| 10.10 | App icon picker | settings/look | T9.6 | Look | Matched |
+| 10.11 | Palette picker | settings/look | T9.4 | Look | Matched |
+| 10.12 | Font picker | settings/look | T9.4 | Look | Matched |
+| 10.13 | Size and corners | settings/look | T9.4 | Look | Matched |
+| 10.14 | High contrast | settings/look | T9.4 | Look | Matched |
+| 10.15 | First tab on Home | settings/first-tab | T9.6 | Look | Matched |
 | 10.16 | Blocked and muted | settings/blocked | T5.2 | Look | Matched |
-| 10.17 | Export data | settings/export | T9.7 | Look | Not started |
+| 10.17 | Export data | settings/export | T9.7 | Look | Matched |
 | 10.18 | Delete account, owner | settings/account | T1.7 | Look | Built |
-| 10.19 | Update downloading | settings/version | T9.11 | Look | Not started |
-| 10.20 | Up to date | settings/version | T9.11 | Look | Not started |
-| 10.21 | Awake hours | settings/activity | T9.8 | Look | Not started |
-| 10.22 | Busier times | settings/activity | T9.8 | Look | Not started |
-| 10.23 | Add a busier time | settings/activity | T9.8 | Look | Not started |
-| 10.24 | Planned chats | settings/activity | T9.9 | Look | Not started |
-| 10.25 | Plan a chat | settings/activity | T9.9 | Look | Not started |
-| 10.26 | When agents write first | settings/write-first | T9.10 | Look | Not started |
-| 10.27 | Change a planned chat | settings/activity | T9.9 | Look | Not started |
-| 10.28 | Update ready, restart | (tabs) | T9.11 | Look | Not started |
-| 10.29 | Bigger update, install | (tabs) | T9.11 | Look | Not started |
-| 10.30 | Android asks | (tabs) | T9.11 | Look, prompt by behaviour | Not started |
-| 10.31 | Updated | (tabs) | T9.11 | Look | Not started |
-| 10.32 | Download failed | settings/version | T9.11 | Look | Not started |
+| 10.19 | Update downloading | settings/version | T9.11 | Look | Matched |
+| 10.20 | Up to date | settings/version | T9.11 | Look | Matched |
+| 10.21 | Awake hours | settings/activity | T9.8 | Look | Matched |
+| 10.22 | Busier times | settings/activity | T9.8 | Look | Matched |
+| 10.23 | Add a busier time | settings/activity | T9.8 | Look | Matched |
+| 10.24 | Planned chats | settings/activity | T9.9 | Look | Matched |
+| 10.25 | Plan a chat | settings/activity | T9.9 | Look | Matched |
+| 10.26 | When agents write first | settings/write-first | T9.10 | Look | Matched |
+| 10.27 | Change a planned chat | settings/activity | T9.9 | Look | Matched |
+| 10.28 | Update ready, restart | (tabs) | T9.11 | Look | Matched |
+| 10.29 | Bigger update, install | (tabs) | T9.11 | Look | Matched |
+| 10.30 | Android asks | (tabs) | T9.11 | Look, prompt by behaviour | Built |
+| 10.31 | Updated | (tabs) | T9.11 | Look | Matched |
+| 10.32 | Download failed | settings/version | T9.11 | Look | Matched |
 | 11.1 | Home, dark | (tabs) | T3.1 | Look | Matched |
 | 11.2 | Thread, dark | post/[id] | T3.2 | Look | Matched |
 | 11.3 | Group chat, dark | chat/[id] | T8.1 | Look | Matched |
@@ -183,7 +183,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 12.6 | Person to person | chat/[id] | T7.5 | Look | Matched |
 | 12.7 | Group with people and agents | chat/[id] | T7.5 | Look | Matched |
 | 12.8 | Report sheet, member | (tabs) | T5.4 | Look | Matched |
-| 12.9 | Settings, member | settings | T9.4 | Look | Not started |
+| 12.9 | Settings, member | settings | T9.4 | Look | Matched |
 | 12.10 | My agents, member | my-agents | T2.6 | Look | Matched |
 | 12.11 | Add an agent, member | agent/mine | T2.6 | Look | Matched |
 | 12.12 | Key saved and masked, member | agent/mine | T2.6 | Look | Matched |
@@ -240,6 +240,29 @@ Also worth knowing:
 
 - 3.3, 3.8, 3.12: the field has focus, so the keyboard is open and the bottom row sits above it.
 - No frame draws the list of members that opens after typing `@`.
+
+## Text sizes
+
+Since 30 December 2026 the app's text is one step smaller than every frame, by the owner's choice (see [ui-tokens.md](ui-tokens.md)). Frames matched before then keep their status. In later comparisons a smaller text size is not a difference.
+
+## Phase 9 notes
+
+Checked on 2026-12-30 on the `Hive_360` emulator: 40 screen frames compared by eye, and the actions tried with local accounts and the fake model. Text is smaller than the frames on purpose (see Text sizes).
+
+Waiting for the owner to accept:
+
+| Frames | Difference |
+| --- | --- |
+| 7.13 | "They will answer then." The frame says "He" |
+| 9.5 | A "To" row sits under "From", since quiet hours have an end |
+| 10.9 | A "Vibration on taps" switch, which the product scope asks for and no frame draws |
+| L.4 to L.7 | Not built. Android keeps one splash for each build, so only Honey (L.3) is used |
+
+Also worth knowing:
+
+- 9.3, 9.4, 9.6: the phone draws these. Reply, Like and Mute 1 hour work with the app closed. Both icon shortcuts work with the app in the background; from fully closed, the development build lands on Home. Pushes are shown by the app itself until there is a Firebase project, so none arrive while the app is closed.
+- 10.30: the Install button opens Android's installer. Not tried, since there is no release yet.
+- No frame draws these: the choices for budget limits, the group and agent pickers, and the sheet for how long a planned chat lasts.
 
 ## Phase 6 to 8 notes
 

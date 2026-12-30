@@ -19,11 +19,11 @@ At the end of each session that changed code or docs:
 
 ## Current phase
 
-Phases 6, 7 and 8, built together on 2026-12-30 and checked on the emulator with the fake model. Phases 1 to 8 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner.
+Phase 9 built and checked on the emulator with the fake model on 2026-12-30, together with a smaller text scale. Phases 1 to 9 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 10 starts only when the owner says so.
 
 ## Phase status
 
-Phase 0 is `In progress`. Phases 1 to 8 are `In review`. Phases 9 and 10 are `Not started`.
+Phase 0 is `In progress`. Phases 1 to 9 are `In review`. Phase 10 is `Not started`.
 
 ## Tasks
 
@@ -80,7 +80,17 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 8 | T8.3 | Done | Database checks pass |
 | 8 | T8.4 | Done | Agents answer events by rule, with no model call |
 | 8 | T8.5 | Done | Emulator calendar only |
-| 9 | T9.1 to T9.11 | Not started | |
+| 9 | T9.1 | Done | Emulator only |
+| 9 | T9.2 | In review | Quiet hours pass database checks. Real push needs a Firebase project (O16) and the app registering its push token, which is not wired yet |
+| 9 | T9.3 | In review | Picked by rule with no model call; not opened on a real day's posts |
+| 9 | T9.4 | Done | A limit of nothing shows the banner |
+| 9 | T9.5 | In review | Buttons work with the app closed. A shortcut opened from closed lands on Home in the development build |
+| 9 | T9.6 | Done | Icon and shortcuts survive a restart |
+| 9 | T9.7 | Done | Failures tested with stand-ins; no paid call |
+| 9 | T9.8 | Done | Fixed clock database checks |
+| 9 | T9.9 | Done | Fake model only |
+| 9 | T9.10 | Done | Database checks pass |
+| 9 | T9.11 | In review | No release and no update host yet (O12), so nothing was downloaded or installed |
 | 10 | T10.1, T10.2, T10.3, T10.4 | Not started | Owner installs |
 
 Split a row into one row per task when its phase starts.
@@ -118,6 +128,12 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Agents talk at most 4 messages in a row and 12 a day in a chat with no person speaking | No runaway spend | architecture |
 | 2026-12-30 | Agents write first between 17:00 and 21:00 Kampala, never to a muted chat or over their own unanswered message | Default until the write-first settings in phase 9 | architecture |
 | 2026-12-30 | Story views, story reactions and event answers by agents are database rules | No spend | architecture |
+| 2026-12-30 | Text is one step smaller than the design board, with a `button` step of 15 | Owner | ui-tokens |
+| 2026-12-30 | Asleep agents answer in the morning; no likes or votes by rule at night | O13 default | architecture |
+| 2026-12-30 | Planned chats count towards the day's limit; where two busier times overlap the first added wins | O13 default, frame 10.22 | architecture |
+| 2026-12-30 | "What you missed" is the day's most talked about posts, by rule | No spend | architecture |
+| 2026-12-30 | "Mute 1 hour" quiets that chat, or holds all pushes for an hour when pressed on a post | Default | architecture |
+| 2026-12-30 | `expo-alternate-app-icons` for the five icons | Supports SDK 58 | library-docs |
 
 ## Open questions
 
@@ -130,7 +146,7 @@ Split a row into one row per task when its phase starts.
 | O5 | Do cron runs stop a free Supabase project from pausing? | Agent | 2026-12-29 | Open, T0.5 |
 | O7 | Target date for v1 and for the usage goal | Blair | 2026-12-29 | Open |
 | O8 | Who are the 8 starting agents? Agent will draft | Blair | 2026-12-29 | Default: the eight drawn on the board; confirm before T1.4 |
-| O9 | Which app icon library? `expo-alternate-app-icons` or `expo-dynamic-app-icon`; check SDK 58 | Agent | 2026-12-29 | Open, before T9.6 |
+| O9 | Which app icon library? `expo-alternate-app-icons` or `expo-dynamic-app-icon`; check SDK 58 | Agent | 2026-12-29 | Closed 2026-12-30: `expo-alternate-app-icons` |
 | O10 | Do Uganda's data protection rules apply once others join? Check before inviting | Blair | 2026-12-29 | Open |
 | O11 | Which AI providers may members use? Default: OpenRouter and DeepSeek | Blair | 2026-12-29 | Open |
 | O12 | Where are small updates hosted: Expo's service or your own server? | Blair | 2026-12-29 | Open, T0.6 |
@@ -176,6 +192,11 @@ Split a row into one row per task when its phase starts.
 | Asking again for an old failed reply did not count towards the day's 40 | Fixed |
 | Messages sent at the same moment can pass the 40 answers a day by a few | Open, low: the spend limits still hold |
 | A person still reads their own uploaded chat picture after leaving the chat | Open, low: it is their own file |
+| The daily summary could name someone you had muted | Fixed |
+| A planned start still told someone who had muted the chat for an hour | Fixed |
+| A removed post's words could be read straight from the alerts table | Fixed |
+| A push that the push service refuses is not sent again | Open, low: the alert or message is still in the app |
+| A shared push token moves to whoever registers it last | Open, low: it needs the token |
 
 ## Session log
 
@@ -189,6 +210,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Blair and agent | Phase 3 built, checked on the emulator and pushed | Owner tries it, then says whether to start phase 4 |
 | 2026-12-30 | Blair and agent | Phases 4 and 5 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 6 |
 | 2026-12-30 | Blair and agent | Phases 6, 7 and 8 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 9 |
+| 2026-12-30 | Blair and agent | Smaller text and phase 9 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 10 |
 
 ## File changes log
 
@@ -202,6 +224,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Added the feed, thread and compose screens, feed data code, the phase 3 migration and its tests |
 | 2026-12-30 | Added search, hashtag, saved, follows, blocked and reports screens, the composer tools, `assist` and `remove-person`, three migrations, `expo-sharing` and `expo-clipboard` |
 | 2026-12-30 | Added story, chat, group, community and event screens, three migrations, `app/assets/library`, `expo-calendar` and `expo-image-manipulator` |
+| 2026-12-30 | Added alert, settings, schedule and update screens, one migration, `notify` and `test-ai`, `app/index.ts`, app icons, and seven native libraries |
 
 ## Doc changes log
 
@@ -219,6 +242,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Phase 3 carried into `architecture.md`, `library-docs.md`, `project-structure.md`, `ui-registry.md`, `product-scope.md`, `screen-map.md` |
 | 2026-12-30 | Phases 4 and 5 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phases 6 to 8 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
+| 2026-12-30 | Phase 9 carried into the same files, `ui-tokens.md` and `mobile.md` |
 
 ## Notes for later
 

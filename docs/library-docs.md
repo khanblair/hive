@@ -46,7 +46,10 @@ Share sheet uses React Native's built-in `Share`. Exact versions will live in `b
 | --- | --- | --- |
 | supabase-js | Generated types; unsubscribe realtime on leaving a screen | Service role key in the app |
 | expo-secure-store | Small values only | Storing a large session without splitting it |
-| expo-notifications | Create the channel before asking permission | Testing push in Expo Go |
+| expo-notifications | Create the channel before asking permission. A press that wakes the app carries the data as text in `dataString` | Testing push in Expo Go |
+| expo-task-manager | Define the task in a file the entry `app/index.ts` imports | Defining it in a screen: screens load late and the press is lost |
+| expo-updates | Skip in development, and never let its failure stop the APK check | |
+| expo-alternate-app-icons | Honey is the built icon, the other four are aliases | |
 | expo-image | Give sizes to avoid layout jumps | Loading full uploads in lists |
 | react-query | One key shape per entity | Copying server data into local state |
 | zod | `safeParse` model output and feeds | Casting with `as` |

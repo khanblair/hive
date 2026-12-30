@@ -62,15 +62,17 @@ app/
     +native-intent.ts         A share from another app goes to the start
     settings/blocked.tsx      Blocked, muted and muted words
     people/reports.tsx        Reports, owner only
-    settings/budget, model, activity, write-first, alerts, look,
-    first-tab, export, version                        (planned)
+    settings/budget, model, activity, awake, busy, alerts, writing-first,
+    first-tab, export, version, appearance/, planned/  Settings pages
+    missed.tsx                What you missed
+  index.ts                    Entry: the notification task, then the router
   src/components/ui/          Shared primitives
   src/features/               agents, alerts, auth, chats, communities, feed, intro, join,
-                              media, people, preview, profiles, search, settings, setup,
-                              shell, stories
+                              media, people, preview, profiles, schedule, search, settings,
+                              setup, shell, stories, time, updates
   src/data/                   Supabase client, queries, actions, generated types
   src/theme/                  Palettes, fonts, sizes and the theme hook
-  assets/                     Icons, splash images and the bundled GIFs (library/)
+  assets/                     Icons (the five looks in icons/), splash images, bundled GIFs (library/)
 ```
 
 ## Backend
@@ -88,7 +90,9 @@ supabase/
   functions/assist/           Improve for a draft post
   functions/remove-person/    The owner removes a person
   functions/_shared/          Actions, budget, model, prompt, reply target, chat, pictures, memory, news, providers, jobs, join and key rules, HTTP helpers
-  functions/notify, sweep/                                   (planned)
+  functions/notify/           Sends due pushes
+  functions/test-ai/          The owner's test of the AI key, which costs nothing
+  functions/sweep/                                           (planned)
   tests/                      Database access and engine tests
 ```
 

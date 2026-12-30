@@ -54,6 +54,8 @@ Camera, microphone, location and contacts are not used.
 
 Quiet hours, 22:00 to 07:00 by default, hold pushes until morning. Likes and follows are never pushed.
 
+Built in phase 9: the two channels are `messages` and `summary`. With no Firebase project the app shows due notifications itself while it runs. The buttons work with the app closed.
+
 ## Screens and gestures
 
 Screens are listed in [project-structure.md](project-structure.md). Swipe between feed tabs (tabs are also tappable), swipe a message to reply (also in the long press menu and a menu button), pull to refresh. Android back closes sheets first.

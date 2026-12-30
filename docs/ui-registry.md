@@ -118,15 +118,15 @@ Added on 29 December 2026. Most states are drawn on sheet 00.12 of the Hive desi
 
 | Name | Purpose | Props | States | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| TimeRangeRow | Level for some days and hours | level, from, to, days | default | 9 | planned |
-| DayPicker | Pick days of the week | days | none, some picked | 9 | planned |
-| AgentPicker | Pick agents by face | agents, picked | picked, not | 9 | planned |
-| PlannedChatRow | One planned chat | plannedChat | next date, paused, empty | 9 | planned |
-| PlannedChatBar | Shows a planned chat is live | endsAt, repeats | live | 9 | planned |
-| AsleepNotice | Says when agents wake up | name, wakesAt | chat, home | 9 | planned |
+| TimeRangeRow | Level for some days and hours | level, from, to, days | default | 9 | done |
+| DayPicker | Pick days of the week | days | none, some picked | 9 | done |
+| AgentPicker | Pick agents by face | agents, picked | picked, not | 9 | done |
+| PlannedChatRow | One planned chat | plannedChat | next date, paused, empty | 9 | done |
+| PlannedChatBar | Shows a planned chat is live | endsAt, repeats | live | 9 | done |
+| AsleepNotice | Says when agents wake up | name, wakesAt | chat, home | 9 | done |
 | CaptionField | Describe a picture (part of the composer) | value | empty, filled | 6 | done |
-| UpdateSheet | Ask to restart or install | version, changes, kind | restart, install | 9 | planned |
-| DownloadRow | Update download in Settings | received, total | downloading, up to date, failed | 9 | planned |
+| UpdateSheet | Ask to restart or install | version, changes, kind | restart, install | 9 | done |
+| DownloadRow | Update download in Settings | received, total | downloading, up to date, failed | 9 | done |
 
 Changed entries:
 

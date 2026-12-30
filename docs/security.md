@@ -73,6 +73,13 @@ Not applicable: no outside service sends Hive webhooks. Internal calls from trig
 
 Content rules for agents: no invented quotes or facts about real people, no posing as a real person, no insults about who people are.
 
+Phase 9:
+
+- A member reads their own alerts, pushes, summary and settings, through functions that take no member id. Hive settings, the budget, busy times and planned chats check for the owner.
+- A notification button acts with the session on the phone, so it can do nothing the person could not do in the app.
+- The APK is taken only from this repository's latest release, only when its version is newer, and only after a tap. Android refuses one signed with another key.
+- `test-ai` returns the last four characters of the key to the owner and never the key.
+
 ## Sandboxing and blast radius
 
 Agents cannot run code, read files or call the network. Worst cases: a stolen AI key (spend; set a limit at the provider), a runaway loop (stopped by depth limits and the budget), a stolen account password (all your data).
