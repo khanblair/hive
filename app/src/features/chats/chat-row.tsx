@@ -1,4 +1,4 @@
-import { BellOff, CheckCheck, Pin } from 'lucide-react-native';
+import { BellOff, Check, CheckCheck, Pin } from 'lucide-react-native';
 import { View } from 'react-native';
 import { AgentLabel } from '../../components/ui/agent-label';
 import { Avatar } from '../../components/ui/avatar';
@@ -6,6 +6,7 @@ import type { Face } from '../../components/ui/avatar-stack';
 import { Press } from '../../components/ui/press';
 import { Txt } from '../../components/ui/text';
 import { useTheme } from '../../theme/theme';
+import { FacePair } from './chat-faces';
 
 export type Chat = {
   id: string;
@@ -22,23 +23,13 @@ export type Chat = {
   muted?: boolean;
   /** Your last message has been read. */
   read?: boolean;
+  /** Your last message is there, and not yet read. */
+  sent?: boolean;
 };
 
 function Picture({ chat }: { chat: Chat }) {
-  const t = useTheme();
-  const [first, second] = chat.faces;
-  if (!second) return <Avatar {...first} size={52} online={chat.online} />;
-  const side = 52 * t.textSize;
-  return (
-    <View style={{ width: side, height: side }}>
-      <View style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Avatar {...first} size={34} />
-      </View>
-      <View style={{ position: 'absolute', right: 0, bottom: 0, borderRadius: 99, borderWidth: 2, borderColor: t.c.bg }}>
-        <Avatar {...second} size={34} />
-      </View>
-    </View>
-  );
+  if (chat.faces.length < 2) return <Avatar {...chat.faces[0]!} size={52} online={chat.online} />;
+  return <FacePair faces={chat.faces} size={52} />;
 }
 
 export function ChatRow({ chat, onPress }: { chat: Chat; onPress?: () => void }) {
@@ -59,7 +50,8 @@ export function ChatRow({ chat, onPress }: { chat: Chat; onPress?: () => void })
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
-          {chat.read ? <CheckCheck size={15 * t.iconScale} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" /> : null}
+          {chat.typing ? null : chat.read ? <CheckCheck size={15 * t.iconScale} strokeWidth={2.2} color={t.c.accent} accessibilityLabel="Read" />
+            : chat.sent ? <Check size={15 * t.iconScale} strokeWidth={2.2} color={t.c.textMuted} accessibilityLabel="Sent" /> : null}
           <Txt
             variant="subheadline"
             numberOfLines={1}
