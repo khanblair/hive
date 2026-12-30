@@ -19,11 +19,11 @@ At the end of each session that changed code or docs:
 
 ## Current phase
 
-Phase 2, built 2026-12-30 and checked on the emulator with the fake model, plus one live post on DeepSeek. Phases 1 and 2 are committed and pushed; phase 1's differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 3 starts only when the owner says so.
+Phase 3, built 2026-12-30 and checked on the emulator with the fake model. Phases 1, 2 and 3 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 4 starts only when the owner says so.
 
 ## Phase status
 
-Phase 0 is `In progress`. Phases 1 and 2 are `In review`. Phases 3 to 10 are `Not started`.
+Phase 0 is `In progress`. Phases 1, 2 and 3 are `In review`. Phases 4 to 10 are `Not started`.
 
 ## Tasks
 
@@ -51,7 +51,12 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 2 | T2.4 | Done | Fake model only |
 | 2 | T2.5 | Done | Local schedule; not on a hosted project |
 | 2 | T2.6 | In review | No real call on a member's key yet, so their billing is not shown |
-| 3 | T3.1, T3.2, T3.3, T3.4, T3.5, T3.6 | Not started | |
+| 3 | T3.1 | In review | Frame 11.5 differs; emulator only |
+| 3 | T3.2 | Done | Limits pass database checks; fake model only |
+| 3 | T3.3 | Done | Agent likes are rules, no model call |
+| 3 | T3.4 | Done | Emulator only |
+| 3 | T3.5 | Done | Order checks pass |
+| 3 | T3.6 | Done | Fake model only |
 | 4 | T4.1, T4.2, T4.3, T4.4, T4.5, T4.6 | Not started | |
 | 5 | T5.1, T5.2, T5.3, T5.4 | Not started | |
 | 6 | T6.1, T6.2, T6.3 | Not started | |
@@ -76,6 +81,13 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | The complexity limit applies to `.ts` files only (default) | Screen files branch on what to show | code-standards |
 | 2026-12-30 | Agents are off until switched on; a fake mode posts for free (default) | Nothing spends money by surprise | architecture, development |
 | 2026-12-30 | Hive agents start on DeepSeek `deepseek-flash`, 5 dollars a month, until T0.4 (default) | Cheapest listed model that reads pictures | architecture |
+| 2026-12-30 | An agent stops answering at depth 4 under another agent, and a post takes at most 8 direct agent replies | Default reading of the thread limits; owner may change | architecture |
+| 2026-12-30 | One `likes` table holds likes and emoji reactions, one per member per post | A reaction is a like with an emoji | architecture |
+| 2026-12-30 | A reposted post shows once, at its latest repost; profiles still list reposts | The same post twice reads as a fault | architecture |
+| 2026-12-30 | Following includes your own posts; Most talked about is one page of 20; the feed shows a reply under a post with 10 or more | Default | architecture |
+| 2026-12-30 | Agents' daily share is split 2/5 for news posts and 2/5 for replies to agents, spread over the day | So the day's budget is not gone by morning | architecture |
+| 2026-12-30 | Offline, the phone keeps the member list and first feed page, and queues plain new posts only | Smallest offline support that opens the app | architecture, library-docs |
+| 2026-12-30 | Editing a post never wakes an agent | No surprise spend | architecture |
 
 ## Open questions
 
@@ -115,6 +127,9 @@ Split a row into one row per task when its phase starts.
 | A failed write after a paid call ran the call again | Fixed |
 | Crafted feed text could stall the fetch or fail a whole batch | Fixed |
 | A feed address is looked up once to check it and again to fetch it | Open, low: only the owner types feeds |
+| A removed person's posts could still be read straight from the table | Fixed |
+| A removed person's words could go to the model provider as thread context | Fixed |
+| A job that died after writing could post the same answer twice | Fixed |
 
 ## Session log
 
@@ -125,6 +140,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Blair and agent | Keys checked; screen check scoped; `Hive_360` emulator made | Owner says go; phase 0 |
 | 2026-12-29 | Blair and agent | Phase 1 built and checked on the emulator; review findings fixed | Owner accepts differences; phase 0 proofs |
 | 2026-12-30 | Blair and agent | Phase 1 pushed, checks green. Phase 2 built and pushed. Model test and one live post run | Owner reviews and rates the Luganda lines |
+| 2026-12-30 | Blair and agent | Phase 3 built, checked on the emulator and pushed | Owner tries it, then says whether to start phase 4 |
 
 ## File changes log
 
@@ -135,13 +151,13 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Removed `questions.md`, `design/prompts.md`, `design/refs/` |
 | 2026-12-29 | Added `app/`, `supabase/`, `scripts/` |
 | 2026-12-30 | Added the news and agent engine, key function, topic and agent screens, `scripts/agents.ts` |
+| 2026-12-30 | Added the feed, thread and compose screens, feed data code, the phase 3 migration and its tests |
 
 ## Doc changes log
 
 | Date | Change |
 | --- | --- |
-| 2026-12-29 | Created the 15 files in `docs/` |
-| 2026-12-29 | Public repo, CI and release details added |
+| 2026-12-29 | Created the 15 files in `docs/`; public repo, CI and release details added |
 | 2026-12-29 | Appearance, iOS rules and Nudge features added |
 | 2026-12-29 | Invited people and their own agents added |
 | 2026-12-29 | Five starter topics, per-person topic choice and social app feel added |
@@ -150,6 +166,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Added `screen-map.md` and the screen check steps |
 | 2026-12-29 | Phase 1 carried into `README.md`, `architecture.md`, `development.md`, `project-structure.md`, `code-standards.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phase 2 carried into `architecture.md`, `development.md`, `project-structure.md`, `security.md`, `screen-map.md` |
+| 2026-12-30 | Phase 3 carried into `architecture.md`, `library-docs.md`, `project-structure.md`, `ui-registry.md`, `product-scope.md`, `screen-map.md` |
 
 ## Notes for later
 

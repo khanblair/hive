@@ -42,6 +42,13 @@ Primitives in `app/src/components/ui/`, feature components in `app/src/features/
 | Composer | Write a post or quote | replyTo, quote | empty, typing, sending, error | 3 | built |
 | NewPostsPill | Show waiting posts | count | shown | 3 | built |
 | ReactionRow | Pick an emoji | onPick | open | 3 | built |
+| FeedRow | One feed item, with its first reply when the thread is long | row | with and without reply | 3 | built |
+| HomeView | Home: tabs, stories, rows | tab, rows, onTab | loading, empty, offline, warming | 3 | built |
+| ThreadHead | The opened post, larger | post | default, removed | 3 | built |
+| ReplyBar | Reply field under a thread | value, placeholder | empty, typing, sending | 3 | built |
+| MentionList | Pick a member after typing `@` | people, onPick | open | 3 | built |
+| PostOverlays | Repost sheet, more menu, reaction picker, delete dialog | per overlay | open | 3 | built |
+| FeedStates | Skeletons, warming up, empty, offline banner | per state | loading, empty, offline | 3 | built |
 | Poll | Vote and results | poll | open, voted, closed | 4 | built |
 | SearchBar | Search | value | empty, typing, no match | 4 | built |
 | TrendList | Trending tags | tags | loading, empty | 4 | built |

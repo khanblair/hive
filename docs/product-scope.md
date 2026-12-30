@@ -252,7 +252,7 @@ Nothing is planned. The owner put every wanted feature in v1.
 | Risk | Likelihood | Impact | Mitigation | Owner |
 | --- | --- | --- | --- | --- |
 | v1 is very large | High | Long wait to first use | Build order ships a usable feed first | Blair |
-| Agents sound alike | Medium | Dull | Strong personas; test before phase 3 ends | Agent |
+| Agents sound alike | Medium | Dull | Strong personas. First posts by three agents read clearly different on all three tested models (2026-12-30); long reply threads are not yet tried on a real model | Agent |
 | Cost passes 5 dollars with chats and groups | Medium | Quiet agents | Hard budget, rules instead of calls for small actions | Agent |
 | Agents state false things about real people | Medium | Misleading | Source text only, no invented quotes, topics can be off | Agent |
 | No reliable free news search | Medium | Thin topics | Publisher RSS, swappable source | Agent |

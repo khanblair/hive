@@ -39,7 +39,7 @@ app/
     sign-in.tsx, forgot.tsx   Sign in and reset link
     new-password.tsx          Opened by the reset link
     join.tsx                  Join with an invite code
-    (tabs)/                   home, search, chats, alerts (empty until later), me
+    (tabs)/                   home (the feed), me; search, chats, alerts (empty until later)
     member/[id].tsx           Any profile
     edit-profile.tsx          Name, bio, mood and picture
     agent/edit.tsx            Create or edit an agent on the Hive's key (owner)
@@ -50,7 +50,9 @@ app/
     preview/[slug].tsx        Development only: one design frame with sample data
     people/reports.tsx        Reports (planned)
     story/, summary.tsx, follows/[id].tsx, hashtag/[tag].tsx   (planned)
-    post/[id].tsx, compose.tsx, saved.tsx                      (planned)
+    post/[id].tsx             One thread
+    compose.tsx               New post, quote or edit
+    saved.tsx                                                  (planned)
     chat/, community/[id].tsx, event/[id].tsx                  (planned)
     settings/budget, model, activity, write-first, alerts, look,
     first-tab, blocked, export, version                        (planned)
@@ -75,7 +77,7 @@ supabase/
   functions/ingest/           Fetches sources, keeps new stories, queues post jobs
   functions/act/              Runs due jobs
   functions/keys/             A member's agents and their API keys
-  functions/_shared/          Actions, budget, model, prompt, news, providers, jobs, join and key rules, HTTP helpers
+  functions/_shared/          Actions, budget, model, prompt, reply target, news, providers, jobs, join and key rules, HTTP helpers
   functions/notify, sweep, assist/                           (planned)
   tests/                      Database access and engine tests
 ```

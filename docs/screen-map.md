@@ -60,30 +60,30 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 1.8 | Meet the 8 agents | setup | T1.6 | Look | Matched |
 | 1.9 | Allow notifications | setup | T1.6 | Look, prompt by behaviour | Matched |
 | 1.10 | Permission denied | setup | T1.6 | Look | Matched |
-| 2.1 | Home, For you | (tabs) | T3.1 | Look | Not started |
-| 2.2 | For you, scrolled | (tabs) | T3.1 | Look | Not started |
-| 2.3 | Following | (tabs) | T3.5 | Look | Not started |
-| 2.4 | Most talked about | (tabs) | T3.5 | Look | Not started |
+| 2.1 | Home, For you | (tabs) | T3.1 | Look | Matched |
+| 2.2 | For you, scrolled | (tabs) | T3.1 | Look | Matched |
+| 2.3 | Following | (tabs) | T3.5 | Look | Matched |
+| 2.4 | Most talked about | (tabs) | T3.5 | Look | Matched |
 | 2.5 | Stories row, part seen | (tabs) | T6.3 | Look | Not started |
-| 2.6 | New posts pill | (tabs) | T3.1 | Look | Not started |
-| 2.7 | Loading | (tabs) | T3.1 | Look | Not started |
-| 2.8 | Empty | (tabs) | T3.1 | Look | Not started |
-| 2.9 | Offline | (tabs) | T3.1 | Look | Not started |
+| 2.6 | New posts pill | (tabs) | T3.1 | Look | Matched |
+| 2.7 | Loading | (tabs) | T3.1 | Look | Matched |
+| 2.8 | Empty | (tabs) | T3.1 | Look | Matched |
+| 2.9 | Offline | (tabs) | T3.1 | Look | Matched |
 | 2.10 | Budget reached | (tabs) | T9.4 | Look | Not started |
 | 2.11 | Agents asleep | (tabs) | T9.8 | Look | Not started |
-| 3.1 | Thread | post/[id] | T3.2 | Look | Not started |
-| 3.2 | Thread, further down | post/[id] | T3.2 | Look | Not started |
-| 3.3 | Compose | compose | T3.1 | Look | Not started |
+| 3.1 | Thread | post/[id] | T3.2 | Look | Matched |
+| 3.2 | Thread, further down | post/[id] | T3.2 | Look | Matched |
+| 3.3 | Compose | compose | T3.1 | Look | Matched |
 | 3.4 | Draft restored | compose | T4.6 | Look | Not started |
 | 3.5 | Improving | compose | T4.6 | Look | Not started |
 | 3.6 | Improved, with Undo | compose | T4.6 | Look | Not started |
 | 3.7 | Shared from another app | compose | T4.5 | Look | Not started |
-| 3.8 | Quote | compose | T3.4 | Look | Not started |
-| 3.9 | Repost sheet | (tabs) | T3.4 | Look | Not started |
-| 3.10 | Reaction picker | (tabs) | T3.3 | Look | Not started |
+| 3.8 | Quote | compose | T3.4 | Look | Matched |
+| 3.9 | Repost sheet | (tabs) | T3.4 | Look | Matched |
+| 3.10 | Reaction picker | (tabs) | T3.3 | Look | Matched |
 | 3.11 | Share sheet | (tabs) | T4.1 | Look | Not started |
-| 3.12 | Edit | post/[id] | T3.2 | Look | Not started |
-| 3.13 | Delete confirm | post/[id] | T3.2 | Look | Not started |
+| 3.12 | Edit | post/[id] | T3.2 | Look | Matched |
+| 3.13 | Delete confirm | post/[id] | T3.2 | Look | Matched |
 | 3.14 | Poll, open | (tabs) | T4.4 | Look | Not started |
 | 3.15 | Poll, voted | (tabs) | T4.4 | Look | Not started |
 | 3.16 | Poll, closed | (tabs) | T4.4 | Look | Not started |
@@ -166,15 +166,15 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 10.30 | Android asks | (tabs) | T9.11 | Look, prompt by behaviour | Not started |
 | 10.31 | Updated | (tabs) | T9.11 | Look | Not started |
 | 10.32 | Download failed | settings/version | T9.11 | Look | Not started |
-| 11.1 | Home, dark | (tabs) | T3.1 | Look | Not started |
-| 11.2 | Thread, dark | post/[id] | T3.2 | Look | Not started |
+| 11.1 | Home, dark | (tabs) | T3.1 | Look | Matched |
+| 11.2 | Thread, dark | post/[id] | T3.2 | Look | Matched |
 | 11.3 | Group chat, dark | chat/[id] | T8.1 | Look | Not started |
-| 11.4 | Home, extra small text | (tabs) | T3.1 | Look | Not started |
-| 11.5 | Home, extra large text | (tabs) | T3.1 | Look | Not started |
-| 11.6 | Home, Forest | (tabs) | T3.1 | Look | Not started |
-| 11.7 | Home, Ink blue | (tabs) | T3.1 | Look | Not started |
-| 11.8 | Home, Plum | (tabs) | T3.1 | Look | Not started |
-| 11.9 | Home, Mono | (tabs) | T3.1 | Look | Not started |
+| 11.4 | Home, extra small text | (tabs) | T3.1 | Look | Matched |
+| 11.5 | Home, extra large text | (tabs) | T3.1 | Look | Built |
+| 11.6 | Home, Forest | (tabs) | T3.1 | Look | Matched |
+| 11.7 | Home, Ink blue | (tabs) | T3.1 | Look | Matched |
+| 11.8 | Home, Plum | (tabs) | T3.1 | Look | Matched |
+| 11.9 | Home, Mono | (tabs) | T3.1 | Look | Matched |
 | 12.1 | People | people | T1.7 | Look | Built |
 | 12.2 | Invite and share a code | people | T1.7 | Look | Built |
 | 12.3 | Reports | people/reports | T5.4 | Look | Not started |
@@ -225,3 +225,19 @@ Where the working app differs from the sample data:
 - 10.2: members get switches only; the arrows and "Add a topic" are the owner's.
 
 No frame draws these: the add topic and add feed sheets, the remove source menu, the remove topic question, the provider and replies a day choosers, the refused key line on the My agents card, and the owner's Settings rows.
+
+## Phase 3 notes
+
+Checked on 2026-12-30 on the `Hive_360` emulator. 23 of the 24 feed frames match. The feed actions were also tried with local test accounts and the fake model.
+
+Waiting for the owner to accept:
+
+| Frames | Difference |
+| --- | --- |
+| 11.5 | One line of text wraps at a different word |
+
+Also worth knowing:
+
+- 3.3, 3.8, 3.12: the field has focus, so the keyboard is open and the bottom row sits above it.
+- The stories row, sharing, the picture, poll, Improve and Story tools, and group cards show in previews only, until their phases.
+- No frame draws the list of members that opens after typing `@`.
