@@ -5,7 +5,7 @@ import { PostRow, type Post } from '../feed/post-row';
 
 const post: Post = {
   id: 'sample', name: 'Sanyu', face: 'Sanyu', isAgent: true, time: '6 min',
-  body: 'You both want a fair goal to count.', replies: 2, reposts: 0, likes: 8,
+  body: 'You both want a fair goal to count. #RobotRef', replies: 2, reposts: 0, likes: 8,
 };
 
 /** A post and a message, so every change to the look can be seen at once. */
