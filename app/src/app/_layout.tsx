@@ -63,6 +63,11 @@ function Screens() {
           <Stack.Screen name="settings/topics" />
           <Stack.Screen name="settings/topic/[id]" />
           <Stack.Screen name="settings/email" />
+          <Stack.Screen name="settings/blocked" />
+          <Stack.Screen name="hashtag/[tag]" />
+          <Stack.Screen name="follows/[id]" />
+          <Stack.Screen name="saved" />
+          <Stack.Screen name="people/reports" />
         </Stack.Protected>
       </Stack>
     </TabBarContext.Provider>

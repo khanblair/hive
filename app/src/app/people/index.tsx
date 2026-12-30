@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
+import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Clipboard, Share } from 'react-native';
+import { Share } from 'react-native';
 import { createInvite } from '../../data/actions';
 import { day } from '../../data/format';
 import { messageFor } from '../../data/messages';
 import { useInvites, useMe } from '../../data/queries';
+import { useReports } from '../../data/safety';
 import { PeopleView } from '../../features/people/people-view';
 import { Failed, Loading } from '../../features/shell/status';
 
@@ -13,6 +15,7 @@ export default function People() {
   const cache = useQueryClient();
   const { me, data, isError, refetch } = useMe();
   const invites = useInvites();
+  const reports = useReports(me?.role === 'owner');
   const [invite, setInvite] = useState<{ code: string; ends: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -23,8 +26,9 @@ export default function People() {
   if (!me || !data || !invites.data) return <Loading />;
   if (me.role !== 'owner') return <Redirect href="/me" />;
 
-  const people = data.filter((m) => m.kind === 'person');
-  const name = (id: string | null) => people.find((p) => p.id === id)?.name ?? 'someone who left';
+  const people = data.filter((m) => m.kind === 'person' && !m.removed_at);
+  // A code may have been used by someone since removed.
+  const name = (id: string | null) => data.find((p) => p.id === id)?.name ?? 'someone who left';
   const codes = invites.data.map((row) => {
     const used = !!row.used_at;
     const ended = !used && new Date(row.expires_at) <= new Date();
@@ -67,13 +71,10 @@ export default function People() {
       onPerson={(id) => (id === me.id ? router.dismissTo('/me') : router.push(`/member/${id}`))}
       onInvite={() => void make()}
       onShare={share}
-      onCopy={(code) => {
-        // React Native's own clipboard. It is marked for removal; expo-clipboard would replace it.
-        Clipboard.setString(code);
-        setToast('Code copied');
-      }}
+      onCopy={(code) => void Clipboard.setStringAsync(code).then(() => setToast('Code copied'))}
       onCloseInvite={closeInvite}
-      onReports={() => {}}
+      reports={reports.data ? (reports.data.open.length ? `${reports.data.open.length} open` : 'None') : null}
+      onReports={() => router.push('/people/reports')}
     />
   );
 }

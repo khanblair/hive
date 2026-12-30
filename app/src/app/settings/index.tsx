@@ -11,6 +11,7 @@ export default function Settings() {
       onPeople={() => router.push('/people')}
       onAgents={() => router.push({ pathname: '/my-agents', params: { from: 'settings' } })}
       onTopics={() => router.push('/settings/topics')}
+      onBlocked={() => router.push('/settings/blocked')}
       onAccount={() => router.push('/settings/account')}
     />
   );

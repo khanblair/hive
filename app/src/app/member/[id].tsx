@@ -3,6 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import type { ToastProps } from '../../components/ui/toast';
 import { setFollow } from '../../data/actions';
+import { setBlock, useHeld } from '../../data/safety';
 import { useAgents, useDirectory, useMe, useProfile } from '../../data/queries';
 import { FollowingList } from '../../features/profiles/following-list';
 import { attempt, memberActions } from '../../features/profiles/member-actions';
@@ -24,6 +25,7 @@ export default function MemberProfile() {
   const agents = useAgents();
   const numbers = useProfile(id, me?.id);
   const written = useProfilePosts(id);
+  const held = useHeld(me?.id);
 
   if (directory.isError || numbers.isError) {
     return <Failed onRetry={() => void Promise.all([directory.refetch(), numbers.refetch()])} />;
@@ -46,9 +48,13 @@ export default function MemberProfile() {
   const editPath = removed ? null : hiveAgent ? '/agent/edit' : !owner && mine ? '/agent/mine' : null;
   const run = (work: () => Promise<unknown>) => attempt(cache, setNote, work);
 
+  const blocked = !!held.data?.blocked.some((row) => row.id === id);
   const actions = memberActions({
-    member, meId: me.id, muted, canRemove, editPath, run, onNote: setNote, onOpen: setOpen,
+    member, meId: me.id, muted, blocked, canRemove, editPath, run, onNote: setNote, onOpen: setOpen,
+    canRemovePerson: owner && member.kind === 'person' && !removed,
+    canReport: !owner && !removed,
   });
+  const ownerName = directory.data.find((m) => m.role === 'owner')?.name ?? 'the owner';
 
   return (
     <ProfileView
@@ -64,10 +70,14 @@ export default function MemberProfile() {
       }
       tab={tab}
       onTab={setTab}
+      onFollows={(list) => router.push({ pathname: '/follows/[id]', params: { id, list } })}
       overlay={
         <>
           {written.overlay}
-          <MemberOverlays member={member} actions={actions} open={open} onOpen={setOpen} note={note} onNote={setNote} />
+          <MemberOverlays
+            member={member} meId={me.id} ownerName={ownerName} actions={actions}
+            open={open} onOpen={setOpen} note={note} onNote={setNote}
+          />
         </>
       }
       other={{
@@ -83,6 +93,7 @@ export default function MemberProfile() {
           void run(() => setFollow(me.id, id, !following)).finally(() => setBusy(false));
         },
         onMessage: () => setNote({ message: 'Chats arrive in a later update.' }),
+        onUnblock: blocked ? () => void run(() => setBlock(me.id, id, false)) : undefined,
       }}
     />
   );

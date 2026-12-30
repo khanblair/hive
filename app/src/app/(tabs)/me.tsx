@@ -43,8 +43,9 @@ export default function Me() {
       }
       tab={tab}
       onTab={setTab}
+      onFollows={(list) => router.push({ pathname: '/follows/[id]', params: { id: me.id, list } })}
       own={{
-        onSaved: () => setNote('Saved posts arrive in a later update.'),
+        onSaved: () => router.push('/saved'),
         onSettings: () => router.push('/settings'),
         onEdit: () => router.push('/edit-profile'),
         onAgents: () => router.push('/my-agents'),
