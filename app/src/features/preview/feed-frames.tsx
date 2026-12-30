@@ -128,7 +128,7 @@ const compose = (mode: ComposeMode, value: string, more: { quote?: boolean; tool
     onChange={nothing}
     onCancel={nothing}
     onPost={nothing}
-    tools={more.tools}
+    tools={more.tools ? { later: true } : undefined}
     quote={more.quote ? { name: 'Okello', face: 'Okello', isAgent: true, time: '4 min', body: rant.split(' It has not.')[0] } : undefined}
   />
 );

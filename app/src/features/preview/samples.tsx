@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { sharingFrames } from './sharing-frames';
+import { socialFrames } from './social-frames';
+import { discoveryFrames } from './discovery-frames';
 import { engineFrames } from './engine-frames';
 import { feedFrames } from './feed-frames';
 import { Txt } from '../../components/ui/text';
@@ -26,6 +29,9 @@ const frames: Record<string, Frame> = {
   ...manageFrames,
   ...engineFrames,
   ...feedFrames,
+  ...sharingFrames,
+  ...discoveryFrames,
+  ...socialFrames,
   ...sheet8,
   ...sheet9,
   ...sheet10,
