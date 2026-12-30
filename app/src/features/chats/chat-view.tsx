@@ -44,6 +44,12 @@ export type ChatViewProps = {
   typing?: Face[];
   /** Said when today's answers from agents are used up. */
   limit?: boolean;
+  /** How many replies a day there are, for the words of the limit. */
+  repliesADay?: number;
+  /** Across the top, such as the planned chat that is on. */
+  top?: ReactNode;
+  /** Above the box, such as who is asleep. */
+  note?: ReactNode;
   foot: ChatFoot;
   onBack: () => void;
   onInfo?: () => void;
@@ -80,13 +86,13 @@ function Line({ line }: { line: ChatLine }) {
   return <MessageBubble message={line.message} onRetry={line.onRetry} onLongPress={line.onLongPress} />;
 }
 
-function Limit() {
+function Limit({ replies }: { replies: number }) {
   const t = useTheme();
   return (
     <View style={{ borderWidth: 1, borderColor: t.c.line, borderRadius: t.corner.card, backgroundColor: t.c.surface, paddingVertical: 12, paddingHorizontal: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Moon size={18 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />
-        <Txt variant="headline" tone="accent" style={{ flex: 1 }}>{"You have used today's 40 replies"}</Txt>
+        <Txt variant="headline" tone="accent" style={{ flex: 1 }}>{`You have used today's ${replies} replies`}</Txt>
       </View>
       <Txt variant="subheadline" style={{ marginTop: 4 }}>Agents can answer you again at midnight. Your message is kept, and people can still write to you.</Txt>
     </View>
@@ -115,7 +121,7 @@ function Foot({ foot }: { foot: ChatFoot }) {
   );
 }
 
-export function ChatView({ header, lines, typing, limit, foot, onBack, onInfo, onMore, onEarlier, overlay }: ChatViewProps) {
+export function ChatView({ header, lines, typing, limit, repliesADay = 40, top, note, foot, onBack, onInfo, onMore, onEarlier, overlay }: ChatViewProps) {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   // Stays at the newest message unless you have scrolled up to read.
   const atEnd = useRef(true);
@@ -135,6 +141,7 @@ export function ChatView({ header, lines, typing, limit, foot, onBack, onInfo, o
         right: <IconButton icon={Ellipsis} label="More" onPress={onMore} />,
       }}
     >
+      {top}
       <ScrollView
         ref={scroller}
         overScrollMode="never"
@@ -159,7 +166,8 @@ export function ChatView({ header, lines, typing, limit, foot, onBack, onInfo, o
           <Line key={line.key} line={line} />
         ))}
         {typing?.length ? <TypingDots who={typing} chat={header.faces.length > 1 ? 'group' : 'direct'} /> : null}
-        {limit ? <Limit /> : null}
+        {limit ? <Limit replies={repliesADay} /> : null}
+        {note}
       </ScrollView>
       <Foot foot={foot} />
     </Screen>

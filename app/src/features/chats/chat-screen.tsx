@@ -10,6 +10,7 @@ import { useWho } from '../feed/use-who';
 import { altOf, MediaFill, ratioOf } from '../media/picture';
 import { Failed, Loading } from '../shell/status';
 import { ChatSheets, type Open } from './chat-sheets';
+import { useChatSchedule } from './use-chat-schedule';
 import { ChatView } from './chat-view';
 import { headerOf, linesOf, type LineActions } from './to-chat';
 import { useFoot, type Held } from './use-foot';
@@ -41,6 +42,7 @@ function Talk({ chat, onEarlier }: { chat: ChatDetail; onEarlier: () => void }) 
   const { me, who } = useWho();
   const meId = me!.id;
   const actions = useChatActions();
+  const schedule = useChatSchedule(chat, who, meId);
   const [open, setOpen] = useState<Open>(null);
   const [reply, setReply] = useState<Held | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -64,6 +66,7 @@ function Talk({ chat, onEarlier }: { chat: ChatDetail; onEarlier: () => void }) 
       lines={foot.waiting ? [...lines, foot.waiting] : lines}
       typing={chat.typing.length ? facesOf(who, chat.typing).map((face) => ({ ...face, name: face.name.split(' ')[0]! })) : undefined}
       limit={chat.limit_reached}
+      {...schedule}
       foot={foot.foot}
       onBack={() => router.back()}
       onInfo={info}

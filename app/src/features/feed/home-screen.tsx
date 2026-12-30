@@ -10,6 +10,8 @@ import { HomeView, type HomeProps, type TabName } from './home-view';
 import { StoriesStrip } from '../stories/stories-strip';
 import { PostRow } from './post-row';
 import { toRows } from './rows';
+import { useScheduleBanner } from './use-schedule-banner';
+import { useUpdateOffer } from '../updates/use-update-offer';
 import { facesOf } from './to-post';
 import { usePostActions } from './use-post-actions';
 import { useWho } from './use-who';
@@ -60,9 +62,12 @@ export function HomeScreen({ tab, onTab, onCompose }: Props) {
   const waiting = useWaitingPosts(tab === 'For you' && !offline ? feed.items?.[0]?.at : undefined);
   const outbox = saved?.outbox ?? [];
 
+  const notice = useScheduleBanner();
+  const offer = useUpdateOffer();
   const banner =
-    offline || outbox.length ? (
+    offline || outbox.length || notice ? (
       <>
+        {offline ? null : notice}
         {offline ? <OfflineBanner savedAt={since(saved?.at ?? new Date().toISOString())} onRetry={() => void feed.refetch()} /> : null}
         {me
           ? outbox.map((post) => (
@@ -90,7 +95,12 @@ export function HomeScreen({ tab, onTab, onCompose }: Props) {
       banner={banner}
       state={stateOf(tab, data, onCompose)}
       pill={fresh ? { count: fresh.count, faces: facesOf(who, fresh.authors), onPress: () => void feed.refetch() } : undefined}
-      overlay={actions.overlay}
+      overlay={
+        <>
+          {actions.overlay}
+          {offer}
+        </>
+      }
       onEnd={() => {
         if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
       }}
