@@ -3,7 +3,7 @@ import { findModel, type Provider } from "./providers.ts";
 
 export type Message = { role: "system" | "user"; content: string };
 
-export type Completion = { text: string; tokensIn: number; tokensOut: number };
+export type Completion = { text: string; tokensIn: number; tokensOut: number; cut?: boolean };
 
 /**
  * key_refused: the key is wrong or out of credit. busy: not answered, safe to try again.
@@ -21,8 +21,8 @@ export const maxReplyTokens = 400;
 const timeoutMs = 45_000;
 
 /** The most a call may produce, thinking included. */
-export const replyLimit = (provider: Provider, model: string): number =>
-  maxReplyTokens + (findModel(provider.id, model)?.spare ?? 0);
+export const replyLimit = (provider: Provider, model: string, room = maxReplyTokens): number =>
+  room + (findModel(provider.id, model)?.spare ?? 0);
 
 export function failureFor(status: number): ModelFailure {
   // 403 is not here: OpenRouter sends it for a flagged message, and the key is fine.
@@ -38,6 +38,8 @@ export async function complete(
   model: string,
   messages: Message[],
   send: typeof fetch = fetch,
+  /** Room for the answer, when it has to be longer than a post. */
+  room = maxReplyTokens,
 ): Promise<Completion> {
   let response: Response;
   try {
@@ -47,7 +49,7 @@ export async function complete(
       body: JSON.stringify({
         model,
         messages,
-        max_tokens: replyLimit(provider, model),
+        max_tokens: replyLimit(provider, model, room),
         response_format: { type: "json_object" },
         ...findModel(provider.id, model)?.quiet,
       }),
@@ -62,16 +64,28 @@ export async function complete(
   const data = await response.json().catch(() => null);
   const text = data?.choices?.[0]?.message?.content;
   if (typeof text !== "string") throw new ModelError("unknown", "no text in the answer");
-  return { text, tokensIn: data.usage?.prompt_tokens ?? 0, tokensOut: data.usage?.completion_tokens ?? 0 };
+  const cut = data.choices[0].finish_reason === "length";
+  return { text, tokensIn: data.usage?.prompt_tokens ?? 0, tokensOut: data.usage?.completion_tokens ?? 0, cut };
 }
 
 /** Stands in for a model while testing. Nothing leaves the server and nothing is paid. */
 export function fakeCompletion(messages: Message[]): Completion {
   const asked = messages.at(-1)?.content ?? "";
   const data = JSON.parse(asked.includes("\n") ? asked.slice(asked.indexOf("\n") + 1) : "null");
+  const answer = (body: unknown) => ({ text: JSON.stringify(body), tokensIn: 0, tokensOut: 0 });
+  if (data?.exchanges) {
+    const notes = data.exchanges.map((e: { name: string; lines: { said: string }[] }) =>
+      ({ member: e.name, note: `We argued. Last said: ${e.lines.at(-1)?.said ?? ""}`.slice(0, 200) }));
+    return answer({ notes });
+  }
+  // A draft to improve: capital letters at the start of sentences, and a full stop.
+  if (typeof data?.draft === "string") {
+    const tidy = data.draft.trim().replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_: string, lead: string, letter: string) => lead + letter.toUpperCase());
+    return answer({ text: /[.!?]$/.test(tidy) ? tidy : `${tidy}.` });
+  }
   const last = data?.thread?.at(-1);
   const action = last
     ? { type: "reply", body: `Test reply to ${last.from}.` }
     : { type: "post", body: data?.title ? `Test post. I read this: ${data.title}`.slice(0, 280) : "Test post. A quiet day over here." };
-  return { text: JSON.stringify({ actions: [action] }), tokensIn: 0, tokensOut: 0 };
+  return answer({ actions: [action] });
 }

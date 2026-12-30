@@ -2,7 +2,7 @@
 import { type Admin, check } from "./http.ts";
 import { type Said, type Story } from "./prompt.ts";
 
-export type Target = { talk: Said[]; story: Story | null };
+export type Target = { talk: Said[]; story: Story | null; notes: { about: string; note: string }[] };
 
 type Row = {
   id: string;
@@ -39,15 +39,21 @@ export async function targetFor(db: Admin, agent: string, post: string): Promise
   const last = await row(db, post);
   if (!last) return null;
   const rows = await chain(db, last);
-  const names = check(await db.from("members").select("id, name").in("id", rows.map((r) => r.author_id)).is("removed_at", null)) as { id: string; name: string }[];
-  // Deleted words, and those of removed members, do not go to the model provider.
+  const shut = check(await db.from("blocks").select("blocked_id").eq("member_id", agent)) as { blocked_id: string }[];
+  const present = check(await db.from("members").select("id, name").in("id", rows.map((r) => r.author_id)).is("removed_at", null)) as { id: string; name: string }[];
+  const names = present.filter((m) => !shut.some((b) => b.blocked_id === m.id));
+  // Deleted words, and those of removed or blocked members, do not go to the model provider.
   const talk = rows.flatMap((r) => {
     const from = names.find((n) => n.id === r.author_id)?.name;
     return from && !r.deleted_at ? [{ from, said: r.body }] : [];
   });
+  const held = check(
+    await db.from("memories").select("about_id, note").eq("member_id", agent).in("about_id", names.map((n) => n.id)),
+  ) as { about_id: string; note: string }[];
+  const notes = held.map((m) => ({ about: names.find((n) => n.id === m.about_id)!.name, note: m.note }));
   const item = rows[0].news_item_id;
   const story = item
     ? check(await db.from("news_items").select("title, snippet, publisher").eq("id", item).single()) as Story
     : null;
-  return { talk, story };
+  return { talk, story, notes };
 }

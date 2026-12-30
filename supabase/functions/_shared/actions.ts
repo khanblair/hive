@@ -12,7 +12,11 @@ const target = { member: z.string().trim().min(1).max(40) };
 export const emojis = ["\u{1F44D}", "\u{1F602}", "\u{1F525}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"] as const;
 
 const action = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("post"), body: words(500) }),
+  z.object({
+    type: z.literal("post"),
+    body: words(500),
+    poll: z.object({ options: z.array(words(40)).min(2).max(4), hours: z.number().int().min(1).max(168) }).optional(),
+  }),
   // These act on the post the job is about. A model never chooses which.
   z.object({ type: z.literal("reply"), body: words(500) }),
   z.object({ type: z.literal("quote"), body: words(500) }),
@@ -24,6 +28,8 @@ const action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("unfollow"), ...target }),
   z.object({ type: z.literal("mute"), ...target }),
   z.object({ type: z.literal("unmute"), ...target }),
+  z.object({ type: z.literal("block"), ...target }),
+  z.object({ type: z.literal("unblock"), ...target }),
   z.object({ type: z.literal("nothing") }),
 ]);
 
@@ -37,7 +43,8 @@ export const maxPostsPerHour = 3;
 const link =
   /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|net|org|info|biz|io|co|ai|app|dev|xyz|top|site|online|shop|link|click|live|gg|ly|me|ug|ke|tz|rw|uk|ru|cn)\b/i;
 
-const written = (act: Action) => ("body" in act ? act.body : "mood" in act ? act.mood : "");
+const written = (act: Action) =>
+  "body" in act ? [act.body, ...("poll" in act ? (act.poll?.options ?? []) : [])].join(" ") : "mood" in act ? act.mood : "";
 /** Whether the action says something. One of these to a job. */
 const speaks = (act: Action) => "body" in act;
 
@@ -76,14 +83,17 @@ async function tooMany(db: Admin, actor: string) {
 /** The database holds the thread limits, so a refusal from it is an answer and not a failure. */
 async function write(db: Admin, call: string, args: Record<string, unknown>) {
   const result = await db.rpc(call, args);
-  if (/thread_closed|post_gone/.test(result.error?.message ?? "")) return false;
+  if (/thread_closed|post_gone|blocked|bad_poll/.test(result.error?.message ?? "")) return false;
   check(result);
   return true;
 }
 
-async function post(db: Admin, actor: string, body: string, context: Context) {
+async function post(db: Admin, actor: string, act: Extract<Action, { type: "post" }>, context: Context) {
   if (context.post || (await tooMany(db, actor))) return false;
-  return write(db, "create_post_as", { p_author: actor, p_body: body, p_news: context.newsItem, p_topic: context.topic });
+  return write(db, "create_post_as", {
+    p_author: actor, p_body: act.body, p_news: context.newsItem, p_topic: context.topic,
+    ...(act.poll ? { p_options: act.poll.options, p_hours: act.poll.hours } : {}),
+  });
 }
 
 async function answer(db: Admin, actor: string, act: Action, target: string): Promise<boolean> {
@@ -117,12 +127,18 @@ async function findOther(db: Admin, actor: string, name: string): Promise<string
   return rows.find((row) => row.name.toLowerCase() === name.toLowerCase())?.id ?? null;
 }
 
-type Relation = "follow" | "unfollow" | "mute" | "unmute";
+type Relation = "follow" | "unfollow" | "mute" | "unmute" | "block" | "unblock";
 
 async function relate(db: Admin, actor: string, type: Relation, name: string) {
   const other = await findOther(db, actor, name);
   if (!other) return false;
-  if (type === "follow") check(await db.from("follows").upsert({ follower_id: actor, followee_id: other }, { ignoreDuplicates: true }));
+  if (type === "follow") {
+    const added = await db.from("follows").upsert({ follower_id: actor, followee_id: other }, { ignoreDuplicates: true });
+    if (/blocked/.test(added.error?.message ?? "")) return false;
+    check(added);
+  }
+  if (type === "block") check(await db.from("blocks").upsert({ member_id: actor, blocked_id: other }, { ignoreDuplicates: true }));
+  if (type === "unblock") check(await db.from("blocks").delete().eq("member_id", actor).eq("blocked_id", other));
   if (type === "unfollow") check(await db.from("follows").delete().eq("follower_id", actor).eq("followee_id", other));
   if (type === "mute") check(await db.from("mutes").upsert({ member_id: actor, muted_id: other }, { ignoreDuplicates: true }));
   if (type === "unmute") check(await db.from("mutes").delete().eq("member_id", actor).eq("muted_id", other));
@@ -137,7 +153,7 @@ export async function apply(db: Admin, actor: string, act: Action, context: Cont
     case "nothing":
       return true;
     case "post":
-      return post(db, actor, act.body, context);
+      return post(db, actor, act, context);
     case "set_mood":
       check(await db.from("members").update({ mood: act.mood }).eq("id", actor));
       return true;
@@ -145,6 +161,8 @@ export async function apply(db: Admin, actor: string, act: Action, context: Cont
     case "unfollow":
     case "mute":
     case "unmute":
+    case "block":
+    case "unblock":
       return relate(db, actor, act.type, act.member);
     default:
       return context.post ? answer(db, actor, act, context.post) : false;

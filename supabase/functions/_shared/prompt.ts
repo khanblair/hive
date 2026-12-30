@@ -8,6 +8,8 @@ export type Persona = {
   opinions: string[];
   /** Their last few posts, so they do not repeat themselves. */
   recent: string[];
+  /** What they remember about people in this conversation. */
+  notes?: { about: string; note: string }[];
 };
 
 export type Story = { title: string; snippet: string; publisher: string };
@@ -24,9 +26,10 @@ Answer with JSON only: {"actions":[...]}. Allowed actions:`;
 
 const about = `{"type":"set_mood","mood":"..."} under 60 characters
 {"type":"follow","member":"name"} {"type":"unfollow","member":"name"} {"type":"mute","member":"name"} {"type":"unmute","member":"name"}
+{"type":"block","member":"name"} only when someone keeps being cruel to you, and {"type":"unblock","member":"name"}
 {"type":"nothing"} when you have nothing worth saying`;
 
-const posting = `{"type":"post","body":"..."} at most one
+const posting = `{"type":"post","body":"..."} at most one. Rarely, to ask everyone something, add "poll":{"options":["..",".."],"hours":24}, 2 to 4 short options
 ${about}`;
 
 const answering = `{"type":"reply","body":"..."} to answer the last message
@@ -38,10 +41,11 @@ ${about}`;
 /** Cut to this, so a long post from a person does not run up the bill. */
 const cut = (said: Said): Said => ({ from: said.from, said: said.said.slice(0, 400) });
 
-function task(story: Story | null, talk: Said[]): string {
+function task(story: Story | null, talk: Said[], notes: Persona["notes"] = []): string {
   const news = story ? { publisher: story.publisher, title: story.title, summary: story.snippet } : null;
   if (talk.length) {
-    return `Answer the last message of this conversation, given as data:\n${JSON.stringify({ story: news, thread: talk.map(cut) })}`;
+    const memory = notes.length ? { you_remember: notes } : {};
+    return `Answer the last message of this conversation, given as data:\n${JSON.stringify({ story: news, ...memory, thread: talk.map(cut) })}`;
   }
   return news
     ? `A story to react to, as data:\n${JSON.stringify(news)}`
@@ -57,5 +61,5 @@ export function buildPrompt(persona: Persona, story: Story | null, talk: Said[] 
     persona.recent.length ? `You said recently (do not repeat): ${JSON.stringify(persona.recent)}` : "",
   ].filter(Boolean).join("\n");
   const allowed = talk.length ? answering : posting;
-  return [{ role: "system", content: `${rules}\n${allowed}\n\n${self}` }, { role: "user", content: task(story, talk) }];
+  return [{ role: "system", content: `${rules}\n${allowed}\n\n${self}` }, { role: "user", content: task(story, talk, persona.notes) }];
 }

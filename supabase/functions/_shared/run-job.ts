@@ -5,10 +5,12 @@ import { type Admin, check } from "./http.ts";
 import { complete, type Completion, fakeCompletion, type Message, ModelError, replyLimit } from "./model.ts";
 import { buildPrompt, type Persona, type Story } from "./prompt.ts";
 import { type Target, targetFor } from "./target.ts";
+import { buildMemoryPrompt, type Exchange, materialFor, parseMemory, saveMemory } from "./memory.ts";
 import { isProvider, type ProviderId, providers } from "./providers.ts";
 
 export type Job = {
   id: string;
+  kind: "post" | "daily" | "reply" | "memory";
   agent_id: string;
   news_item_id: string | null;
   post_id: string | null;
@@ -46,7 +48,7 @@ async function persona(db: Admin, agent: string): Promise<Persona> {
   const [member, details, opinions, recent] = await Promise.all([
     db.from("members").select("name, mood").eq("id", agent).single(),
     db.from("agents").select("personality").eq("member_id", agent).single(),
-    db.from("opinions").select("body").eq("member_id", agent).limit(12),
+    db.from("opinions").select("body").eq("member_id", agent).order("created_at", { ascending: false }).limit(12),
     db.from("posts").select("body").eq("author_id", agent).neq("kind", "repost").is("deleted_at", null)
       .order("created_at", { ascending: false }).limit(5),
   ]);
@@ -93,6 +95,13 @@ async function ask(to: Route, settings: Settings, messages: Message[]): Promise<
   return await complete(providers[to.provider], to.key, to.model, messages);
 }
 
+async function remember(db: Admin, job: Job, exchanges: Exchange[], text: string) {
+  const learned = parseMemory(text);
+  if (learned) await saveMemory(db, job.agent_id, exchanges, learned);
+  check(await db.from("agents").update({ memory_at: new Date().toISOString() }).eq("member_id", job.agent_id));
+  await finish(db, job, { state: "done", last_error: learned ? undefined : "not_json" });
+}
+
 async function act(db: Admin, job: Job, news: News | null, text: string) {
   const { actions, refused } = parseActions(text);
   const context = { newsItem: news?.id ?? null, topic: news?.topic_id ?? null, post: job.post_id };
@@ -101,6 +110,29 @@ async function act(db: Admin, job: Job, news: News | null, text: string) {
     if (!done) refused.push(`${action.type}_refused`);
   }
   await finish(db, job, { state: "done", last_error: refused.join(", ").slice(0, 120) || undefined });
+}
+
+type Work = { messages: Message[]; save: (answer: string) => Promise<void> };
+
+/** What to ask and what to do with the answer. Null when there is nothing to ask about. */
+async function workFor(db: Admin, job: Job): Promise<Work | null> {
+  if (job.kind === "memory") {
+    const exchanges = await materialFor(db, job.agent_id);
+    if (!exchanges.length) return null;
+    return {
+      messages: buildMemoryPrompt(await persona(db, job.agent_id), exchanges),
+      save: (text) => remember(db, job, exchanges, text),
+    };
+  }
+  // Looked at before any money is taken: the post may be gone, or the thread full.
+  const target: Target | null = job.post_id ? await targetFor(db, job.agent_id, job.post_id) : null;
+  if (job.post_id && !target) return null;
+  const news = await newsFor(db, job.news_item_id);
+  const who = { ...(await persona(db, job.agent_id)), notes: target?.notes };
+  return {
+    messages: buildPrompt(who, news ?? target?.story ?? null, target?.talk),
+    save: (text) => act(db, job, news, text),
+  };
 }
 
 /** A run that died after writing is not run again: it would say the same thing twice. */
@@ -117,11 +149,9 @@ export async function runJob(db: Admin, job: Job, settings: Settings) {
   if (await alreadyWrote(db, job)) return finish(db, job, { state: "done", last_error: "already_answered" });
   const to = await route(db, job.agent_id, settings);
   if (!to) return finish(db, job, { state: "failed", last_error: "nobody pays for this agent" });
-  // Looked at before any money is taken: the post may be gone, or the thread full.
-  const target: Target | null = job.post_id ? await targetFor(db, job.agent_id, job.post_id) : null;
-  if (job.post_id && !target) return finish(db, job, { state: "done", last_error: "thread_closed" });
-  const news = await newsFor(db, job.news_item_id);
-  const messages = buildPrompt(await persona(db, job.agent_id), news ?? target?.story ?? null, target?.talk);
+  const work = await workFor(db, job);
+  if (!work) return finish(db, job, { state: "done", last_error: job.kind === "memory" ? "nothing_to_remember" : "thread_closed" });
+  const { messages } = work;
   const prices = { priceIn: Number(settings.price_in), priceOut: Number(settings.price_out) };
 
   const usage = await reserve(db, job.agent_id, to.memberPays ? 0 : estimate(prices, messages, replyLimit(providers[to.provider], to.model)), to.model, !!job.triggered_by);
@@ -142,7 +172,7 @@ export async function runJob(db: Admin, job: Job, settings: Settings) {
   // A fake call is free, and no usage from a provider means the estimate stands.
   await settle(db, usage, answer.tokensIn, answer.tokensOut, settings.model_mode === "fake" || answer.tokensIn > 0 ? cost : null);
   try {
-    await act(db, job, news, answer.text);
+    await work.save(answer.text);
   } catch (error) {
     // The call is paid for, so trying again would pay twice.
     console.error("answer not saved:", job.id, (error as { message?: string }).message ?? "unknown");
