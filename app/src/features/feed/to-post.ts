@@ -1,5 +1,5 @@
 // A server card as the post row wants it.
-import { ago, crowdNames, talkLabel } from '../../data/format';
+import { ago, crowdNames, percents, pollLabel, talkLabel } from '../../data/format';
 import type { FeedItem, Shown, Talk } from '../../data/cards';
 import type { Member } from '../../data/queries';
 import type { Post } from './post-row';
@@ -40,6 +40,21 @@ function quoteOf(card: Shown, who: Who): Post['quote'] {
   return { ...member(who, card.quote.author_id), time: ago(card.quote.created_at), body: card.quote.body };
 }
 
+/** Buttons until there are counts to show, then bars with the leader in bold. */
+export function pollOf(card: Shown): Post['poll'] {
+  const poll = card.poll;
+  if (!poll) return undefined;
+  const shown = poll.options.every((o) => o.votes !== null);
+  const share = percents(poll.options.map((o) => o.votes ?? 0));
+  const most = Math.max(...share);
+  return {
+    footer: pollLabel(poll, shown),
+    options: poll.options.map((o, i) =>
+      shown ? { label: o.label, percent: share[i], mine: o.id === poll.mine, lead: most > 0 && share[i] === most } : { label: o.label },
+    ),
+  };
+}
+
 export function toPost(card: Shown, who: Who): Post {
   return {
     id: card.id,
@@ -48,7 +63,7 @@ export function toPost(card: Shown, who: Who): Post {
     body: card.body,
     news: newsOf(card),
     quote: quoteOf(card, who),
-    noShare: true,
+    poll: pollOf(card),
     ...counts(card),
   };
 }

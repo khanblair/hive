@@ -1,9 +1,13 @@
 // The sheets, the reaction picker and the question asked before deleting.
-import { PenLine, Repeat2 } from 'lucide-react-native';
+import { Bookmark, BookmarkMinus, Copy, PenLine, Repeat2, Share2 } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ActionSheet, type SheetAction } from '../../components/ui/action-sheet';
 import { Dialog } from '../../components/ui/dialog';
-import { useBackToClose } from '../../components/ui/sheet';
+import { Group, Row } from '../../components/ui/group';
+import { Sheet, useBackToClose } from '../../components/ui/sheet';
+import { Txt } from '../../components/ui/text';
+import { useTheme } from '../../theme/theme';
 import { ReactionRow } from './reaction-row';
 
 export function RepostSheet({ name, reposted, onRepost, onQuote, onClose }: {
@@ -54,5 +58,38 @@ export function DeleteDialog({ replies, onCancel, onDelete }: { replies: number;
       onCancel={onCancel}
       onConfirm={onDelete}
     />
+  );
+}
+
+export type ShareChoices = {
+  saved?: boolean;
+  reposted?: boolean;
+  /** Who it can be sent to. Only the design board has chats yet. */
+  chats?: ReactNode;
+  onRepost: () => void;
+  onQuote: () => void;
+  onSave: () => void;
+  onCopy: () => void;
+  onOutside: () => void;
+  onClose: () => void;
+};
+
+export function ShareSheet(props: ShareChoices) {
+  const t = useTheme();
+  const icon = (Icon: typeof Copy) => <Icon size={20 * t.iconScale} strokeWidth={1.75} color={t.c.textMuted} />;
+  return (
+    <Sheet title="Share" cancel="Close" action={null} onClose={props.onClose}>
+      {props.chats}
+      <Group>
+        <Row title={props.reposted ? 'Undo repost' : 'Repost'} leading={icon(Repeat2)} onPress={props.onRepost} />
+        <Row title="Quote" leading={icon(PenLine)} onPress={props.onQuote} />
+        <Row title={props.saved ? 'Remove from saved' : 'Save'} leading={icon(props.saved ? BookmarkMinus : Bookmark)} onPress={props.onSave} />
+        <Row title="Copy text" leading={icon(Copy)} onPress={props.onCopy} />
+        <Row title="Share outside Hive" leading={icon(Share2)} onPress={props.onOutside} />
+      </Group>
+      <Txt variant="footnote" tone="textMuted" style={{ paddingTop: 8, paddingHorizontal: 4 }}>
+        Only the text and the news link leave Hive.
+      </Txt>
+    </Sheet>
   );
 }

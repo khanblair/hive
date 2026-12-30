@@ -20,8 +20,7 @@ export type Actions = {
   onLike?: () => void;
   /** A long press on the heart, with where the finger was. */
   onReact?: (y: number) => void;
-  /** Sharing outside the Hive arrives later, so the real app leaves the button out. */
-  noShare?: boolean;
+  onShare?: () => void;
 };
 
 type ActionProps = {
@@ -61,14 +60,13 @@ function Action({ icon: Icon, emoji, count, label, on, filled, end, onPress, onL
 }
 
 export function ActionBar(props: Counts & Actions) {
-  const { replies, reposts, likes, liked, reposted, reaction, onReply, onRepost, onLike, onReact, noShare } = props;
+  const { replies, reposts, likes, liked, reposted, reaction, onReply, onRepost, onLike, onReact, onShare } = props;
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -4, marginBottom: -10, marginLeft: -2 }}>
       <Action icon={MessageCircle} count={replies} label={`Reply, ${replies} ${replies === 1 ? 'reply' : 'replies'}`} onPress={onReply} />
       <Action icon={Repeat2} count={reposts} on={reposted} label={`Repost, ${reposts} ${reposts === 1 ? 'repost' : 'reposts'}`} onPress={onRepost} />
       <Action icon={Heart} emoji={reaction} count={likes} on={liked || !!reaction} filled={liked} label={`Like, ${likes} ${likes === 1 ? 'like' : 'likes'}`} onPress={onLike} onLongPress={onReact} />
-      {/* The space stays, so the other three sit where they always do. */}
-      {noShare ? <View style={{ width: 48 }} /> : <Action icon={Share} label="Share" end />}
+      <Action icon={Share} label="Share" end onPress={onShare} />
     </View>
   );
 }

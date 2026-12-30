@@ -1,14 +1,17 @@
-import { ChartBarBig, Image as ImageIcon, Sparkles } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import { Avatar, type AvatarProps } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { FieldError } from '../../components/ui/field-error';
-import { IconButton } from '../../components/ui/icon-button';
 import { Press } from '../../components/ui/press';
 import { Screen } from '../../components/ui/screen';
-import { Switch } from '../../components/ui/switch';
 import { Txt } from '../../components/ui/text';
+import type { NewPoll } from '../../data/feed';
 import { useTheme } from '../../theme/theme';
+import { DraftBar, ImprovedNote, ToolBar, type Tools } from './compose-tools';
+import { NewsCard, type News } from './news-card';
+import { PollEditor, pollReady } from './poll-editor';
 import { QuoteCard, type Quote } from './quote-card';
 
 export type ComposeMode = 'new' | 'quote' | 'edit';
@@ -24,42 +27,80 @@ type Props = {
   error?: string | null;
   /** Null is a quoted post that has been removed. */
   quote?: Quote | null;
-  mentions?: React.ReactNode;
-  /** Picture, poll, Improve and Story, on the design board until they are built. */
-  tools?: boolean;
+  mentions?: ReactNode;
+  tools?: Tools;
+  /** The time the draft was left, such as "14:05". */
+  draftFrom?: string | null;
+  onStartOver?: () => void;
+  onUndo?: (() => void) | null;
+  /** A link shared from another app. */
+  shared?: News | null;
+  onDropShared?: () => void;
+  poll?: NewPoll | null;
+  onPoll?: (poll: NewPoll | null) => void;
 };
 
 const titles = { new: 'New post', quote: 'Quote', edit: 'Edit post' };
 
-function Tools() {
-  const t = useTheme();
+/** A link on its own is enough to post, and a poll needs its options. */
+const canPost = ({ value, shared, poll }: Props) => !!(value.trim() || shared) && (!poll || (!!value.trim() && pollReady(poll)));
+
+function Footer({ mode, tools, mentions, onUndo }: Pick<Props, 'mode' | 'tools' | 'mentions' | 'onUndo'>) {
+  if (mode === 'edit' && !mentions) {
+    return <Txt variant="footnote" tone="textMuted" style={{ paddingBottom: 4 }}>It will say &quot;edited&quot; next to the time.</Txt>;
+  }
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: -12, marginRight: -10, marginTop: -6 }}>
-      <IconButton icon={ImageIcon} label="Add a picture" />
-      <IconButton icon={ChartBarBig} label="Add a poll" />
-      <Press label="Improve" style={{ minHeight: 48, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Sparkles size={20 * t.iconScale} strokeWidth={1.75} color={t.c.accent} />
-        <Txt variant="subheadline" weight="600" tone="accent">Improve</Txt>
-      </Press>
-      <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 }}>
-        <Txt variant="subheadline" tone="textMuted">Story</Txt>
-        <View style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Switch label="Post as a story, off" value={false} onChange={() => {}} />
-        </View>
-      </View>
+    <View>
+      {onUndo ? <ImprovedNote onUndo={onUndo} /> : null}
+      {mentions ? <View style={{ marginBottom: tools ? 10 : 0 }}>{mentions}</View> : null}
+      {tools ? <ToolBar {...tools} /> : null}
     </View>
   );
 }
 
-export function ComposeView({ mode, me, value, onChange, onCancel, onPost, sending, error, quote, mentions, tools }: Props) {
+function Writing(props: Props) {
   const t = useTheme();
-  const footer = tools ? (
-    <Tools />
-  ) : mentions ? (
-    mentions
-  ) : mode === 'edit' ? (
-    <Txt variant="footnote" tone="textMuted" style={{ paddingBottom: 4 }}>It will say &quot;edited&quot; next to the time.</Txt>
-  ) : undefined;
+  const { mode, value, onChange, sending, error, quote, shared, onDropShared, poll, onPoll, tools } = props;
+  const dim = sending || tools?.improving;
+  return (
+    <View style={{ flex: 1, minWidth: 0, paddingTop: 8 }}>
+      <TextInput
+        accessibilityLabel={titles[mode]}
+        autoFocus
+        multiline
+        editable={!dim}
+        maxLength={2000}
+        value={value}
+        onChangeText={onChange}
+        placeholder={shared ? 'Say something, or just post the link' : 'What is going on?'}
+        placeholderTextColor={t.c.textMuted}
+        cursorColor={t.c.accent}
+        style={{ ...t.face('400'), fontSize: 17 * t.textSize, lineHeight: 22 * t.textSize, color: dim ? t.c.textMuted : t.c.text, padding: 0, textAlignVertical: 'top', includeFontPadding: false }}
+      />
+      {error ? <View style={{ marginTop: 8 }}><FieldError>{error}</FieldError></View> : null}
+      {quote !== undefined ? <View style={{ marginTop: 4 }}><QuoteCard quote={quote ?? undefined} /></View> : null}
+      {shared ? (
+        <View>
+          <NewsCard {...shared} inset={shared.art ? 14 : 48} />
+          <Press
+            label="Remove the link"
+            onPress={onDropShared}
+            style={{ position: 'absolute', top: 16, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.c.text, alignItems: 'center', justifyContent: 'center' }}>
+              <X size={16 * t.iconScale} strokeWidth={2} color={t.c.bg} />
+            </View>
+          </Press>
+        </View>
+      ) : null}
+      {poll && onPoll ? <PollEditor poll={poll} onChange={onPoll} /> : null}
+    </View>
+  );
+}
+
+export function ComposeView(props: Props) {
+  const { mode, me, onCancel, onPost, sending, tools, mentions, onUndo, draftFrom, onStartOver } = props;
+  const footer = mode === 'edit' || tools || mentions || onUndo;
   return (
     <Screen
       nav={{
@@ -71,31 +112,16 @@ export function ComposeView({ mode, me, value, onChange, onCancel, onPost, sendi
         ),
         right: (
           <View style={{ paddingRight: 8, justifyContent: 'center' }}>
-            <Button label={mode === 'edit' ? 'Save' : 'Post'} busy={sending} disabled={!value.trim()} onPress={onPost} style={{ minHeight: 36, paddingHorizontal: 16 }} />
+            <Button label={mode === 'edit' ? 'Save' : 'Post'} busy={sending} disabled={!canPost(props) || !!tools?.improving} onPress={onPost} style={{ minHeight: 36, paddingHorizontal: 16 }} />
           </View>
         ),
       }}
-      footer={footer}
+      footer={footer ? <Footer mode={mode} tools={tools} mentions={mentions} onUndo={onUndo} /> : undefined}
     >
-      <View style={{ flexDirection: 'row', gap: 12, paddingTop: 16, paddingHorizontal: 16 }}>
+      {draftFrom && onStartOver ? <DraftBar from={draftFrom} onStartOver={onStartOver} /> : null}
+      <View style={{ flexDirection: 'row', gap: 12, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 16 }}>
         <Avatar {...me} size={40} />
-        <View style={{ flex: 1, minWidth: 0, paddingTop: 8 }}>
-          <TextInput
-            accessibilityLabel={titles[mode]}
-            autoFocus
-            multiline
-            editable={!sending}
-            maxLength={2000}
-            value={value}
-            onChangeText={onChange}
-            placeholder="What is going on?"
-            placeholderTextColor={t.c.textMuted}
-            cursorColor={t.c.accent}
-            style={{ ...t.face('400'), fontSize: 17 * t.textSize, lineHeight: 22 * t.textSize, color: sending ? t.c.textMuted : t.c.text, padding: 0, textAlignVertical: 'top', includeFontPadding: false }}
-          />
-          {error ? <View style={{ marginTop: 8 }}><FieldError>{error}</FieldError></View> : null}
-          {quote !== undefined ? <View style={{ marginTop: 4 }}><QuoteCard quote={quote ?? undefined} /></View> : null}
-        </View>
+        <Writing {...props} />
       </View>
     </Screen>
   );

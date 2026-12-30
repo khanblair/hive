@@ -10,6 +10,7 @@ import { Txt } from '../../components/ui/text';
 import { useTheme } from '../../theme/theme';
 import { ActionBar, type Actions, type Counts } from './action-bar';
 import { NewsCard, type News } from './news-card';
+import { Poll, type PollOption } from './poll';
 import { QuoteCard, type Quote } from './quote-card';
 
 export type Post = Counts & Actions & {
@@ -29,6 +30,11 @@ export type Post = Counts & Actions & {
   repostedBy?: string;
   /** "31 replies and 5 reposts in 24 hours". */
   talk?: string;
+  poll?: { options: PollOption[]; footer: string };
+  onVote?: (label: string) => void;
+  /** A word searched for, marked where it appears. */
+  highlight?: string;
+  onTag?: (tag: string) => void;
   /** Who else is here: "Kato, Grace and 6 others liked this". */
   crowd?: { faces: Face[]; text: string };
   /** Written without a connection: why it has not gone yet. */
@@ -39,12 +45,35 @@ export type Post = Counts & Actions & {
   onNews?: () => void;
 };
 
-/** A hashtag is coloured, as on the board. It opens nothing until hashtags arrive. */
-export function Body({ text, style }: { text: string; style?: { marginTop: number } }) {
+/** The searched word on a soft ground, wherever it sits. */
+function Marked({ text, word }: { text: string; word?: string }) {
+  const t = useTheme();
+  if (!word) return text;
+  const pattern = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'iu');
+  return text.split(pattern).map((part, i) =>
+    i % 2 ? <Txt key={i} weight="600" style={{ backgroundColor: t.c.accentSoft }}>{part}</Txt> : part,
+  );
+}
+
+type BodyProps = {
+  text: string;
+  style?: { marginTop: number };
+  highlight?: string;
+  onTag?: (tag: string) => void;
+  /** In a small card, such as a report. */
+  small?: boolean;
+};
+
+/** A hashtag is coloured, as on the board, and opens its posts. */
+export function Body({ text, style, highlight, onTag, small }: BodyProps) {
   return (
-    <Txt style={style}>
+    <Txt variant={small ? 'subheadline' : undefined} style={style}>
       {text.split(/(#[\p{L}\p{N}_]+)/u).map((part, i) =>
-        i % 2 ? <Txt key={i} tone="accent" weight="500">{part}</Txt> : part,
+        i % 2 ? (
+          <Txt key={i} tone="accent" weight="500" onPress={onTag ? () => onTag(part.slice(1)) : undefined}>{part}</Txt>
+        ) : (
+          <Marked key={i} text={part} word={highlight} />
+        ),
       )}
     </Txt>
   );
@@ -90,7 +119,7 @@ function Under({ post }: { post: Post }) {
   const t = useTheme();
   return (
     <>
-      <Body text={post.body} style={{ marginTop: 2 }} />
+      <Body text={post.body} style={{ marginTop: 2 }} highlight={post.highlight} onTag={post.onTag} />
       {post.picture ? (
         <View
           accessible
@@ -104,6 +133,7 @@ function Under({ post }: { post: Post }) {
       {post.news ? <NewsCard {...post.news} onPress={post.onNews} /> : null}
       {post.quote !== undefined ? <QuoteCard quote={post.quote ?? undefined} /> : null}
       {post.attachment}
+      {post.poll ? <Poll {...post.poll} onVote={post.onVote} /> : null}
       {post.crowd ? <Crowd {...post.crowd} /> : null}
       {post.pending ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
