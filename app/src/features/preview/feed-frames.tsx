@@ -99,7 +99,7 @@ function StoriesLoading() {
   );
 }
 
-function Home({ rows = forYou, ...props }: Partial<HomeProps>) {
+export function Home({ rows = forYou, ...props }: Partial<HomeProps>) {
   return <HomeView tab="For you" onTab={nothing} onCompose={nothing} rows={rows} stories={<Stories />} {...props} />;
 }
 

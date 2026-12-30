@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { sharingFrames } from './sharing-frames';
 import { socialFrames } from './social-frames';
+import { clockFrames } from './clock-frames';
+import { alertFrames } from './alert-frames';
+import { appearanceFrames } from './appearance-frames';
+import { scheduleFrames } from './schedule-frames';
+import { settingsFrames } from './settings-frames';
 import { discoveryFrames } from './discovery-frames';
 import { groupFrames } from './group-frames';
 import { chatFrames } from './chat-frames';
@@ -40,6 +45,11 @@ const frames: Record<string, Frame> = {
   ...chatFrames,
   ...groupFrames,
   ...communityFrames,
+  ...alertFrames,
+  ...clockFrames,
+  ...appearanceFrames,
+  ...scheduleFrames,
+  ...settingsFrames,
   ...sheet8,
   ...sheet9,
   ...sheet10,
