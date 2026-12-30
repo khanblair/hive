@@ -13,7 +13,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.khanblair.hive"
+      "package": "com.khanblair.hive",
+      "permissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -48,8 +51,70 @@
             ]
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icons/notification.png",
+          "color": "#8A5A00"
+        }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "compose": {
+              "foregroundImage": "./assets/icons/shortcut-compose.png",
+              "backgroundColor": "#FBF0D5"
+            },
+            "chats": {
+              "foregroundImage": "./assets/icons/shortcut-chats.png",
+              "backgroundColor": "#FBF0D5"
+            }
+          }
+        }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Paper",
+            "ios": "./assets/icons/paper.png",
+            "android": {
+              "foregroundImage": "./assets/icons/paper-foreground.png",
+              "backgroundColor": "#FBFAF7"
+            }
+          },
+          {
+            "name": "Night",
+            "ios": "./assets/icons/night.png",
+            "android": {
+              "foregroundImage": "./assets/icons/night-foreground.png",
+              "backgroundColor": "#121315"
+            }
+          },
+          {
+            "name": "OneInk",
+            "ios": "./assets/icons/oneink.png",
+            "android": {
+              "foregroundImage": "./assets/icons/oneink-foreground.png",
+              "backgroundColor": "#8A5A00"
+            }
+          },
+          {
+            "name": "Faces",
+            "ios": "./assets/icons/faces.png",
+            "android": {
+              "foregroundImage": "./assets/icons/faces-foreground.png",
+              "backgroundColor": "#2F6F8F"
+            }
+          }
+        ]
       ]
     ],
-    "scheme": "hive"
+    "scheme": "hive",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
   }
 }

@@ -58,6 +58,7 @@ export const chatSchema = z.object({
   muted: z.boolean(),
   pinned: z.boolean(),
   can_write: z.boolean(),
+  planned: z.object({ until: z.string(), days: z.array(z.number()), starts: z.string() }).nullable().default(null),
   limit_reached: z.boolean(),
   members: z.array(z.object({ id: z.string(), role: z.enum(['admin', 'member']), read_at: z.string(), online: z.boolean() })),
   typing: z.array(z.string()),

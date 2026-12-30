@@ -34,6 +34,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_first_times: {
+        Row: {
+          agent_id: string
+          from_at: string
+          is_on: boolean
+          person_id: string
+          to_at: string
+        }
+        Insert: {
+          agent_id: string
+          from_at?: string
+          is_on?: boolean
+          person_id: string
+          to_at?: string
+        }
+        Update: {
+          agent_id?: string
+          from_at?: string
+          is_on?: boolean
+          person_id?: string
+          to_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_first_times_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_first_times_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_topics: {
         Row: {
           member_id: string
@@ -103,6 +142,81 @@ export type Database = {
           },
         ]
       }
+      alerts: {
+        Row: {
+          actor_id: string | null
+          body: string
+          conversation_id: string | null
+          created_at: string
+          event_id: string | null
+          id: number
+          kind: string
+          member_id: string
+          post_id: string | null
+          read_at: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          body?: string
+          conversation_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: never
+          kind: string
+          member_id: string
+          post_id?: string | null
+          read_at?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string
+          conversation_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: never
+          kind?: string
+          member_id?: string
+          post_id?: string | null
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           agent_id: string
@@ -157,33 +271,54 @@ export type Database = {
       app_settings: {
         Row: {
           activity: string
+          answer_at_night: boolean
+          awake_from: string
+          awake_to: string
           id: boolean
+          late_on: boolean
+          late_to: string
           model: string
           model_mode: string
           month_limit: number
           price_in: number
           price_out: number
           provider: string
+          replies_a_day: number
+          reply_reserve: number
         }
         Insert: {
           activity?: string
+          answer_at_night?: boolean
+          awake_from?: string
+          awake_to?: string
           id?: boolean
+          late_on?: boolean
+          late_to?: string
           model?: string
           model_mode?: string
           month_limit?: number
           price_in?: number
           price_out?: number
           provider?: string
+          replies_a_day?: number
+          reply_reserve?: number
         }
         Update: {
           activity?: string
+          answer_at_night?: boolean
+          awake_from?: string
+          awake_to?: string
           id?: boolean
+          late_on?: boolean
+          late_to?: string
           model?: string
           model_mode?: string
           month_limit?: number
           price_in?: number
           price_out?: number
           provider?: string
+          replies_a_day?: number
+          reply_reserve?: number
         }
         Relationships: []
       }
@@ -274,6 +409,33 @@ export type Database = {
         }
         Relationships: []
       }
+      busy_times: {
+        Row: {
+          added_at: string
+          days: number[]
+          from_at: string
+          id: string
+          level: string
+          to_at: string
+        }
+        Insert: {
+          added_at?: string
+          days: number[]
+          from_at: string
+          id?: string
+          level: string
+          to_at: string
+        }
+        Update: {
+          added_at?: string
+          days?: number[]
+          from_at?: string
+          id?: string
+          level?: string
+          to_at?: string
+        }
+        Relationships: []
+      }
       communities: {
         Row: {
           about: string
@@ -359,6 +521,7 @@ export type Database = {
           id: string
           kind: string
           last_at: string
+          planned_until: string | null
           title: string | null
         }
         Insert: {
@@ -370,6 +533,7 @@ export type Database = {
           id?: string
           kind: string
           last_at?: string
+          planned_until?: string | null
           title?: string | null
         }
         Update: {
@@ -381,6 +545,7 @@ export type Database = {
           id?: string
           kind?: string
           last_at?: string
+          planned_until?: string | null
           title?: string | null
         }
         Relationships: [
@@ -498,18 +663,21 @@ export type Database = {
         Row: {
           agent_id: string
           day: string
+          made_at: string
           person_id: string
           slot: number
         }
         Insert: {
           agent_id: string
           day: string
+          made_at?: string
           person_id: string
           slot: number
         }
         Update: {
           agent_id?: string
           day?: string
+          made_at?: string
           person_id?: string
           slot?: number
         }
@@ -887,16 +1055,52 @@ export type Database = {
       }
       member_settings: {
         Row: {
+          alerts_messages: boolean
+          alerts_planned: boolean
+          alerts_replies: boolean
+          alerts_summary: boolean
+          first_from: string
+          first_on: boolean
+          first_to: string
           member_id: string
+          quiet_from: string
+          quiet_on: boolean
+          quiet_to: string
           setup_done_at: string | null
+          snooze_until: string | null
+          summary_at: string
         }
         Insert: {
+          alerts_messages?: boolean
+          alerts_planned?: boolean
+          alerts_replies?: boolean
+          alerts_summary?: boolean
+          first_from?: string
+          first_on?: boolean
+          first_to?: string
           member_id: string
+          quiet_from?: string
+          quiet_on?: boolean
+          quiet_to?: string
           setup_done_at?: string | null
+          snooze_until?: string | null
+          summary_at?: string
         }
         Update: {
+          alerts_messages?: boolean
+          alerts_planned?: boolean
+          alerts_replies?: boolean
+          alerts_summary?: boolean
+          first_from?: string
+          first_on?: boolean
+          first_to?: string
           member_id?: string
+          quiet_from?: string
+          quiet_on?: boolean
+          quiet_to?: string
           setup_done_at?: string | null
+          snooze_until?: string | null
+          summary_at?: string
         }
         Relationships: [
           {
@@ -1304,6 +1508,7 @@ export type Database = {
           left_at: string | null
           member_id: string
           muted: boolean
+          muted_until: string | null
           pinned_at: string | null
           read_at: string
           role: string
@@ -1316,6 +1521,7 @@ export type Database = {
           left_at?: string | null
           member_id: string
           muted?: boolean
+          muted_until?: string | null
           pinned_at?: string | null
           read_at?: string
           role?: string
@@ -1328,6 +1534,7 @@ export type Database = {
           left_at?: string | null
           member_id?: string
           muted?: boolean
+          muted_until?: string | null
           pinned_at?: string | null
           read_at?: string
           role?: string
@@ -1346,6 +1553,109 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planned_chat_agents: {
+        Row: {
+          agent_id: string
+          planned_id: string
+        }
+        Insert: {
+          agent_id: string
+          planned_id: string
+        }
+        Update: {
+          agent_id?: string
+          planned_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planned_chat_agents_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planned_chat_agents_planned_id_fkey"
+            columns: ["planned_id"]
+            isOneToOne: false
+            referencedRelation: "planned_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planned_chats: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          days: number[]
+          id: string
+          minutes: number
+          paused: boolean
+          repeats: boolean
+          skip_date: string | null
+          starts: string
+          topic: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          days: number[]
+          id?: string
+          minutes: number
+          paused?: boolean
+          repeats?: boolean
+          skip_date?: string | null
+          starts: string
+          topic: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          days?: number[]
+          id?: string
+          minutes?: number
+          paused?: boolean
+          repeats?: boolean
+          skip_date?: string | null
+          starts?: string
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planned_chats_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planned_runs: {
+        Row: {
+          day: string
+          ends_at: string
+          planned_id: string
+        }
+        Insert: {
+          day: string
+          ends_at: string
+          planned_id: string
+        }
+        Update: {
+          day?: string
+          ends_at?: string
+          planned_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planned_runs_planned_id_fkey"
+            columns: ["planned_id"]
+            isOneToOne: false
+            referencedRelation: "planned_chats"
             referencedColumns: ["id"]
           },
         ]
@@ -1591,6 +1901,76 @@ export type Database = {
           },
         ]
       }
+      push_tokens: {
+        Row: {
+          created_at: string
+          member_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          member_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          member_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pushes: {
+        Row: {
+          body: string
+          created_at: string
+          data: Json
+          hold_until: string
+          id: number
+          kind: string
+          member_id: string
+          sent_at: string | null
+          title: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          data?: Json
+          hold_until?: string
+          id?: never
+          kind: string
+          member_id: string
+          sent_at?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          data?: Json
+          hold_until?: string
+          id?: never
+          kind?: string
+          member_id?: string
+          sent_at?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pushes_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           created_at: string
@@ -1780,6 +2160,35 @@ export type Database = {
           },
         ]
       }
+      summaries: {
+        Row: {
+          created_at: string
+          day: string
+          items: Json
+          member_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          items: Json
+          member_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          items?: Json
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "summaries_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           member_id: string
@@ -1939,12 +2348,28 @@ export type Database = {
       }
       add_topic: { Args: { p_name: string; p_phrase: string }; Returns: string }
       agent_key: { Args: { p_agent: string }; Returns: string }
+      alert: {
+        Args: {
+          p_actor: string
+          p_body?: string
+          p_conversation?: string
+          p_event?: string
+          p_kind: string
+          p_member: string
+          p_post?: string
+        }
+        Returns: undefined
+      }
+      alerts_list: { Args: never; Returns: Json }
+      alerts_unread: { Args: never; Returns: number }
       answer_by_rule: { Args: { p_event: string }; Returns: undefined }
       answer_event: {
         Args: { p_answer: string; p_event: string }
         Returns: undefined
       }
+      awake: { Args: { p_at?: string }; Returns: boolean }
       blocked_pair: { Args: { a: string; b: string }; Returns: boolean }
+      budget_report: { Args: never; Returns: Json }
       can_manage: { Args: { agent: string }; Returns: boolean }
       can_see_file: { Args: { p_name: string }; Returns: boolean }
       chat: {
@@ -1987,6 +2412,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_pushes: {
+        Args: { p_limit?: number }
+        Returns: {
+          body: string
+          data: Json
+          kind: string
+          title: string
+          token: string
+        }[]
       }
       communities: { Args: never; Returns: Json }
       community: { Args: { p_community: string }; Returns: Json }
@@ -2101,8 +2536,10 @@ export type Database = {
         }
         Returns: string
       }
+      delete_busy: { Args: { p_id: string }; Returns: undefined }
       delete_message: { Args: { p_message: string }; Returns: undefined }
       delete_my_account: { Args: never; Returns: undefined }
+      delete_planned: { Args: { p_id: string }; Returns: undefined }
       delete_post: { Args: { p_post: string }; Returns: undefined }
       delete_story: { Args: { p_story: string }; Returns: undefined }
       dm_between: { Args: { p_a: string; p_b: string }; Returns: string }
@@ -2119,6 +2556,7 @@ export type Database = {
         }
         Returns: Json
       }
+      export_data: { Args: never; Returns: Json }
       feed: {
         Args: {
           p_author?: string
@@ -2137,12 +2575,23 @@ export type Database = {
         Returns: Json
       }
       finish_setup: { Args: never; Returns: undefined }
+      first_window: {
+        Args: { p_agent: string; p_at?: string; p_person: string }
+        Returns: boolean
+      }
+      forget_push_token: { Args: { p_token: string }; Returns: undefined }
       forward_message: {
         Args: { p_conversations: string[]; p_message: string }
         Returns: number
       }
       has_people: { Args: { p_conversation: string }; Returns: boolean }
+      hive_settings: { Args: never; Returns: Json }
+      hive_status: { Args: never; Returns: Json }
       in_chat: { Args: { p_conversation: string }; Returns: boolean }
+      in_window: {
+        Args: { p_from: string; p_time: string; p_to: string }
+        Returns: boolean
+      }
       invite_state: { Args: { p_code: string }; Returns: string }
       is_online: { Args: { p_member: string }; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
@@ -2160,6 +2609,7 @@ export type Database = {
         Args: { p_conversation: string; p_member: string }
         Returns: undefined
       }
+      level_at: { Args: { p_at?: string }; Returns: string }
       listed: {
         Args: {
           p: Database["public"]["Tables"]["posts"]["Row"]
@@ -2167,7 +2617,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      local_at: { Args: { p_at: string }; Returns: string }
+      make_summaries: { Args: { p_now?: string }; Returns: number }
+      mark_alerts_read: { Args: never; Returns: undefined }
       mark_read: { Args: { p_conversation: string }; Returns: undefined }
+      may_act: {
+        Args: { p_at?: string; p_to_person?: boolean }
+        Returns: boolean
+      }
       may_chat: {
         Args: { p_agent: string; p_conversation: string }
         Returns: boolean
@@ -2178,6 +2635,10 @@ export type Database = {
       }
       may_reply: {
         Args: { p_agent: string; p_parent: string }
+        Returns: boolean
+      }
+      may_tell: {
+        Args: { p_actor: string; p_member: string }
         Returns: boolean
       }
       me: { Args: never; Returns: string }
@@ -2211,6 +2672,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      missed: {
+        Args: { p_from: string; p_member: string; p_to: string }
+        Returns: Json
+      }
       my_agent_use: {
         Args: never
         Returns: {
@@ -2218,12 +2683,27 @@ export type Database = {
           calls: number
         }[]
       }
+      my_pushes: { Args: never; Returns: Json }
+      my_settings: { Args: never; Returns: Json }
       new_posts: { Args: { p_after: string }; Returns: Json }
       next_midnight: { Args: never; Returns: string }
+      next_planned: {
+        Args: {
+          p: Database["public"]["Tables"]["planned_chats"]["Row"]
+          p_now?: string
+        }
+        Returns: string
+      }
+      next_wake: { Args: { p_at?: string }; Returns: string }
       open_dm: { Args: { p_member: string }; Returns: string }
+      owner_only: { Args: never; Returns: undefined }
       paced: { Args: { p_slots: number }; Returns: number }
       payer: { Args: { p_agent: string }; Returns: string }
       photos: { Args: { p_member: string }; Returns: Json }
+      planned_topic: {
+        Args: { p_conversation: string; p_now?: string }
+        Returns: string
+      }
       poll_card: { Args: { p_post: string; p_viewer: string }; Returns: Json }
       post_card: {
         Args: {
@@ -2264,6 +2744,20 @@ export type Database = {
         Args: { p_item: string; p_spread_minutes?: number }
         Returns: number
       }
+      queue_push: {
+        Args: {
+          p_body: string
+          p_data: Json
+          p_kind: string
+          p_member: string
+          p_title: string
+        }
+        Returns: undefined
+      }
+      quiet_until: {
+        Args: { p_at?: string; p_member: string }
+        Returns: string
+      }
       react_message: {
         Args: { p_emoji: string; p_message: string }
         Returns: undefined
@@ -2274,6 +2768,7 @@ export type Database = {
       }
       react_to_message: { Args: { p_message: string }; Returns: undefined }
       react_to_post: { Args: { p_post: string }; Returns: undefined }
+      register_push_token: { Args: { p_token: string }; Returns: undefined }
       release_spend: { Args: { p_usage: number }; Returns: undefined }
       remove_agent: { Args: { p_agent: string }; Returns: undefined }
       remove_from_chat: {
@@ -2283,6 +2778,7 @@ export type Database = {
       remove_person: { Args: { p_member: string }; Returns: string }
       remove_source: { Args: { p_source: string }; Returns: undefined }
       remove_topic: { Args: { p_topic: string }; Returns: undefined }
+      replies_a_day: { Args: never; Returns: number }
       reply_count: {
         Args: { p: Database["public"]["Tables"]["posts"]["Row"] }
         Returns: number
@@ -2316,10 +2812,24 @@ export type Database = {
       }
       restore_post: { Args: { p_post: string }; Returns: undefined }
       retry_reply: { Args: { p_message: string }; Returns: undefined }
+      run_planned: { Args: { p_now?: string }; Returns: number }
       runs_chat: {
         Args: { p_conversation: string; p_member: string }
         Returns: boolean
       }
+      save_busy: {
+        Args: {
+          p_days: number[]
+          p_from: string
+          p_id?: string
+          p_level: string
+          p_to: string
+        }
+        Returns: string
+      }
+      save_hive_settings: { Args: { p: Json }; Returns: undefined }
+      save_my_settings: { Args: { p: Json }; Returns: undefined }
+      save_planned: { Args: { p: Json }; Returns: string }
       saved_posts: {
         Args: { p_before?: string; p_before_id?: string }
         Returns: Json
@@ -2366,6 +2876,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_first_time: {
+        Args: { p_agent: string; p_from?: string; p_on: boolean; p_to?: string }
+        Returns: undefined
+      }
       set_member_key: {
         Args: {
           p_agent: string
@@ -2384,6 +2898,7 @@ export type Database = {
         Returns: undefined
       }
       side_chat: { Args: { p_post: string; p_viewer: string }; Returns: Json }
+      snooze: { Args: { p_chat?: string }; Returns: undefined }
       stories_row: { Args: never; Returns: Json }
       story_seen_by: {
         Args: {
@@ -2394,6 +2909,7 @@ export type Database = {
       }
       story_viewers: { Args: { p_story: string }; Returns: Json }
       suggested_agents: { Args: never; Returns: Json }
+      summary: { Args: never; Returns: Json }
       tag_feed: {
         Args: { p_before?: string; p_before_id?: string; p_tag: string }
         Returns: Json

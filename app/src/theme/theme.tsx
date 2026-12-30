@@ -16,6 +16,8 @@ export type Settings = {
   titleFont: 'same' | 'bricolage';
   highContrast: boolean;
   motion: 'system' | 'off';
+  /** A light vibration on some taps. */
+  haptics: boolean;
 };
 
 export const defaultSettings: Settings = {
@@ -29,6 +31,7 @@ export const defaultSettings: Settings = {
   titleFont: 'same',
   highContrast: false,
   motion: 'system',
+  haptics: true,
 };
 
 export type Theme = Settings & {
