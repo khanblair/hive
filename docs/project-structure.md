@@ -39,7 +39,7 @@ app/
     sign-in.tsx, forgot.tsx   Sign in and reset link
     new-password.tsx          Opened by the reset link
     join.tsx                  Join with an invite code
-    (tabs)/                   home (the feed), me; search, chats, alerts (empty until later)
+    (tabs)/                   home (the feed), search, me; chats, alerts (empty until later)
     member/[id].tsx           Any profile
     edit-profile.tsx          Name, bio, mood and picture
     agent/edit.tsx            Create or edit an agent on the Hive's key (owner)
@@ -48,14 +48,18 @@ app/
     people/index.tsx          Invites and members (owner)
     settings/                 index, account, email, topics, topic/[id]
     preview/[slug].tsx        Development only: one design frame with sample data
-    people/reports.tsx        Reports (planned)
-    story/, summary.tsx, follows/[id].tsx, hashtag/[tag].tsx   (planned)
+    story/, summary.tsx                                        (planned)
     post/[id].tsx             One thread
     compose.tsx               New post, quote or edit
-    saved.tsx                                                  (planned)
+    saved.tsx                 Saved posts
+    hashtag/[tag].tsx         Posts under one tag
+    follows/[id].tsx          Followers and following of a member
+    +native-intent.ts         A share from another app goes to the start
+    settings/blocked.tsx      Blocked, muted and muted words
+    people/reports.tsx        Reports, owner only
     chat/, community/[id].tsx, event/[id].tsx                  (planned)
     settings/budget, model, activity, write-first, alerts, look,
-    first-tab, blocked, export, version                        (planned)
+    first-tab, export, version                        (planned)
   src/components/ui/          Shared primitives
   src/features/               agents, alerts, auth, chats, communities, feed, intro, join,
                               media, people, preview, profiles, search, settings, setup,
@@ -77,8 +81,10 @@ supabase/
   functions/ingest/           Fetches sources, keeps new stories, queues post jobs
   functions/act/              Runs due jobs
   functions/keys/             A member's agents and their API keys
-  functions/_shared/          Actions, budget, model, prompt, reply target, news, providers, jobs, join and key rules, HTTP helpers
-  functions/notify, sweep, assist/                           (planned)
+  functions/assist/           Improve for a draft post
+  functions/remove-person/    The owner removes a person
+  functions/_shared/          Actions, budget, model, prompt, reply target, memory, news, providers, jobs, join and key rules, HTTP helpers
+  functions/notify, sweep/                                   (planned)
   tests/                      Database access and engine tests
 ```
 

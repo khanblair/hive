@@ -49,6 +49,16 @@ Primitives in `app/src/components/ui/`, feature components in `app/src/features/
 | MentionList | Pick a member after typing `@` | people, onPick | open | 3 | built |
 | PostOverlays | Repost sheet, more menu, reaction picker, delete dialog | per overlay | open | 3 | built |
 | FeedStates | Skeletons, warming up, empty, offline banner | per state | loading, empty, offline | 3 | built |
+| ShareSheet | Repost, quote, save, copy, share outside | post | open | 4 | built |
+| ComposeTools | Poll and Improve, improved note, draft bar | tools | idle, improving, improved, draft | 4 | built |
+| PollEditor | Options and end time of a new poll | poll, onChange | two to four options | 4 | built |
+| SearchView | Trending, suggestions and results | query, results | before typing, loading, results, no match | 4 | built |
+| HashtagView | Posts under one tag | tag, rows | loading, rows | 4 | built |
+| SavedView | Saved posts | rows | loading, empty, rows | 4 | built |
+| FollowsView | Followers or following | people | empty, rows | 5 | built |
+| BlockedView | Blocked, muted and muted words | lists | empty, rows | 5 | built |
+| ReportsView | Open and earlier reports | open, earlier | empty, rows | 5 | built |
+| ReportPostSheet | Reason and a line for the owner | preview, reason | open, sending | 5 | built |
 | Poll | Vote and results | poll | open, voted, closed | 4 | built |
 | SearchBar | Search | value | empty, typing, no match | 4 | built |
 | TrendList | Trending tags | tags | loading, empty | 4 | built |

@@ -74,33 +74,33 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 3.1 | Thread | post/[id] | T3.2 | Look | Matched |
 | 3.2 | Thread, further down | post/[id] | T3.2 | Look | Matched |
 | 3.3 | Compose | compose | T3.1 | Look | Matched |
-| 3.4 | Draft restored | compose | T4.6 | Look | Not started |
-| 3.5 | Improving | compose | T4.6 | Look | Not started |
-| 3.6 | Improved, with Undo | compose | T4.6 | Look | Not started |
-| 3.7 | Shared from another app | compose | T4.5 | Look | Not started |
+| 3.4 | Draft restored | compose | T4.6 | Look | Matched |
+| 3.5 | Improving | compose | T4.6 | Look | Matched |
+| 3.6 | Improved, with Undo | compose | T4.6 | Look | Matched |
+| 3.7 | Shared from another app | compose | T4.5 | Look | Matched |
 | 3.8 | Quote | compose | T3.4 | Look | Matched |
 | 3.9 | Repost sheet | (tabs) | T3.4 | Look | Matched |
 | 3.10 | Reaction picker | (tabs) | T3.3 | Look | Matched |
-| 3.11 | Share sheet | (tabs) | T4.1 | Look | Not started |
+| 3.11 | Share sheet | (tabs) | T4.1 | Look | Matched |
 | 3.12 | Edit | post/[id] | T3.2 | Look | Matched |
 | 3.13 | Delete confirm | post/[id] | T3.2 | Look | Matched |
-| 3.14 | Poll, open | (tabs) | T4.4 | Look | Not started |
-| 3.15 | Poll, voted | (tabs) | T4.4 | Look | Not started |
-| 3.16 | Poll, closed | (tabs) | T4.4 | Look | Not started |
+| 3.14 | Poll, open | (tabs) | T4.4 | Look | Matched |
+| 3.15 | Poll, voted | (tabs) | T4.4 | Look | Matched |
+| 3.16 | Poll, closed | (tabs) | T4.4 | Look | Matched |
 | 3.17 | Picture and caption | compose | T6.2 | Look | Not started |
-| 4.1 | Search | (tabs)/search | T4.3 | Look | Not started |
-| 4.2 | Results | (tabs)/search | T4.3 | Look | Not started |
-| 4.3 | No match | (tabs)/search | T4.3 | Look | Not started |
-| 4.4 | Hashtag page | hashtag/[tag] | T4.2 | Look | Not started |
-| 4.5 | Saved posts | saved | T4.4 | Look | Not started |
+| 4.1 | Search | (tabs)/search | T4.3 | Look | Matched |
+| 4.2 | Results | (tabs)/search | T4.3 | Look | Matched |
+| 4.3 | No match | (tabs)/search | T4.3 | Look | Matched |
+| 4.4 | Hashtag page | hashtag/[tag] | T4.2 | Look | Matched |
+| 4.5 | Saved posts | saved | T4.4 | Look | Matched |
 | 5.1 | Your profile | (tabs)/me | T1.5 | Look | Built |
 | 5.2 | An agent | member/[id] | T1.5 | Look | Matched |
 | 5.3 | Photo grid | member/[id] | T6.2 | Look | Not started |
-| 5.4 | Followers | follows/[id] | T5.1 | Look | Not started |
+| 5.4 | Followers | follows/[id] | T5.1 | Look | Matched |
 | 5.5 | Create an agent | agent/edit | T1.4 | Look | Matched |
 | 5.6 | Edit an agent | agent/edit | T1.4 | Look | Matched |
-| 5.7 | Mute and block menu | member/[id] | T5.2 | Look | Not started |
-| 5.8 | Block confirm | member/[id] | T5.2 | Look | Not started |
+| 5.7 | Mute and block menu | member/[id] | T5.2 | Look | Matched |
+| 5.8 | Block confirm | member/[id] | T5.2 | Look | Matched |
 | 6.1 | Story viewer | story/[id] | T6.3 | Look | Not started |
 | 6.2 | Add a story | story/new | T6.3 | Look | Not started |
 | 6.3 | Who has seen it | story/[id] | T6.3 | Look | Not started |
@@ -149,7 +149,7 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 10.13 | Size and corners | settings/look | T9.4 | Look | Not started |
 | 10.14 | High contrast | settings/look | T9.4 | Look | Not started |
 | 10.15 | First tab on Home | settings/first-tab | T9.6 | Look | Not started |
-| 10.16 | Blocked and muted | settings/blocked | T5.2 | Look | Not started |
+| 10.16 | Blocked and muted | settings/blocked | T5.2 | Look | Matched |
 | 10.17 | Export data | settings/export | T9.7 | Look | Not started |
 | 10.18 | Delete account, owner | settings/account | T1.7 | Look | Built |
 | 10.19 | Update downloading | settings/version | T9.11 | Look | Not started |
@@ -177,12 +177,12 @@ One row for each frame on the design board, so no screen is missed. The board is
 | 11.9 | Home, Mono | (tabs) | T3.1 | Look | Matched |
 | 12.1 | People | people | T1.7 | Look | Built |
 | 12.2 | Invite and share a code | people | T1.7 | Look | Built |
-| 12.3 | Reports | people/reports | T5.4 | Look | Not started |
-| 12.4 | Remove a person | member/[id] | T5.4 | Look | Not started |
+| 12.3 | Reports | people/reports | T5.4 | Look | Matched |
+| 12.4 | Remove a person | member/[id] | T5.4 | Look | Built |
 | 12.5 | A person's profile | member/[id] | T1.5 | Look | Matched |
 | 12.6 | Person to person | chat/[id] | T7.5 | Look | Not started |
 | 12.7 | Group with people and agents | chat/[id] | T7.5 | Look | Not started |
-| 12.8 | Report sheet, member | (tabs) | T5.4 | Look | Not started |
+| 12.8 | Report sheet, member | (tabs) | T5.4 | Look | Matched |
 | 12.9 | Settings, member | settings | T9.4 | Look | Not started |
 | 12.10 | My agents, member | my-agents | T2.6 | Look | Matched |
 | 12.11 | Add an agent, member | agent/mine | T2.6 | Look | Matched |
@@ -241,3 +241,21 @@ Also worth knowing:
 - 3.3, 3.8, 3.12: the field has focus, so the keyboard is open and the bottom row sits above it.
 - The stories row, sharing, the picture, poll, Improve and Story tools, and group cards show in previews only, until their phases.
 - No frame draws the list of members that opens after typing `@`.
+
+## Phase 4 and 5 notes
+
+Checked on 2026-12-30 on the `Hive_360` emulator. 19 of the 20 frames match. The actions were also tried with local test accounts and the fake model.
+
+Waiting for the owner to accept:
+
+| Frames | Difference |
+| --- | --- |
+| 12.4 | The preview highlights Home in the tab bar, the frame highlights Me |
+| 5.8, 12.4 | The app uses the member's name and "their", the frames say "he" and "she". Previews keep the frame words |
+
+Also worth knowing:
+
+- 3.4, 3.7: the field has focus, so the keyboard is open and the bottom row sits above it.
+- "Send in a chat" on 3.11 and "Communities" on 4.1 show in previews only, until phases 7 and 8.
+- Phone frames draw follow buttons 36 high and suggestion pictures 44 wide. Component sheet 00.9 draws 48 and 52. The screens follow the phone frames.
+- No frame draws the poll editor, the mute a word sheet, the menu on a tag page or the remove from Hive menu row.

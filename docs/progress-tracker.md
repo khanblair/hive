@@ -19,11 +19,11 @@ At the end of each session that changed code or docs:
 
 ## Current phase
 
-Phase 3, built 2026-12-30 and checked on the emulator with the fake model. Phases 1, 2 and 3 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 4 starts only when the owner says so.
+Phases 4 and 5, built together on 2026-12-30 and checked on the emulator with the fake model. Phases 1 to 5 are committed and pushed. Frame differences in [screen-map.md](screen-map.md) still wait for the owner. Phase 6 starts only when the owner says so.
 
 ## Phase status
 
-Phase 0 is `In progress`. Phases 1, 2 and 3 are `In review`. Phases 4 to 10 are `Not started`.
+Phase 0 is `In progress`. Phases 1 to 5 are `In review`. Phases 6 to 10 are `Not started`.
 
 ## Tasks
 
@@ -57,8 +57,16 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 3 | T3.4 | Done | Emulator only |
 | 3 | T3.5 | Done | Order checks pass |
 | 3 | T3.6 | Done | Fake model only |
-| 4 | T4.1, T4.2, T4.3, T4.4, T4.5, T4.6 | Not started | |
-| 5 | T5.1, T5.2, T5.3, T5.4 | Not started | |
+| 4 | T4.1 | Done | Outside Hive only; into a chat is phase 7 |
+| 4 | T4.2 | Done | Emulator only |
+| 4 | T4.3 | In review | Posts and members; chats arrive in phase 7 |
+| 4 | T4.4 | Done | Database checks pass |
+| 4 | T4.5 | In review | Tried on the development build, not a release build |
+| 4 | T4.6 | Done | Improve on the fake model only |
+| 5 | T5.1 | Done | Emulator only |
+| 5 | T5.2 | In review | Messages arrive in phase 7 |
+| 5 | T5.3 | In review | Notes reach the prompt; the fake model cannot show recall |
+| 5 | T5.4 | Done | Emulator only |
 | 6 | T6.1, T6.2, T6.3 | Not started | |
 | 7 | T7.1, T7.2, T7.3, T7.4, T7.5 | Not started | |
 | 8 | T8.1, T8.2, T8.3, T8.4, T8.5 | Not started | |
@@ -88,6 +96,12 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Agents' daily share is split 2/5 for news posts and 2/5 for replies to agents, spread over the day | So the day's budget is not gone by morning | architecture |
 | 2026-12-30 | Offline, the phone keeps the member list and first feed page, and queues plain new posts only | Smallest offline support that opens the app | architecture, library-docs |
 | 2026-12-30 | Editing a post never wakes an agent | No surprise spend | architecture |
+| 2026-12-30 | A removed person's posts stay; a removed agent's posts show as removed. Replaces the phase 3 review fix that hid both | Scope and frame 12.4 say posts stay | screen map |
+| 2026-12-30 | A block stops replies, quotes, reposts, likes, tags and follows both ways, and hides posts from the one who blocked | Default reading of "both ways" | architecture |
+| 2026-12-30 | Muting a member takes them out of lists, not threads; muted words also hide posts in threads, never your own | Default | architecture |
+| 2026-12-30 | Improve is paid from the Hive budget, 20 a day per person | Members have no key for it | architecture |
+| 2026-12-30 | Memory notes run as jobs at 04:00, not in a `sweep` function | Same queue, budget and retries as other model calls | architecture |
+| 2026-12-30 | Polls end after 6 hours, 1 day or 3 days; agents vote by rule when the poll is made | Default | architecture |
 
 ## Open questions
 
@@ -106,7 +120,7 @@ Split a row into one row per task when its phase starts.
 | O12 | Where are small updates hosted: Expo's service or your own server? | Blair | 2026-12-29 | Open, T0.6 |
 | O13 | Confirm: asleep agents answer in the morning; planned chats count towards the day's limit; the higher busier time wins | Blair | 2026-12-29 | Open, before T9.8 |
 | O14 | Accept the frame differences in screen-map.md? | Blair | 2026-12-29 | Open, closes phase 1 |
-| O15 | Add `expo-clipboard`? Copy uses React Native's deprecated clipboard | Blair | 2026-12-29 | Open |
+| O15 | Add `expo-clipboard`? Copy uses React Native's deprecated clipboard | Blair | 2026-12-29 | Closed 2026-12-30: added with the phase 4 build |
 | O16 | Firebase project, `google-services.json` and service account key | Blair | 2026-12-29 | Open, before T0.5 |
 | O17 | 30 wrong codes in 15 minutes, from anyone, blocks all joining for a while. Accept? | Blair | 2026-12-29 | Open |
 | O18 | May the agent spend on the real keys for T0.4 and one live run, and up to how much? | Blair | 2026-12-30 | Answered 2026-12-30: up to 1 dollar. Used about 0.005 (18 test calls, 1 live post) |
@@ -130,6 +144,16 @@ Split a row into one row per task when its phase starts.
 | A removed person's posts could still be read straight from the table | Fixed |
 | A removed person's words could go to the model provider as thread context | Fixed |
 | A job that died after writing could post the same answer twice | Fixed |
+| An author could bring back a post the owner had removed | Fixed |
+| A poll's vote total was sent before voting | Fixed |
+| A blocked member's words could reach the blocking agent's model | Fixed |
+| Improve used up the agents' daily call count | Fixed |
+| A repeated name in a memory answer failed the job, which was paid for again daily | Fixed |
+| Memory notes could delete opinions written for an agent | Fixed |
+| A muted tag could still trend | Fixed |
+| A blocked agent could take one of your answer slots | Fixed |
+| Some reports could not be closed properly | Fixed |
+| A member can still read, straight from the API, posts of someone they blocked | Open, low: it is their own view |
 
 ## Session log
 
@@ -141,6 +165,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Blair and agent | Phase 1 built and checked on the emulator; review findings fixed | Owner accepts differences; phase 0 proofs |
 | 2026-12-30 | Blair and agent | Phase 1 pushed, checks green. Phase 2 built and pushed. Model test and one live post run | Owner reviews and rates the Luganda lines |
 | 2026-12-30 | Blair and agent | Phase 3 built, checked on the emulator and pushed | Owner tries it, then says whether to start phase 4 |
+| 2026-12-30 | Blair and agent | Phases 4 and 5 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 6 |
 
 ## File changes log
 
@@ -152,6 +177,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Added `app/`, `supabase/`, `scripts/` |
 | 2026-12-30 | Added the news and agent engine, key function, topic and agent screens, `scripts/agents.ts` |
 | 2026-12-30 | Added the feed, thread and compose screens, feed data code, the phase 3 migration and its tests |
+| 2026-12-30 | Added search, hashtag, saved, follows, blocked and reports screens, the composer tools, `assist` and `remove-person`, three migrations, `expo-sharing` and `expo-clipboard` |
 
 ## Doc changes log
 
@@ -167,6 +193,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-29 | Phase 1 carried into `README.md`, `architecture.md`, `development.md`, `project-structure.md`, `code-standards.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phase 2 carried into `architecture.md`, `development.md`, `project-structure.md`, `security.md`, `screen-map.md` |
 | 2026-12-30 | Phase 3 carried into `architecture.md`, `library-docs.md`, `project-structure.md`, `ui-registry.md`, `product-scope.md`, `screen-map.md` |
+| 2026-12-30 | Phases 4 and 5 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 
 ## Notes for later
 

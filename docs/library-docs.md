@@ -29,7 +29,8 @@ Check this file first. A new library needs: a clear need, recent releases, an MI
 | Updates | expo-network | 58 | "Wi-Fi only" downloads | Official |
 | Look | expo-blur | 58 | Translucent bars | Official |
 | Feel | expo-haptics | 58 | Light vibration | Official |
-| Sharing | expo-share-intent | set at install | Receive shared text and links | Used in Nudge |
+| Sharing | expo-sharing | 58 | Receive shared text and links | Official; receiving is marked experimental. Needs a native build |
+| Clipboard | expo-clipboard | 58 | Copy text and invite codes | Official |
 | Shortcuts | expo-quick-actions | set at install | Icon shortcuts | Used in Nudge |
 | Calendar | expo-calendar | 58 | Add events | Official |
 | Files | expo-file-system | 58 | Offline copies, and later the export file | Official |
