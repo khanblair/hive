@@ -12,6 +12,7 @@ import { messageFor } from '../../data/messages';
 import { DeleteDialog, MoreMenu, ReactionPicker, RepostSheet, ShareSheet } from './post-overlays';
 import type { Post } from './post-row';
 import { ReportFlow } from './report-flow';
+import { ShareChats } from './share-chats';
 import { member, type Who } from './to-post';
 
 type Kind = 'repost' | 'share' | 'more' | 'react' | 'delete' | 'report';
@@ -140,6 +141,7 @@ function PostSheet({ open, viewer, who, moves, changes, show, say }: OverlayProp
   if (kind === 'share') {
     return (
       <ShareSheet
+        chats={<ShareChats post={card.id} onSent={(name) => { close(); say({ message: `Sent to ${name}`, tick: true }); }} onFailed={(message) => { close(); say({ message }); }} />}
         saved={card.saved} reposted={card.reposted} onClose={close} onQuote={quote}
         onRepost={() => moves.repost(card)} onSave={() => moves.save(card)}
         onCopy={() => moves.copy(card)} onOutside={() => moves.outside(card)}

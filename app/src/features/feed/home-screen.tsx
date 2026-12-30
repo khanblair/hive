@@ -7,6 +7,7 @@ import { useSaved } from '../../data/saved';
 import { Button } from '../../components/ui/button';
 import { Nothing, OfflineBanner, SkeletonPosts, Warming } from './feed-states';
 import { HomeView, type HomeProps, type TabName } from './home-view';
+import { StoriesStrip } from '../stories/stories-strip';
 import { PostRow } from './post-row';
 import { toRows } from './rows';
 import { facesOf } from './to-post';
@@ -85,6 +86,7 @@ export function HomeScreen({ tab, onTab, onCompose }: Props) {
       onTab={onTab}
       onCompose={onCompose}
       rows={toRows(items ?? [], who, actions.bind)}
+      stories={offline ? undefined : <StoriesStrip />}
       banner={banner}
       state={stateOf(tab, data, onCompose)}
       pill={fresh ? { count: fresh.count, faces: facesOf(who, fresh.authors), onPress: () => void feed.refetch() } : undefined}

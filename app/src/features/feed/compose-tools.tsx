@@ -8,8 +8,11 @@ import { Txt } from '../../components/ui/text';
 import { useTheme } from '../../theme/theme';
 
 export type Tools = {
-  /** Picture and Story arrive later, so only the design board shows them. */
+  /** Every tool at once, for the design board. */
   later?: boolean;
+  onPicture?: () => void;
+  story?: boolean;
+  onStory?: (story: boolean) => void;
   onPoll?: () => void;
   onImprove?: () => void;
   improving?: boolean;
@@ -35,17 +38,17 @@ function Improve({ improving, onImprove }: Pick<Tools, 'improving' | 'onImprove'
   );
 }
 
-export function ToolBar({ later, onPoll, onImprove, improving }: Tools) {
+export function ToolBar({ later, onPoll, onImprove, improving, onPicture, story, onStory }: Tools) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: -12, marginRight: -10, marginTop: -6 }}>
-      {later ? <IconButton icon={ImageIcon} label="Add a picture" /> : null}
+      {later || onPicture ? <IconButton icon={ImageIcon} label="Add a picture" onPress={onPicture} /> : null}
       {later || onPoll ? <IconButton icon={ChartBarBig} label="Add a poll" onPress={onPoll} /> : null}
       {later || onImprove ? <Improve improving={improving} onImprove={onImprove} /> : null}
-      {later ? (
+      {later || onStory ? (
         <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 }}>
           <Txt variant="subheadline" tone="textMuted">Story</Txt>
           <View style={{ minHeight: 48, justifyContent: 'center' }}>
-            <Switch label="Post as a story, off" value={false} onChange={() => {}} />
+            <Switch label="Post as a story" value={!!story} onChange={(value) => onStory?.(value)} />
           </View>
         </View>
       ) : null}

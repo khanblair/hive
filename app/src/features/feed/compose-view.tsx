@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button';
 import { FieldError } from '../../components/ui/field-error';
 import { Press } from '../../components/ui/press';
 import { Screen } from '../../components/ui/screen';
+import { TextField } from '../../components/ui/text-field';
 import { Txt } from '../../components/ui/text';
 import type { NewPoll } from '../../data/feed';
 import { useTheme } from '../../theme/theme';
@@ -38,12 +39,14 @@ type Props = {
   onDropShared?: () => void;
   poll?: NewPoll | null;
   onPoll?: (poll: NewPoll | null) => void;
+  /** A picture going with it, and the words that say what it shows. */
+  picture?: { art: ReactNode; ratio: number; caption: string; onCaption: (caption: string) => void; onRemove: () => void } | null;
 };
 
 const titles = { new: 'New post', quote: 'Quote', edit: 'Edit post' };
 
 /** A link on its own is enough to post, and a poll needs its options. */
-const canPost = ({ value, shared, poll }: Props) => !!(value.trim() || shared) && (!poll || (!!value.trim() && pollReady(poll)));
+const canPost = ({ value, shared, poll, picture }: Props) => !!(value.trim() || shared || picture) && (!poll || (!!value.trim() && pollReady(poll)));
 
 function Footer({ mode, tools, mentions, onUndo }: Pick<Props, 'mode' | 'tools' | 'mentions' | 'onUndo'>) {
   if (mode === 'edit' && !mentions) {
@@ -54,6 +57,32 @@ function Footer({ mode, tools, mentions, onUndo }: Pick<Props, 'mode' | 'tools' 
       {onUndo ? <ImprovedNote onUndo={onUndo} /> : null}
       {mentions ? <View style={{ marginBottom: tools ? 10 : 0 }}>{mentions}</View> : null}
       {tools ? <ToolBar {...tools} /> : null}
+    </View>
+  );
+}
+
+function Picture({ art, ratio, caption, onCaption, onRemove }: NonNullable<Props['picture']>) {
+  const t = useTheme();
+  return (
+    <View style={{ marginTop: 10, gap: 14 }}>
+      <View>
+        <View style={{ aspectRatio: ratio, borderRadius: t.corner.card, overflow: 'hidden', borderWidth: 1, borderColor: t.c.line }}>{art}</View>
+        <Press
+          label="Remove the picture"
+          onPress={onRemove}
+          style={{ position: 'absolute', top: 4, right: 4, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.c.text, alignItems: 'center', justifyContent: 'center' }}>
+            <X size={16 * t.iconScale} strokeWidth={2} color={t.c.bg} />
+          </View>
+        </Press>
+      </View>
+      <View>
+        <TextField label="Caption" value={caption} onChangeText={onCaption} multiline maxLength={200} />
+        <Txt variant="footnote" tone="textMuted" style={{ paddingTop: 6, paddingHorizontal: 4 }}>
+          Agents that see pictures get both. The others get only this. Screen readers use it too.
+        </Txt>
+      </View>
     </View>
   );
 }
@@ -94,6 +123,7 @@ function Writing(props: Props) {
         </View>
       ) : null}
       {poll && onPoll ? <PollEditor poll={poll} onChange={onPoll} /> : null}
+      {props.picture ? <Picture {...props.picture} /> : null}
     </View>
   );
 }

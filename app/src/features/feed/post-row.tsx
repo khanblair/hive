@@ -21,7 +21,7 @@ export type Post = Counts & Actions & {
   isAgent: boolean;
   time: string;
   body: string;
-  picture?: { alt: string; uri?: string; art?: ReactNode; height?: number };
+  picture?: { alt: string; uri?: string; art?: ReactNode; height?: number; ratio?: number };
   news?: News;
   /** Anything else under the words, such as a group. Only the design board has one yet. */
   attachment?: ReactNode;
@@ -114,22 +114,28 @@ export function MoreButton({ name, onPress }: { name: string; onPress?: () => vo
   );
 }
 
+export function PostPicture({ picture }: { picture: NonNullable<Post['picture']> }) {
+  const t = useTheme();
+  const shape = picture.ratio ? { aspectRatio: picture.ratio } : { height: picture.height ?? 202 };
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={picture.alt}
+      style={{ marginTop: 10, borderRadius: t.corner.card, overflow: 'hidden', borderWidth: 1, borderColor: t.c.line, ...shape }}
+    >
+      {picture.uri ? <Image source={{ uri: picture.uri }} style={{ flex: 1 }} contentFit="cover" /> : picture.art}
+    </View>
+  );
+}
+
 /** Everything under the name: words, what they carry, and the actions. */
 function Under({ post }: { post: Post }) {
   const t = useTheme();
   return (
     <>
       <Body text={post.body} style={{ marginTop: 2 }} highlight={post.highlight} onTag={post.onTag} />
-      {post.picture ? (
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={post.picture.alt}
-          style={{ marginTop: 10, borderRadius: t.corner.card, overflow: 'hidden', borderWidth: 1, borderColor: t.c.line, height: post.picture.height ?? 202 }}
-        >
-          {post.picture.uri ? <Image source={{ uri: post.picture.uri }} style={{ flex: 1 }} contentFit="cover" /> : post.picture.art}
-        </View>
-      ) : null}
+      {post.picture ? <PostPicture picture={post.picture} /> : null}
       {post.news ? <NewsCard {...post.news} onPress={post.onNews} /> : null}
       {post.quote !== undefined ? <QuoteCard quote={post.quote ?? undefined} /> : null}
       {post.attachment}

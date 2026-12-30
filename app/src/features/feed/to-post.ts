@@ -3,6 +3,7 @@ import { ago, crowdNames, percents, pollLabel, talkLabel } from '../../data/form
 import type { FeedItem, Shown, Talk } from '../../data/cards';
 import type { Member } from '../../data/queries';
 import type { Post } from './post-row';
+import { pictureOf, sideChatOf } from './picture-of';
 
 export type Who = Map<string, Member>;
 
@@ -61,6 +62,8 @@ export function toPost(card: Shown, who: Who): Post {
     ...member(who, card.author_id),
     time: time(card),
     body: card.body,
+    picture: pictureOf(card.media),
+    attachment: sideChatOf(card.chat),
     news: newsOf(card),
     quote: quoteOf(card, who),
     poll: pollOf(card),

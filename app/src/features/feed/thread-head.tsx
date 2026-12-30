@@ -6,7 +6,7 @@ import { Txt } from '../../components/ui/text';
 import { useTheme } from '../../theme/theme';
 import { ActionBar } from './action-bar';
 import { NewsCard } from './news-card';
-import { Body, Crowd, MoreButton, type Post } from './post-row';
+import { Body, Crowd, MoreButton, PostPicture, type Post } from './post-row';
 import { Poll } from './poll';
 import { QuoteCard } from './quote-card';
 
@@ -31,8 +31,10 @@ export function ThreadHead({ post, tagline }: { post: Post; tagline?: string }) 
         </View>
       </View>
       <Body text={post.body} style={{ marginTop: 10 }} onTag={post.onTag} />
+      {post.picture ? <PostPicture picture={post.picture} /> : null}
       {post.news ? <NewsCard {...post.news} onPress={post.onNews} /> : null}
       {post.quote !== undefined ? <QuoteCard quote={post.quote ?? undefined} /> : null}
+      {post.attachment}
       {post.poll ? <Poll {...post.poll} onVote={post.onVote} /> : null}
       {post.crowd ? <Crowd {...post.crowd} /> : null}
       <View style={{ marginTop: post.crowd ? 0 : 8 }}>
