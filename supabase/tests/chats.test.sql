@@ -1,6 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
+-- Agents never sleep here, so that these pass at any hour.
+update app_settings set awake_from = '00:00', awake_to = '00:00';
 select plan(72);
 
 insert into auth.users (id, email) values
