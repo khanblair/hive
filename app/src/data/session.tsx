@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { forget } from './saved';
 import { supabase } from './supabase';
 
 /** `undefined` while the stored session is still being read. */
@@ -13,7 +14,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      if (event === 'SIGNED_OUT') cache.clear();
+      if (event === 'SIGNED_OUT') {
+        cache.clear();
+        forget();
+      }
       setSession(next);
     });
     return () => data.subscription.unsubscribe();

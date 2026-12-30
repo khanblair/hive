@@ -1,4 +1,5 @@
 // What the person reads when something goes wrong.
+import { isOffline } from './cards';
 
 const known: Record<string, string> = {
   code_unknown: 'No invite has this code. Check it with whoever sent it.',
@@ -30,6 +31,6 @@ export function messageFor(error: unknown): string {
   if (code === '23505') return message('name_taken');
   // The database raises some refusals by name, under one general code.
   if (code === 'P0001' && text && known[text]) return known[text];
-  if (name === 'AuthRetryableFetchError' || /network request failed/i.test(text ?? '')) return message('offline');
+  if (name === 'AuthRetryableFetchError' || isOffline(error)) return message('offline');
   return message(code);
 }

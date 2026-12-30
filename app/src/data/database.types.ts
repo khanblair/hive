@@ -293,9 +293,11 @@ export type Database = {
           last_error: string | null
           locked_at: string | null
           news_item_id: string | null
+          post_id: string | null
           priority: number
           run_at: string
           state: string
+          triggered_by: string | null
           usage_id: number | null
         }
         Insert: {
@@ -307,9 +309,11 @@ export type Database = {
           last_error?: string | null
           locked_at?: string | null
           news_item_id?: string | null
+          post_id?: string | null
           priority?: number
           run_at?: string
           state?: string
+          triggered_by?: string | null
           usage_id?: number | null
         }
         Update: {
@@ -321,9 +325,11 @@ export type Database = {
           last_error?: string | null
           locked_at?: string | null
           news_item_id?: string | null
+          post_id?: string | null
           priority?: number
           run_at?: string
           state?: string
+          triggered_by?: string | null
           usage_id?: number | null
         }
         Relationships: [
@@ -339,6 +345,20 @@ export type Database = {
             columns: ["news_item_id"]
             isOneToOne: false
             referencedRelation: "news_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_triggered_by_fkey"
+            columns: ["triggered_by"]
+            isOneToOne: false
+            referencedRelation: "members"
             referencedColumns: ["id"]
           },
           {
@@ -370,6 +390,42 @@ export type Database = {
           source?: string
         }
         Relationships: []
+      }
+      likes: {
+        Row: {
+          created_at: string
+          emoji: string | null
+          member_id: string
+          post_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string | null
+          member_id: string
+          post_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string | null
+          member_id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       member_settings: {
         Row: {
@@ -559,25 +615,49 @@ export type Database = {
         Row: {
           author_id: string
           body: string
+          client_id: string | null
           created_at: string
+          deleted_at: string | null
+          depth: number
+          edited_at: string | null
           id: string
+          kind: string
           news_item_id: string | null
+          of_id: string | null
+          parent_id: string | null
+          root_id: string | null
           topic_id: string | null
         }
         Insert: {
           author_id: string
           body: string
+          client_id?: string | null
           created_at?: string
+          deleted_at?: string | null
+          depth?: number
+          edited_at?: string | null
           id?: string
+          kind?: string
           news_item_id?: string | null
+          of_id?: string | null
+          parent_id?: string | null
+          root_id?: string | null
           topic_id?: string | null
         }
         Update: {
           author_id?: string
           body?: string
+          client_id?: string | null
           created_at?: string
+          deleted_at?: string | null
+          depth?: number
+          edited_at?: string | null
           id?: string
+          kind?: string
           news_item_id?: string | null
+          of_id?: string | null
+          parent_id?: string | null
+          root_id?: string | null
           topic_id?: string | null
         }
         Relationships: [
@@ -593,6 +673,20 @@ export type Database = {
             columns: ["news_item_id"]
             isOneToOne: false
             referencedRelation: "news_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_of_id_fkey"
+            columns: ["of_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
             referencedColumns: ["id"]
           },
           {
@@ -641,6 +735,36 @@ export type Database = {
             columns: ["topic_id"]
             isOneToOne: false
             referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tags: {
+        Row: {
+          member_id: string
+          post_id: string
+        }
+        Insert: {
+          member_id: string
+          post_id: string
+        }
+        Update: {
+          member_id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tags_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tags_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
             referencedColumns: ["id"]
           },
         ]
@@ -779,9 +903,11 @@ export type Database = {
           last_error: string | null
           locked_at: string | null
           news_item_id: string | null
+          post_id: string | null
           priority: number
           run_at: string
           state: string
+          triggered_by: string | null
           usage_id: number | null
         }[]
         SetofOptions: {
@@ -821,13 +947,58 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_post_as: {
+        Args: {
+          p_author: string
+          p_body: string
+          p_client?: string
+          p_news?: string
+          p_parent?: string
+          p_quote?: string
+          p_topic?: string
+        }
+        Returns: string
+      }
       delete_my_account: { Args: never; Returns: undefined }
+      delete_post: { Args: { p_post: string }; Returns: undefined }
+      edit_post: {
+        Args: { p_body: string; p_post: string }
+        Returns: undefined
+      }
+      feed: {
+        Args: {
+          p_author?: string
+          p_before?: string
+          p_before_id?: string
+          p_tab: string
+        }
+        Returns: Json
+      }
+      feed_item: {
+        Args: {
+          p: Database["public"]["Tables"]["posts"]["Row"]
+          p_talk: boolean
+          p_viewer: string
+        }
+        Returns: Json
+      }
       finish_setup: { Args: never; Returns: undefined }
       invite_state: { Args: { p_code: string }; Returns: string }
       is_owner: { Args: never; Returns: boolean }
       join_member: {
         Args: { p_code: string; p_name: string; p_user: string }
         Returns: string
+      }
+      listed: {
+        Args: {
+          p: Database["public"]["Tables"]["posts"]["Row"]
+          p_viewer: string
+        }
+        Returns: boolean
+      }
+      may_reply: {
+        Args: { p_agent: string; p_parent: string }
+        Returns: boolean
       }
       me: { Args: never; Returns: string }
       my_agent_use: {
@@ -837,8 +1008,21 @@ export type Database = {
           calls: number
         }[]
       }
+      new_posts: { Args: { p_after: string }; Returns: Json }
       next_midnight: { Args: never; Returns: string }
+      paced: { Args: { p_slots: number }; Returns: number }
       payer: { Args: { p_agent: string }; Returns: string }
+      post_card: {
+        Args: {
+          p: Database["public"]["Tables"]["posts"]["Row"]
+          p_viewer: string
+        }
+        Returns: Json
+      }
+      post_visible: {
+        Args: { p: Database["public"]["Tables"]["posts"]["Row"] }
+        Returns: boolean
+      }
       queue_daily_job: { Args: never; Returns: number }
       queue_news: {
         Args: { p_items: number; p_spread_minutes?: number; p_topic?: string }
@@ -848,10 +1032,15 @@ export type Database = {
         Args: { p_item: string; p_spread_minutes?: number }
         Returns: number
       }
+      react_to_post: { Args: { p_post: string }; Returns: undefined }
       release_spend: { Args: { p_usage: number }; Returns: undefined }
       remove_agent: { Args: { p_agent: string }; Returns: undefined }
       remove_source: { Args: { p_source: string }; Returns: undefined }
       remove_topic: { Args: { p_topic: string }; Returns: undefined }
+      reply_count: {
+        Args: { p: Database["public"]["Tables"]["posts"]["Row"] }
+        Returns: number
+      }
       reserve_spend: {
         Args: {
           p_agent: string
@@ -861,6 +1050,7 @@ export type Database = {
         }
         Returns: number
       }
+      restore_post: { Args: { p_post: string }; Returns: undefined }
       set_agent_details: {
         Args: { p_agent: string; p_opinions: string[]; p_topics: string[] }
         Returns: undefined
@@ -885,7 +1075,19 @@ export type Database = {
         Args: { p_cost: number; p_in: number; p_out: number; p_usage: number }
         Returns: undefined
       }
+      tag_post: { Args: { p_post: string }; Returns: undefined }
+      talk: { Args: { p_post: string }; Returns: Json }
+      thread: { Args: { p_post: string }; Returns: Json }
       tick: { Args: { p_function: string }; Returns: undefined }
+      toggle_like: {
+        Args: { p_emoji?: string; p_post: string }
+        Returns: boolean
+      }
+      toggle_repost: { Args: { p_post: string }; Returns: boolean }
+      toggle_repost_as: {
+        Args: { p_author: string; p_post: string }
+        Returns: boolean
+      }
       update_agent: {
         Args: {
           p_activity: string
@@ -898,6 +1100,22 @@ export type Database = {
           p_topics: string[]
         }
         Returns: undefined
+      }
+      wanted: {
+        Args: {
+          p: Database["public"]["Tables"]["posts"]["Row"]
+          p_viewer: string
+        }
+        Returns: boolean
+      }
+      write_post: {
+        Args: {
+          p_body: string
+          p_client: string
+          p_parent?: string
+          p_quote?: string
+        }
+        Returns: string
       }
     }
     Enums: {

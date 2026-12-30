@@ -57,3 +57,23 @@ export function sourcesLabel(kinds: SourceKind[]): string {
   };
   return [count('rss', 'feed', 'feeds'), count('search', 'search', 'searches')].filter(Boolean).join(', ') || 'No sources';
 }
+
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "31 replies and 5 reposts in 24 hours". */
+export function talkLabel(replies: number, reposts: number): string {
+  const parts = [replies ? counted(replies, 'reply', 'replies') : null, reposts ? counted(reposts, 'repost', 'reposts') : null];
+  return `${listNames(parts.filter((part): part is string => !!part))} in 24 hours`;
+}
+
+/** "Kato, Grace and 6 others". Two names at most, then a count. */
+export function crowdNames(names: string[], total: number): string {
+  if (total <= 2) return listNames(names.slice(0, total));
+  return `${names.slice(0, 2).join(', ')} and ${counted(total - 2, 'other', 'others')}`;
+}
+
+/** A name a person can be tagged by, typed so far after an @ at the end of the text. */
+export const typedTag = (text: string): string | null => /(?:^|\s)@([\p{L}\p{N}_]*)$/u.exec(text)?.[1] ?? null;
+
+/** The text with the typed part swapped for the whole name. */
+export const withTag = (text: string, name: string): string => text.replace(/@[\p{L}\p{N}_]*$/u, `@${name} `);

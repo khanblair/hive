@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { isOffline } from './cards';
+import { keepPeople, keptPeople } from './saved';
 import { useSession } from './session';
 import { supabase } from './supabase';
 
@@ -18,6 +20,12 @@ async function pictureUrls(paths: (string | null)[]): Promise<Map<string, string
   return new Map(signed.flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [])));
 }
 
+async function readPeople() {
+  const rows = need(await supabase.from('members').select(memberColumns).order('created_at').order('name'));
+  const urls = await pictureUrls(rows.map((row) => row.picture_path));
+  return rows.map((row) => ({ ...row, uri: row.picture_path ? (urls.get(row.picture_path) ?? null) : null }));
+}
+
 /** Everyone in the Hive. A Hive is small, so one list serves every screen. */
 export function useDirectory() {
   const session = useSession();
@@ -27,9 +35,16 @@ export function useDirectory() {
     // Signed links last an hour.
     refetchInterval: 50 * 60 * 1000,
     queryFn: async () => {
-      const rows = need(await supabase.from('members').select(memberColumns).order('created_at').order('name'));
-      const urls = await pictureUrls(rows.map((row) => row.picture_path));
-      return rows.map((row) => ({ ...row, uri: row.picture_path ? (urls.get(row.picture_path) ?? null) : null }));
+      try {
+        const list = await readPeople();
+        // Picture links run out, so they are not worth keeping.
+        keepPeople(list.map((row) => ({ ...row, uri: null })));
+        return list;
+      } catch (error) {
+        const kept = isOffline(error) ? keptPeople<Awaited<ReturnType<typeof readPeople>>[number]>(session!.user.id) : null;
+        if (kept) return kept;
+        throw error;
+      }
     },
   });
 }
@@ -47,10 +62,16 @@ export function useSettings(meId: string | undefined) {
     queryKey: ['settings', meId],
     enabled: !!meId,
     queryFn: async () => {
-      const settings = need(
-        await supabase.from('member_settings').select('setup_done_at').eq('member_id', meId!).limit(1),
-      );
-      return { setupDone: !!settings[0]?.setup_done_at };
+      try {
+        const settings = need(
+          await supabase.from('member_settings').select('setup_done_at').eq('member_id', meId!).limit(1),
+        );
+        return { setupDone: !!settings[0]?.setup_done_at };
+      } catch (error) {
+        // Someone whose list is on the phone has been here before.
+        if (isOffline(error) && keptPeople(meId!)) return { setupDone: true };
+        throw error;
+      }
     },
   });
 }
@@ -75,14 +96,13 @@ export function useProfile(id: string | undefined, meId: string | undefined) {
     enabled: !!id && !!meId,
     queryFn: async () => {
       const [posts, followers, following, mute] = await Promise.all([
-        supabase.from('posts').select('id, body, created_at', { count: 'exact' }).eq('author_id', id!).order('created_at', { ascending: false }).limit(50),
+        supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', id!).in('kind', ['post', 'quote']),
         supabase.from('follows').select('follower_id').eq('followee_id', id!),
         supabase.from('follows').select('followee_id').eq('follower_id', id!),
         supabase.from('mutes').select('until').eq('member_id', meId!).eq('muted_id', id!),
       ]);
       const until = need(mute)[0];
       return {
-        posts: need(posts),
         postCount: posts.count ?? 0,
         followers: need(followers).map((row) => row.follower_id),
         following: need(following).map((row) => row.followee_id),
