@@ -1,21 +1,25 @@
 // One job: who pays, take the money, ask the model, check the answer, write it.
-import { apply, parseActions } from "./actions.ts";
-import { costOf, estimate, release, reserve, settle } from "./budget.ts";
+import { apply, type Context, parseActions } from "./actions.ts";
+import { costOf, estimate, type Prices, release, reserve, settle } from "./budget.ts";
 import { type Admin, check } from "./http.ts";
+import { chatFor, showTyping, stopTyping } from "./chat.ts";
+import { attachPicture } from "./media.ts";
 import { complete, type Completion, fakeCompletion, type Message, ModelError, replyLimit } from "./model.ts";
-import { buildPrompt, type Persona, type Story } from "./prompt.ts";
+import { buildChatPrompt, buildPrompt, type Persona, type Story, type World } from "./prompt.ts";
 import { type Target, targetFor } from "./target.ts";
 import { buildMemoryPrompt, type Exchange, materialFor, parseMemory, saveMemory } from "./memory.ts";
-import { isProvider, type ProviderId, providers } from "./providers.ts";
+import { findModel, isProvider, type ProviderId, providers } from "./providers.ts";
 
 export type Job = {
   id: string;
-  kind: "post" | "daily" | "reply" | "memory";
+  kind: "post" | "daily" | "reply" | "memory" | "chat" | "first";
   agent_id: string;
   news_item_id: string | null;
   post_id: string | null;
   triggered_by: string | null;
   attempts: number;
+  conversation_id: string | null;
+  created_at: string;
 };
 
 export type Settings = {
@@ -102,9 +106,8 @@ async function remember(db: Admin, job: Job, exchanges: Exchange[], text: string
   await finish(db, job, { state: "done", last_error: learned ? undefined : "not_json" });
 }
 
-async function act(db: Admin, job: Job, news: News | null, text: string) {
+async function act(db: Admin, job: Job, context: Context, text: string) {
   const { actions, refused } = parseActions(text);
-  const context = { newsItem: news?.id ?? null, topic: news?.topic_id ?? null, post: job.post_id };
   for (const action of actions) {
     const done = await apply(db, job.agent_id, action, context);
     if (!done) refused.push(`${action.type}_refused`);
@@ -112,10 +115,51 @@ async function act(db: Admin, job: Job, news: News | null, text: string) {
   await finish(db, job, { state: "done", last_error: refused.join(", ").slice(0, 120) || undefined });
 }
 
-type Work = { messages: Message[]; save: (answer: string) => Promise<void> };
+/** Names and pictures an agent may use when it writes on its own. */
+async function worldFor(db: Admin, agent: string): Promise<World> {
+  const [members, communities, pictures] = await Promise.all([
+    db.from("members").select("name").is("removed_at", null).neq("id", agent).limit(30),
+    db.from("community_members").select("communities(name)").eq("member_id", agent).limit(10),
+    db.from("library").select("id, alt").neq("kind", "avatar").order("id"),
+  ]);
+  return {
+    now: new Date().toLocaleString("en-GB", { timeZone: "Africa/Kampala", dateStyle: "full", timeStyle: "short" }),
+    members: (check(members) as { name: string }[]).map((m) => m.name),
+    communities: (check(communities) as unknown as { communities: { name: string } }[]).map((c) => c.communities.name),
+    pictures: (check(pictures) as { id: string; alt: string }[]).map((p) => ({ id: p.id, shows: p.alt })),
+  };
+}
+
+type Work = {
+  messages: Message[];
+  save: (answer: string) => Promise<void>;
+  /** Around the model call, once the money is taken. */
+  writing?: { start: () => Promise<void>; stop: () => Promise<void> };
+};
+
+async function chatWork(db: Admin, job: Job, sees: boolean): Promise<Work | null> {
+  const found = await chatFor(db, job);
+  if (!found) return null;
+  const conversation = job.conversation_id!;
+  const who = { ...(await persona(db, job.agent_id)), notes: found.notes };
+  const first = job.kind === "first";
+  const asked = buildChatPrompt(who, found.chat, found.talk, first ? found.chat.members[0] : undefined);
+  const context: Context = {
+    newsItem: null, topic: null, post: null,
+    chat: { id: conversation, answering: found.last?.id ?? null, opened: first },
+  };
+  return {
+    messages: sees && found.picture ? await attachPicture(db, asked, found.picture) : asked,
+    save: (text) => act(db, job, context, text),
+    writing: {
+      start: () => showTyping(db, job.agent_id, conversation, found.last?.at ?? null),
+      stop: () => stopTyping(db, job.agent_id, conversation),
+    },
+  };
+}
 
 /** What to ask and what to do with the answer. Null when there is nothing to ask about. */
-async function workFor(db: Admin, job: Job): Promise<Work | null> {
+async function workFor(db: Admin, job: Job, sees: boolean): Promise<Work | null> {
   if (job.kind === "memory") {
     const exchanges = await materialFor(db, job.agent_id);
     if (!exchanges.length) return null;
@@ -124,20 +168,30 @@ async function workFor(db: Admin, job: Job): Promise<Work | null> {
       save: (text) => remember(db, job, exchanges, text),
     };
   }
+  if (job.kind === "chat" || job.kind === "first") return chatWork(db, job, sees);
   // Looked at before any money is taken: the post may be gone, or the thread full.
   const target: Target | null = job.post_id ? await targetFor(db, job.agent_id, job.post_id) : null;
   if (job.post_id && !target) return null;
   const news = await newsFor(db, job.news_item_id);
   const who = { ...(await persona(db, job.agent_id)), notes: target?.notes };
+  const world = job.post_id ? undefined : await worldFor(db, job.agent_id);
+  const asked = buildPrompt(who, news ?? target?.story ?? null, target?.talk, world);
+  const context: Context = { newsItem: news?.id ?? null, topic: news?.topic_id ?? null, post: job.post_id };
   return {
-    messages: buildPrompt(who, news ?? target?.story ?? null, target?.talk),
-    save: (text) => act(db, job, news, text),
+    messages: sees && target?.picture ? await attachPicture(db, asked, target.picture) : asked,
+    save: (text) => act(db, job, context, text),
   };
 }
 
 /** A run that died after writing is not run again: it would say the same thing twice. */
 async function alreadyWrote(db: Admin, job: Job): Promise<boolean> {
-  if (job.attempts < 2 || (!job.post_id && !job.news_item_id)) return false;
+  if (job.attempts < 2) return false;
+  if (job.conversation_id) {
+    const said = await db.from("messages").select("id").eq("author_id", job.agent_id)
+      .eq("conversation_id", job.conversation_id).gte("created_at", job.created_at).limit(1);
+    return (check(said) as unknown[]).length > 0;
+  }
+  if (!job.post_id && !job.news_item_id) return false;
   const mine = db.from("posts").select("id").eq("author_id", job.agent_id);
   const about = job.post_id
     ? mine.or(`parent_id.eq.${job.post_id},of_id.eq.${job.post_id}`)
@@ -145,12 +199,16 @@ async function alreadyWrote(db: Admin, job: Job): Promise<boolean> {
   return (check(await about.limit(1)) as unknown[]).length > 0;
 }
 
+/** Nothing to ask about, said by kind. */
+const nothing: Partial<Record<Job["kind"], string>> = { memory: "nothing_to_remember", chat: "chat_closed", first: "chat_closed" };
+
 export async function runJob(db: Admin, job: Job, settings: Settings) {
   if (await alreadyWrote(db, job)) return finish(db, job, { state: "done", last_error: "already_answered" });
   const to = await route(db, job.agent_id, settings);
   if (!to) return finish(db, job, { state: "failed", last_error: "nobody pays for this agent" });
-  const work = await workFor(db, job);
-  if (!work) return finish(db, job, { state: "done", last_error: job.kind === "memory" ? "nothing_to_remember" : "thread_closed" });
+  const sees = settings.model_mode === "live" && !!findModel(to.provider, to.model)?.readsPictures;
+  const work = await workFor(db, job, sees);
+  if (!work) return finish(db, job, { state: "done", last_error: nothing[job.kind] ?? "thread_closed" });
   const { messages } = work;
   const prices = { priceIn: Number(settings.price_in), priceOut: Number(settings.price_out) };
 
@@ -161,9 +219,18 @@ export async function runJob(db: Admin, job: Job, settings: Settings) {
   }
   check(await db.from("jobs").update({ usage_id: usage }).eq("id", job.id));
 
+  await work.writing?.start();
+  try {
+    await answerWith(db, job, settings, to, work, usage, prices);
+  } finally {
+    await work.writing?.stop();
+  }
+}
+
+async function answerWith(db: Admin, job: Job, settings: Settings, to: Route, work: Work, usage: number, prices: Prices) {
   let answer: Completion;
   try {
-    answer = await ask(to, settings, messages);
+    answer = await ask(to, settings, work.messages);
   } catch (error) {
     if (error instanceof ModelError) return failed(db, job, usage, to, error);
     throw error;

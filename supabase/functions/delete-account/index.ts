@@ -15,12 +15,13 @@ Deno.serve(async (request) => {
     }
 
     const files = admin().storage.from("media");
-    const folder = `${who.data.user.id}`;
     // The account is already gone, so a picture left behind is logged, not shown to the person.
-    const listed = await files.list(folder, { limit: 1000 });
-    const removedFiles = listed.data?.length ? await files.remove(listed.data.map((file) => `${folder}/${file.name}`)) : null;
-    const left = listed.error ?? removedFiles?.error;
-    if (left) console.error("delete-account left pictures:", left.message);
+    for (const folder of [who.data.user.id, `chat/${who.data.user.id}`]) {
+      const listed = await files.list(folder, { limit: 1000 });
+      const removedFiles = listed.data?.length ? await files.remove(listed.data.map((file) => `${folder}/${file.name}`)) : null;
+      const left = listed.error ?? removedFiles?.error;
+      if (left) console.error("delete-account left pictures:", left.message);
+    }
     return json({ ok: true });
   } catch (error) {
     console.error("delete-account failed:", (error as { message?: string }).message ?? "unknown");

@@ -1,8 +1,15 @@
 // The post a reply job is about, with what led to it.
 import { type Admin, check } from "./http.ts";
+import { type Media, mediaColumns, withPicture } from "./media.ts";
 import { type Said, type Story } from "./prompt.ts";
 
-export type Target = { talk: Said[]; story: Story | null; notes: { about: string; note: string }[] };
+export type Target = {
+  talk: Said[];
+  story: Story | null;
+  notes: { about: string; note: string }[];
+  /** The file on the post being answered, for a model that can see. */
+  picture: string | null;
+};
 
 type Row = {
   id: string;
@@ -11,6 +18,7 @@ type Row = {
   parent_id: string | null;
   news_item_id: string | null;
   deleted_at: string | null;
+  post_media: Media | null;
 };
 
 /** The first post and the last few before the one being answered. */
@@ -18,8 +26,9 @@ const reach = 5;
 
 async function row(db: Admin, id: string): Promise<Row | null> {
   return check(
-    await db.from("posts").select("id, author_id, body, parent_id, news_item_id, deleted_at").eq("id", id).maybeSingle(),
-  ) as Row | null;
+    await db.from("posts").select(`id, author_id, body, parent_id, news_item_id, deleted_at, post_media(${mediaColumns})`)
+      .eq("id", id).maybeSingle(),
+  ) as unknown as Row | null;
 }
 
 async function chain(db: Admin, last: Row): Promise<Row[]> {
@@ -45,7 +54,7 @@ export async function targetFor(db: Admin, agent: string, post: string): Promise
   // Deleted words, and those of removed or blocked members, do not go to the model provider.
   const talk = rows.flatMap((r) => {
     const from = names.find((n) => n.id === r.author_id)?.name;
-    return from && !r.deleted_at ? [{ from, said: r.body }] : [];
+    return from && !r.deleted_at ? [{ from, said: withPicture(r.body, r.post_media) }] : [];
   });
   const held = check(
     await db.from("memories").select("about_id, note").eq("member_id", agent).in("about_id", names.map((n) => n.id)),
@@ -55,5 +64,6 @@ export async function targetFor(db: Admin, agent: string, post: string): Promise
   const story = item
     ? check(await db.from("news_items").select("title, snippet, publisher").eq("id", item).single()) as Story
     : null;
-  return { talk, story, notes };
+  const shown = !last.deleted_at && names.some((n) => n.id === last.author_id);
+  return { talk, story, notes, picture: shown ? last.post_media?.path ?? null : null };
 }

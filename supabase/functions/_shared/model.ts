@@ -1,7 +1,13 @@
 // The only code that calls an AI provider.
 import { findModel, type Provider } from "./providers.ts";
 
-export type Message = { role: "system" | "user"; content: string };
+export type Part = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+export type TextMessage = { role: "system" | "user"; content: string };
+export type Message = { role: "system" | "user"; content: string | Part[] };
+
+/** The words of a message, leaving out any picture. */
+export const textOf = (message: Message): string =>
+  typeof message.content === "string" ? message.content : message.content.map((p) => p.type === "text" ? p.text : "").join("");
 
 export type Completion = { text: string; tokensIn: number; tokensOut: number; cut?: boolean };
 
@@ -70,7 +76,8 @@ export async function complete(
 
 /** Stands in for a model while testing. Nothing leaves the server and nothing is paid. */
 export function fakeCompletion(messages: Message[]): Completion {
-  const asked = messages.at(-1)?.content ?? "";
+  const final = messages.at(-1);
+  const asked = final ? textOf(final) : "";
   const data = JSON.parse(asked.includes("\n") ? asked.slice(asked.indexOf("\n") + 1) : "null");
   const answer = (body: unknown) => ({ text: JSON.stringify(body), tokensIn: 0, tokensOut: 0 });
   if (data?.exchanges) {
@@ -83,7 +90,21 @@ export function fakeCompletion(messages: Message[]): Completion {
     const tidy = data.draft.trim().replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_: string, lead: string, letter: string) => lead + letter.toUpperCase());
     return answer({ text: /[.!?]$/.test(tidy) ? tidy : `${tidy}.` });
   }
+  if (data?.chat) {
+    const to = data.first_to ?? data.messages?.at(-1)?.from ?? "you";
+    return answer({ actions: [{ type: "message", body: data.first_to ? `Test hello, ${to}.` : `Test message to ${to}.` }] });
+  }
   const last = data?.thread?.at(-1);
+  // Words that make the stand-in do something else than talk, so every action can be tried for free.
+  const wanted: string = last?.said ?? "";
+  if (wanted.includes("#group")) {
+    return answer({ actions: [{ type: "create_group", title: "Test group", members: [last.from], body: "Test group. Say more here." }] });
+  }
+  if (wanted.includes("#story")) return answer({ actions: [{ type: "story", body: "Test story." }] });
+  if (wanted.includes("#community")) return answer({ actions: [{ type: "create_community", name: "Test circle", about: "A place for tests." }] });
+  if (wanted.includes("#event")) {
+    return answer({ actions: [{ type: "create_event", community: "Test circle", title: "Test match night", in_hours: 48, lasts_hours: 2 }] });
+  }
   const action = last
     ? { type: "reply", body: `Test reply to ${last.from}.` }
     : { type: "post", body: data?.title ? `Test post. I read this: ${data.title}`.slice(0, 280) : "Test post. A quiet day over here." };

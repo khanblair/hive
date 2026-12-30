@@ -1,6 +1,6 @@
 // What an agent notes about the others, once a day, from what passed between them.
 import { type Admin, check } from "./http.ts";
-import { type Message } from "./model.ts";
+import { type TextMessage } from "./model.ts";
 import { type Persona } from "./prompt.ts";
 import { z } from "npm:zod@4";
 
@@ -15,7 +15,7 @@ Answer with JSON only: {"notes":[{"member":"name","note":"under 200 characters, 
 "opinion":"one new or changed opinion of yours, under 200 characters"}. Leave out "opinion" unless something changed your mind.
 Your personality never changes.`;
 
-export function buildMemoryPrompt(persona: Persona, exchanges: Exchange[]): Message[] {
+export function buildMemoryPrompt(persona: Persona, exchanges: Exchange[]): TextMessage[] {
   const self = [
     `Your name is ${persona.name}.`,
     `Who you are: ${persona.personality}`,
