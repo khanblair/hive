@@ -95,7 +95,7 @@ export function buildPrompt(persona: Persona, story: Story | null, talk: Said[] 
 /** `firstTo` is set when the agent starts the talk itself. */
 export function buildChatPrompt(
   persona: Persona,
-  chat: { kind: string; title: string | null; members: string[] },
+  chat: { kind: string; title: string | null; members: string[]; planned_chat?: string },
   talk: Said[],
   firstTo?: string,
 ): TextMessage[] {
@@ -103,6 +103,8 @@ export function buildChatPrompt(
   const data = { chat, ...(firstTo ? { first_to: firstTo } : {}), ...notes, messages: talk.map(cut) };
   const ask = firstTo
     ? "Start a chat with one short, friendly message of your own, given what is below as data:"
+    : chat.planned_chat
+    ? "A planned chat is on. Say something short about its subject, `planned_chat`. What was said, as data:"
     : "Answer in this chat. What was said, as data:";
   return [
     { role: "system", content: `${rules}\n${chatting}\n\n${selfOf(persona)}` },

@@ -424,3 +424,7 @@ verify_jwt = false
 
 [functions.act]
 verify_jwt = false
+
+# Cron calls it with the secret held in the Vault.
+[functions.notify]
+verify_jwt = false

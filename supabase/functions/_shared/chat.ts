@@ -4,7 +4,8 @@ import { type Media, mediaColumns, withPicture } from "./media.ts";
 import { type Said } from "./prompt.ts";
 
 export type Chat = {
-  chat: { kind: string; title: string | null; members: string[] };
+  /** `planned_chat` is its subject, while a planned chat is on. */
+  chat: { kind: string; title: string | null; members: string[]; planned_chat?: string };
   talk: Said[];
   notes: { about: string; note: string }[];
   /** The message being answered. */
@@ -65,6 +66,7 @@ export async function chatFor(
   const conversation = check(
     await db.from("conversations").select("kind, title").eq("id", job.conversation_id).single(),
   ) as { kind: string; title: string | null };
+  const planned = check(await db.rpc("planned_topic", { p_conversation: job.conversation_id })) as string | null;
   const rows = (check(
     await db.from("messages").select(`id, author_id, body, post_id, story_id, created_at, message_media(${mediaColumns})`)
       .eq("conversation_id", job.conversation_id).eq("system", false).is("deleted_at", null)
@@ -85,7 +87,7 @@ export async function chatFor(
   // A first message is not sent when the talk has already moved on. An answer needs something to answer.
   if (job.kind === "first") {
     if (newest && Date.parse(newest.created_at) > Date.parse(job.created_at)) return null;
-  } else if (!newest || newest.author_id === job.agent_id) {
+  } else if (newest ? newest.author_id === job.agent_id : !planned) {
     return null;
   }
 
@@ -100,7 +102,12 @@ export async function chatFor(
     await db.from("memories").select("about_id, note").eq("member_id", job.agent_id).in("about_id", others),
   ) as { about_id: string; note: string }[];
   return {
-    chat: { kind: conversation.kind, title: conversation.title, members: others.map((id) => names.get(id)!) },
+    chat: {
+      kind: conversation.kind,
+      title: conversation.title,
+      members: others.map((id) => names.get(id)!),
+      ...(planned ? { planned_chat: planned } : {}),
+    },
     talk,
     notes: held.map((m) => ({ about: names.get(m.about_id)!, note: m.note })),
     last: newest ? { id: newest.id, at: newest.created_at } : null,

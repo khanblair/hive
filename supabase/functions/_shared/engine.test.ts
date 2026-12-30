@@ -1,6 +1,8 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "jsr:@std/assert@1";
 import { mayDo, parseActions } from "./actions.ts";
+import { resultOf, testKey } from "./ai-test.ts";
 import { costOf, estimate } from "./budget.ts";
+import { batches, toExpo } from "./push.ts";
 import { parseKeyRequest } from "./key-rules.ts";
 import { complete, failureFor, fakeCompletion, ModelError } from "./model.ts";
 import { cleanUrl, parseFeed, parseSearch, plain } from "./news/parse.ts";
@@ -221,4 +223,22 @@ Deno.test("a picture is told in words first, and costed when it is sent", () => 
   const prices = { priceIn: 1, priceOut: 0 };
   const picture = [{ role: "user" as const, content: [{ type: "image_url" as const, image_url: { url: "x".repeat(900_000) } }] }];
   assertEquals(estimate(prices, picture), 0.002);
+});
+
+Deno.test("a key test reads each failure differently", async () => {
+  assertEquals(resultOf(401, 1), { ok: false, error: "key_refused" });
+  assertEquals(resultOf(402, 1), { ok: false, error: "no_credit" });
+  assertEquals(resultOf(500, 1), { ok: false, error: "provider_down" });
+  assertEquals(resultOf(200, 9), { ok: true, ms: 9 });
+  assertEquals(await testKey("deepseek", ""), { ok: false, error: "key_missing" });
+  const offline = await testKey("deepseek", "k", () => Promise.reject(new TypeError("offline")));
+  assertEquals(offline, { ok: false, error: "no_network" });
+});
+
+Deno.test("a push carries the buttons of its kind", () => {
+  const push = { token: "t", title: "a", body: "b", data: { chat: "c" }, kind: "message" };
+  assertEquals(toExpo(push).categoryId, "chat");
+  assertEquals(toExpo({ ...push, kind: "tag" }).categoryId, "post");
+  assertEquals(toExpo({ ...push, kind: "summary" }).categoryId, undefined);
+  assertEquals(batches([1, 2, 3], 2), [[1, 2], [3]]);
 });
