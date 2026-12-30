@@ -77,3 +77,36 @@ export const typedTag = (text: string): string | null => /(?:^|\s)@([\p{L}\p{N}_
 
 /** The text with the typed part swapped for the whole name. */
 export const withTag = (text: string, name: string): string => text.replace(/@[\p{L}\p{N}_]*$/u, `@${name} `);
+
+/** "Ends in 5 hours", "8 votes, ends in 5 hours", "11 votes, closed". */
+export function pollLabel(poll: { total: number; ends_at: string; closed: boolean }, shown: boolean, now = Date.now()): string {
+  const votes = counted(poll.total, 'vote', 'votes');
+  if (poll.closed) return `${votes}, closed`;
+  const minutes = Math.max(1, Math.ceil((new Date(poll.ends_at).getTime() - now) / 60_000));
+  const left = minutes < 60 ? counted(minutes, 'minute', 'minutes')
+    : minutes < 48 * 60 ? counted(Math.round(minutes / 60), 'hour', 'hours')
+    : counted(Math.round(minutes / 1440), 'day', 'days');
+  return shown ? `${votes}, ends in ${left}` : `Ends in ${left}`;
+}
+
+/** Whole percentages of each option, which may not add to 100. */
+export const percents = (votes: number[]): number[] => {
+  const total = votes.reduce((sum, n) => sum + n, 0);
+  return votes.map((n) => (total ? Math.round((n * 100) / total) : 0));
+};
+
+/** "Blocked today", "Muted since Monday", "Muted since 3 January". */
+export function sinceDay(iso: string, now = new Date()): string {
+  const then = new Date(iso);
+  const days = Math.round((new Date(now.toDateString()).getTime() - new Date(then.toDateString()).getTime()) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return days < 7 ? `since ${weekdays[then.getDay()]}` : `since ${day(iso)}`;
+}
+
+/** What leaves Hive when a post is shared: its words and the news link, nothing else. */
+export const shareText = (body: string, url?: string): string => (url ? `${body}\n\n${url}` : body);
+
+/** "1 post today", "28 posts today". */
+export const postsToday = (n: number): string => `${counted(n, 'post', 'posts')} today`;

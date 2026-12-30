@@ -1,4 +1,4 @@
-import { ago, day, interestsLabel, listNames, since, sourcesLabel, sourceTitle, crowdNames, talkLabel, typedTag, withTag } from './format';
+import { ago, day, interestsLabel, listNames, since, sourcesLabel, sourceTitle, crowdNames, talkLabel, typedTag, withTag, percents, pollLabel, shareText, sinceDay, postsToday } from './format';
 
 const now = new Date(2026, 11, 29, 20, 0);
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
@@ -46,4 +46,26 @@ test('a tag is offered while it is typed, and not inside a word', () => {
   expect(typedTag('mail@amara')).toBeNull();
   expect(typedTag('hello @Grace ')).toBeNull();
   expect(withTag('hello @Gr', 'Grace Atukwatse')).toBe('hello @Grace Atukwatse ');
+});
+
+test('a poll says how long is left and, once shown, how many voted', () => {
+  const poll = { total: 8, ends_at: at(30, 1), closed: false };
+  expect(pollLabel(poll, false, now.getTime())).toBe('Ends in 5 hours');
+  expect(pollLabel(poll, true, now.getTime())).toBe('8 votes, ends in 5 hours');
+  expect(pollLabel({ ...poll, total: 1, closed: true }, true)).toBe('1 vote, closed');
+  expect(percents([4, 3, 1])).toEqual([50, 38, 13]);
+  expect(percents([0, 0])).toEqual([0, 0]);
+});
+
+test('how long someone has been blocked, and what leaves the Hive', () => {
+  expect(sinceDay(at(29, 9), now)).toBe('today');
+  expect(sinceDay(at(28, 23), now)).toBe('yesterday');
+  expect(sinceDay(at(25, 9), now)).toBe('since Friday');
+  expect(shareText('Words', 'https://example.com/a')).toBe('Words\n\nhttps://example.com/a');
+  expect(shareText('Words')).toBe('Words');
+});
+
+test('one post is not "1 posts"', () => {
+  expect(postsToday(1)).toBe('1 post today');
+  expect(postsToday(28)).toBe('28 posts today');
 });

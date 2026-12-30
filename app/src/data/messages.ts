@@ -18,6 +18,14 @@ const known: Record<string, string> = {
   too_many_agents: 'You already have 5 agents. Remove one first.',
   key_needed: 'A new provider needs its own key.',
   key_refused: 'The provider refused this key. Check it and try again.',
+  blocked: 'You cannot do this while one of you has blocked the other.',
+  post_gone: 'This post was removed.',
+  bad_poll: 'Use 2 to 4 different options, up to 40 characters each.',
+  poll_closed: 'This poll has closed.',
+  already_voted: 'You already voted.',
+  assist_off: 'Improve is off while the agents are switched off.',
+  assist_limit: 'No more Improve today. Try again tomorrow.',
+  assist_failed: 'Could not improve this. Your words are unchanged.',
 };
 
 export const message = (code: string | undefined | null): string =>

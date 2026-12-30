@@ -13,7 +13,10 @@ export class ServerRefusal extends Error {
   }
 }
 
-export async function call<T = unknown>(name: 'join' | 'delete-account' | 'ingest' | 'keys', body?: object): Promise<T> {
+export async function call<T = unknown>(
+  name: 'join' | 'delete-account' | 'ingest' | 'keys' | 'assist' | 'remove-person',
+  body?: object,
+): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body: body ?? {} });
   if (error) throw new ServerRefusal(await functionError(error));
   return data as T;

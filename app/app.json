@@ -31,7 +31,18 @@
           }
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/plain"
+            ]
+          }
+        }
+      ]
     ],
     "scheme": "hive"
   }

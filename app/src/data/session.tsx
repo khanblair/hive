@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { dropDraft } from './draft';
 import { forget } from './saved';
 import { supabase } from './supabase';
 
@@ -17,6 +18,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         cache.clear();
         forget();
+        dropDraft();
       }
       setSession(next);
     });

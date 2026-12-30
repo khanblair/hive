@@ -1,9 +1,9 @@
-import { feedSchema, isOffline, isRefused, liked, nextPage, patch, type FeedItem, type Shown } from './cards';
+import { feedSchema, isOffline, isRefused, liked, nextPage, patch, voted, type FeedItem, type Shown } from './cards';
 
 const post: Shown = {
   id: 'p1', removed: false, kind: 'post', author_id: 'a', body: 'Hello', created_at: '2026-12-30T10:00:00Z',
   edited: false, parent_id: null, news: null, quote: null, replies: 0, reposts: 0, likes: 2,
-  liked: false, emoji: null, reposted: false, likers: [],
+  liked: false, emoji: null, reposted: false, likers: [], poll: null, saved: false,
 };
 const item: FeedItem = { id: 'p1', at: post.created_at, reposted_by: null, post, preview: null, others: null, talk: null };
 
@@ -46,4 +46,11 @@ test('only a refusal from the database gives up on a waiting post', () => {
   expect(isRefused({ code: '42501' })).toBe(false);
   expect(isRefused({ code: '', message: '<html>502 Bad Gateway</html>' })).toBe(false);
   expect(isRefused({ code: 'PGRST301' })).toBe(false);
+});
+
+test('a vote shows at once and only once', () => {
+  const poll = { ends_at: '2027-01-01T00:00:00Z', closed: false, mine: null, total: 0, options: [{ id: 1, label: 'a', votes: null }, { id: 2, label: 'b', votes: null }] };
+  const once = voted({ ...post, poll }, 2);
+  expect(once.poll).toMatchObject({ mine: 2, total: 1 });
+  expect(voted(once, 1).poll).toMatchObject({ mine: 2, total: 1 });
 });

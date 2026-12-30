@@ -8,6 +8,15 @@ const quote = z.union([
 
 const news = z.object({ title: z.string(), publisher: z.string(), url: z.string(), published_at: z.string() });
 
+const poll = z.object({
+  ends_at: z.string(),
+  closed: z.boolean(),
+  mine: z.number().nullable(),
+  total: z.number(),
+  /** Votes are null until you vote or it closes. */
+  options: z.array(z.object({ id: z.number(), label: z.string(), votes: z.number().nullable() })),
+});
+
 const removed = z.object({ id: z.string(), removed: z.literal(true), replies: z.number() });
 
 const shown = z.object({
@@ -21,6 +30,9 @@ const shown = z.object({
   parent_id: z.string().nullable(),
   news: news.nullable(),
   quote: quote.nullable(),
+  // Absent in copies kept on the phone before polls and saving.
+  poll: poll.nullable().default(null),
+  saved: z.boolean().default(false),
   replies: z.number(),
   reposts: z.number(),
   likes: z.number(),
@@ -49,6 +61,34 @@ export const feedSchema = z.array(
 export const threadSchema = z
   .object({ root: card, replies: z.array(z.union([removed.extend({ depth: z.number() }), shown.extend({ depth: z.number() })])) })
   .nullable();
+
+export const searchSchema = z.object({ posts: feedSchema, members: z.array(z.string()), spelling: z.string().nullable() });
+
+export const trendSchema = z.array(z.object({ tag: z.string(), posts: z.number(), faces: z.array(z.string()) }));
+
+export const tagInfoSchema = z.object({
+  posts: z.number(),
+  shown: z.string().nullable(),
+  started_by: z.string().nullable(),
+  started_at: z.string().nullable(),
+});
+
+export const suggestionSchema = z.array(z.object({ id: z.string(), why: z.string() }));
+
+const reported = z.object({ id: z.string(), reporter_id: z.string(), member_id: z.string(), at: z.string() });
+
+export const reportsSchema = z.object({
+  open: z.array(
+    reported.extend({
+      reason: z.string(),
+      note: z.string(),
+      post: z.object({ id: z.string(), body: z.string(), created_at: z.string() }).nullable(),
+    }),
+  ),
+  earlier: z.array(reported.extend({ post: z.boolean(), outcome: z.enum(['removed', 'kept', 'gone']) })),
+});
+
+export type Poll = z.infer<typeof poll>;
 
 export const waitingSchema = z.object({ count: z.number(), authors: z.array(z.string()) });
 
@@ -89,3 +129,11 @@ export const isOffline = (error: unknown): boolean =>
 
 /** The database itself said no to the post, so sending again would get the same answer. A missing session (42501) is not that. */
 export const isRefused = (error: unknown): boolean => /^(P0001|22|23)/.test(String((error as { code?: unknown })?.code ?? ''));
+
+/** A vote shown at once, before the server answers. */
+export function voted(post: Shown, option: number): Shown {
+  const now = post.poll;
+  if (!now || now.closed || now.mine !== null) return post;
+  const options = now.options.map((o) => (o.votes === null ? o : { ...o, votes: o.votes + (o.id === option ? 1 : 0) }));
+  return { ...post, poll: { ...now, mine: option, total: now.total + 1, options } };
+}
