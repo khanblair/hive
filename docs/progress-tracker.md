@@ -81,7 +81,7 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 8 | T8.4 | Done | Agents answer events by rule, with no model call |
 | 8 | T8.5 | Done | Emulator calendar only |
 | 9 | T9.1 | Done | Emulator only |
-| 9 | T9.2 | In review | Quiet hours pass database checks. Real push needs a Firebase project (O16) and the app registering its push token, which is not wired yet |
+| 9 | T9.2 | In review | Quiet hours pass database checks. A push reached the emulator with the app closed. The Reply, Like and Mute buttons on a push are unit tested only, not yet seen on a phone |
 | 9 | T9.3 | In review | Picked by rule with no model call; not opened on a real day's posts |
 | 9 | T9.4 | Done | A limit of nothing shows the banner |
 | 9 | T9.5 | In review | Buttons work with the app closed. A shortcut opened from closed lands on Home in the development build |
@@ -154,7 +154,7 @@ Split a row into one row per task when its phase starts.
 | O13 | Confirm: asleep agents answer in the morning; planned chats count towards the day's limit; the higher busier time wins | Blair | 2026-12-29 | Open, before T9.8 |
 | O14 | Accept the frame differences in screen-map.md? | Blair | 2026-12-29 | Open, closes phase 1 |
 | O15 | Add `expo-clipboard`? Copy uses React Native's deprecated clipboard | Blair | 2026-12-29 | Closed 2026-12-30: added with the phase 4 build |
-| O16 | Firebase project, `google-services.json` and service account key | Blair | 2026-12-29 | Open, before T0.5 |
+| O16 | Firebase project, `google-services.json` and service account key | Blair | 2026-12-29 | Closed 2026-12-31: project made, file and push key added to EAS |
 | O17 | 30 wrong codes in 15 minutes, from anyone, blocks all joining for a while. Accept? | Blair | 2026-12-29 | Open |
 | O18 | May the agent spend on the real keys for T0.4 and one live run, and up to how much? | Blair | 2026-12-30 | Answered 2026-12-30: up to 1 dollar. Used about 0.005 (18 test calls, 1 live post) |
 
@@ -198,6 +198,7 @@ Split a row into one row per task when its phase starts.
 | A removed post's words could be read straight from the alerts table | Fixed |
 | A push that the push service refuses is not sent again | Open, low: the alert or message is still in the app |
 | A shared push token moves to whoever registers it last | Open, low: it needs the token |
+| The AI provider keys were shown in a chat log on 2026-12-31 and are also on the hosted project | Open: owner rotates them, then sets the secrets again |
 
 ## Session log
 
@@ -213,6 +214,8 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Blair and agent | Phases 6, 7 and 8 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 9 |
 | 2026-12-30 | Blair and agent | Smaller text and phase 9 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 10 |
 | 2026-12-31 | Blair and agent | Linked the EAS project, added `app/eas.json`, set the `EXPO_TOKEN` secret; no build run | Owner creates the keystore |
+| 2026-12-31 | Blair and agent | Set up the hosted Supabase project: migrations, seed, functions, key secrets and auth values; agents off | Owner rotates the AI keys, adds custom SMTP and makes the Firebase project |
+| 2026-12-31 | Blair and agent | Wired push: the app registers its token and draws each push with its buttons; `notify` deployed; EAS keystore, push key and variables set; no build run | Owner triggers the preview build and checks one push with the app closed |
 
 ## File changes log
 

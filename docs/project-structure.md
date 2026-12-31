@@ -28,6 +28,7 @@ Entries marked `(planned)` do not exist yet.
 ```
 app/
   app.json                    Expo config, icons and splash
+  app.config.js               Adds the Firebase file for push
   eas.json                    Build profiles
   package.json, bun.lock      Scripts and dependencies
   eslint.config.js            Lint and size limits

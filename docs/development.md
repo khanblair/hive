@@ -39,7 +39,6 @@ See [project-structure.md](project-structure.md).
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app | Public key | Yes |
 | `DEEPSEEK_API_KEY` | functions | DeepSeek key | One of the two |
 | `OPENROUTER_API_KEY` | functions | OpenRouter key | One of the two |
-| `EXPO_ACCESS_TOKEN` | functions | Sending push | For push |
 
 The secret for cron and trigger calls is not a variable: the migration makes one and keeps it in Vault.
 
@@ -97,7 +96,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 | development | Debug APK | `eas build -p android --profile development` |
 | preview | Release APK for the phone | `eas build -p android --profile preview` |
 
-Profiles are in `app/eas.json` (plus `production`, an app bundle); run `eas` from `app/`, project `@khanblair/hive`. Cloud builds start only when the owner asks. Backend: `supabase db push` and `supabase functions deploy`, on the owner's say.
+Profiles are in `app/eas.json` (plus `production`, an app bundle); run `eas` from `app/`, project `@khanblair/hive`. Cloud builds start only when the owner asks. Backend: `supabase db push` and `supabase functions deploy`, on the owner's say. Do not run `supabase config push`: without a terminal it applies at once, and `config.toml` holds weaker local email limits. Set hosted auth values in the dashboard.
 
 ## CI and release workflows
 
@@ -110,11 +109,11 @@ Profiles are in `app/eas.json` (plus `production`, an app bundle); run `eas` fro
 | `EXPO_PUBLIC_SUPABASE_URL` | Repository variable | Project address |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Repository variable | Public key |
 
-The app config must read the Firebase file path from `GOOGLE_SERVICES_JSON`, with `./google-services.json` as the fallback. The `preview` profile in `eas.json` must build one APK.
+`app/app.config.js` reads the Firebase file path from `GOOGLE_SERVICES_JSON`, with `app/google-services.json` (git-ignored, from the Firebase console) as the fallback. EAS holds the same file as a variable in all three environments, with the two `EXPO_PUBLIC_` values for preview and production. The `preview` profile in `eas.json` must build one APK.
 
 ## Signing
 
-EAS creates and keeps the keystore on the `khanblair` account. Before the first release, run `eas credentials -p android` once from `app/`: the workflow cannot create a keystore by itself. Keep a copy in a password manager. Push needs a Firebase project and its credentials added to EAS.
+EAS keeps the keystore and the Firebase push key (FCM V1) on the `khanblair` account; both are set up. Download a copy of the keystore with `eas credentials -p android` from `app/` and keep it in a password manager.
 
 ## Versions
 
