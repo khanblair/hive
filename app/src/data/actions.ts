@@ -1,6 +1,7 @@
 // Every change the app can make. Each throws the server's error.
 import { supabase, functionError } from './supabase';
 import type { Activity } from './format';
+import { allowPush, forgetPushToken } from './push';
 
 const check = <T extends { error: unknown }>(result: T): T => {
   if (result.error) throw result.error;
@@ -36,6 +37,7 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signOut() {
+  await forgetPushToken();
   check(await supabase.auth.signOut({ scope: 'local' }));
 }
 
@@ -57,7 +59,11 @@ export async function refreshAccount() {
 }
 
 export async function deleteAccount() {
-  await call('delete-account');
+  await forgetPushToken();
+  await call('delete-account').catch((failure: unknown) => {
+    allowPush();
+    throw failure;
+  });
   // The account is gone, so only the phone's copy is left to clear.
   await supabase.auth.signOut({ scope: 'local' });
 }

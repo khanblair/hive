@@ -5,6 +5,7 @@ import { useQuickActionRouting } from 'expo-quick-actions/router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { act, open, setUpNotifications, showDue } from '../../data/notifications';
+import { allowPush, registerPushToken } from '../../data/push';
 
 const every = 20_000;
 
@@ -19,8 +20,12 @@ export function usePhone(signedIn: boolean) {
     if (!signedIn) return;
     void QuickActions.setItems(shortcuts);
     void setUpNotifications();
+    allowPush();
     const look = () => {
-      if (AppState.currentState === 'active') void showDue();
+      if (AppState.currentState !== 'active') return;
+      // Tried on every look, so it also works when alerts are allowed later.
+      void registerPushToken();
+      void showDue();
     };
     look();
     const timer = setInterval(look, every);
