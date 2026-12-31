@@ -63,11 +63,10 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
-          mkdir -p "$RUNNER_TEMP/release"
           eas build --platform android --profile preview --local --non-interactive \
-            --output "$RUNNER_TEMP/release/hive-${GITHUB_REF_NAME#v}.apk"
-      - name: Write the checksum
-        run: cd "$RUNNER_TEMP/release" && sha256sum ./*.apk > SHA256SUMS
+            --output "$RUNNER_TEMP/artifact"
+      - name: Name the APKs and write their checksums
+        run: bash scripts/collect-apks.sh "$RUNNER_TEMP/artifact" "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/release"
       - uses: actions/upload-artifact@v7
         with:
           name: apk
@@ -87,5 +86,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" ./*.apk SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-            --title "Hive ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+          # arm64 goes up first: version 1.0.0 takes the first APK it is given.
+          gh release create "$GITHUB_REF_NAME" ./*-arm64.apk --repo "$GITHUB_REPOSITORY" \
+            --title "Hive ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag --draft
+          gh release upload "$GITHUB_REF_NAME" ./*-armv7.apk ./*-universal.apk SHA256SUMS --repo "$GITHUB_REPOSITORY"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest --repo "$GITHUB_REPOSITORY"
