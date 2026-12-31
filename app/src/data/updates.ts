@@ -1,6 +1,7 @@
 // Updates. Small ones come through Expo Updates, which has no host chosen yet and so stays quiet.
 // Bigger ones are the APK on the latest release. Nothing restarts or installs without a tap.
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 import { File, Paths } from 'expo-file-system';
 import { getContentUriAsync } from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
@@ -8,6 +9,7 @@ import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { pickApk } from './apk-choice';
 import { localNow, saveLocal } from './local-settings';
 
 const latest = 'https://api.github.com/repos/khanblair/hive/releases/latest';
@@ -92,7 +94,7 @@ async function checkApk(byHand: boolean): Promise<void> {
   if (answer.status === 404) return set({ status: 'current' });
   const found = release.parse(await answer.json());
   const version = found.tag_name.replace(/^v/, '');
-  const apk = found.assets.find((asset) => asset.name.endsWith('.apk'));
+  const apk = pickApk(found.assets, Device.supportedCpuArchitectures);
   if (!apk || !newer(version, appVersion)) return set({ status: 'current' });
   set({ kind: 'apk', version, notes: (found.body ?? '').split('\n').map((line) => line.replace(/^[-*#\s]+/, '')).filter(Boolean).slice(0, 4) });
   const { autoDownload, wifiOnly } = localNow();
