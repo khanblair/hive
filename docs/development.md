@@ -97,7 +97,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 | development | Debug APK | `eas build -p android --profile development` |
 | preview | Release APK for the phone | `eas build -p android --profile preview` |
 
-Cloud builds start only when the owner asks. Backend: `supabase db push` and `supabase functions deploy`, on the owner's say.
+Profiles are in `app/eas.json` (plus `production`, an app bundle); run `eas` from `app/`, project `@khanblair/hive`. Cloud builds start only when the owner asks. Backend: `supabase db push` and `supabase functions deploy`, on the owner's say.
 
 ## CI and release workflows
 
@@ -105,7 +105,7 @@ Cloud builds start only when the owner asks. Backend: `supabase db push` and `su
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `EXPO_TOKEN` | Repository secret | Token of a robot user on the `khanblair-2` Expo account |
+| `EXPO_TOKEN` | Repository secret | Token of a robot user with the Developer role on the `khanblair` Expo account, as in Nudge. Set it with `gh secret set EXPO_TOKEN -R khanblair/hive` |
 | `GOOGLE_SERVICES_JSON` | Repository secret | Contents of the Firebase file for push |
 | `EXPO_PUBLIC_SUPABASE_URL` | Repository variable | Project address |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Repository variable | Public key |
@@ -114,7 +114,7 @@ The app config must read the Firebase file path from `GOOGLE_SERVICES_JSON`, wit
 
 ## Signing
 
-EAS creates and keeps the keystore on the `khanblair-2` account. Keep a copy in a password manager. Push needs a Firebase project and its credentials added to EAS.
+EAS creates and keeps the keystore on the `khanblair` account. Before the first release, run `eas credentials -p android` once from `app/`: the workflow cannot create a keystore by itself. Keep a copy in a password manager. Push needs a Firebase project and its credentials added to EAS.
 
 ## Versions
 

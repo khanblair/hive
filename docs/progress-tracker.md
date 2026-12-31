@@ -134,6 +134,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | "What you missed" is the day's most talked about posts, by rule | No spend | architecture |
 | 2026-12-30 | "Mute 1 hour" quiets that chat, or holds all pushes for an hour when pressed on a post | Default | architecture |
 | 2026-12-30 | `expo-alternate-app-icons` for the five icons | Supports SDK 58 | library-docs |
+| 2026-12-31 | The EAS project is `@khanblair/hive`, with the same three build profiles as Nudge | Owner | development |
 
 ## Open questions
 
@@ -211,6 +212,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Blair and agent | Phases 4 and 5 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 6 |
 | 2026-12-30 | Blair and agent | Phases 6, 7 and 8 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 9 |
 | 2026-12-30 | Blair and agent | Smaller text and phase 9 built, checked on the emulator, committed and pushed | Owner tries them, then says whether to start phase 10 |
+| 2026-12-31 | Blair and agent | Linked the EAS project, added `app/eas.json`, set the `EXPO_TOKEN` secret; no build run | Owner creates the keystore |
 
 ## File changes log
 
@@ -225,6 +227,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Added search, hashtag, saved, follows, blocked and reports screens, the composer tools, `assist` and `remove-person`, three migrations, `expo-sharing` and `expo-clipboard` |
 | 2026-12-30 | Added story, chat, group, community and event screens, three migrations, `app/assets/library`, `expo-calendar` and `expo-image-manipulator` |
 | 2026-12-30 | Added alert, settings, schedule and update screens, one migration, `notify` and `test-ai`, `app/index.ts`, app icons, and seven native libraries |
+| 2026-12-31 | Added `app/eas.json` and the EAS project ID and owner in `app/app.json` |
 
 ## Doc changes log
 
@@ -243,6 +246,7 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Phases 4 and 5 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phases 6 to 8 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phase 9 carried into the same files, `ui-tokens.md` and `mobile.md` |
+| 2026-12-31 | EAS account and profiles corrected in `development.md` and `project-structure.md` |
 
 ## Notes for later
 
