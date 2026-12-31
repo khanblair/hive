@@ -157,4 +157,7 @@ Goal: v1 runs on your phone. Needs: phases 0 to 9. Testing: release checklist an
 | T10.1 | Security release checklist | All items pass |
 | T10.2 | Performance budgets measured | Numbers recorded in the tracker |
 | T10.3 | Set release secrets, tag `v1.0.0`, install the APK | `release.yml` publishes it; installed and used for a day |
-| T10.4 | Download page on GitHub Pages; APKs split by processor | Page links the release; `arm64` APK installs |
+| T10.4 | Three APKs, `arm64`, `armv7` and `universal`, as in Nudge (F31) | A release holds the three and `SHA256SUMS`, with no x86 code; `arm64` installs and is under 60 MB |
+| T10.5 | The app downloads the APK for its processor | A test picks the right file, and `universal` when unsure. Lands before a release is shared |
+| T10.6 | Download page and guide in `site/`, pictures from the design board | Reads well at 360 dp and on a laptop, light and dark; buttons open the latest release |
+| T10.7 | Publish with `pages.yml` | The page is live and deploys when `site/` changes |

@@ -27,6 +27,8 @@ Check this file first. A new library needs: a clear need, recent releases, an MI
 | Font | expo-font, @expo-google-fonts/* (inter, dm-sans, manrope, nunito, space-grotesk, bricolage-grotesque, lora, atkinson-hyperlegible, jetbrains-mono) | 58, 0.4 | User-chosen fonts | Bundled; import one weight by path |
 | Server | fast-xml-parser | set at install | Read RSS | Small; confirm it runs on Deno in T0.3 |
 | Updates | expo-updates | 58 | Small updates | Official |
+| APK choice | expo-device | 58 | Which processor the phone has | Official |
+| APK splits | expo-build-properties | 58 | Builds only the two ARM types | Official |
 | Updates | expo-network | 58 | "Wi-Fi only" downloads | Official |
 | Look | expo-blur | 58 | Translucent bars | Official |
 | Feel | expo-haptics | 58 | Light vibration | Official |

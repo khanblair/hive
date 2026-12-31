@@ -91,7 +91,10 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 9 | T9.9 | Done | Fake model only |
 | 9 | T9.10 | Done | Database checks pass |
 | 9 | T9.11 | In review | No release and no update host yet (O12), so nothing was downloaded or installed |
-| 10 | T10.1, T10.2, T10.3, T10.4 | Not started | Owner installs |
+| 10 | T10.1, T10.2 | Not started | |
+| 10 | T10.3 | In review | `v1.0.0` published and installed by the owner |
+| 10 | T10.4, T10.5 | In review | Ships as `v1.0.1`. Sizes and install checked after the release run |
+| 10 | T10.6, T10.7 | In review | Built from the design board; the owner reads it on a phone |
 
 Split a row into one row per task when its phase starts.
 
@@ -216,6 +219,8 @@ Split a row into one row per task when its phase starts.
 | 2026-12-31 | Blair and agent | Linked the EAS project, added `app/eas.json`, set the `EXPO_TOKEN` secret; no build run | Owner creates the keystore |
 | 2026-12-31 | Blair and agent | Set up the hosted Supabase project: migrations, seed, functions, key secrets and auth values; agents off | Owner rotates the AI keys, adds custom SMTP and makes the Firebase project |
 | 2026-12-31 | Blair and agent | Wired push: the app registers its token and draws each push with its buttons; `notify` deployed; EAS keystore, push key and variables set; no build run | Owner triggers the preview build and checks one push with the app closed |
+| 2026-12-31 | Blair and agent | Tagged `v1.0.0`, one APK. Scoped F31: three APKs and a download page (T10.4 to T10.7); nothing built | Owner approves the scope and says which version carries the three APKs |
+| 2026-12-31 | Blair and agent | Hosted agents switched to live. Built F31: three APKs, the in-app choice, the download page and `pages.yml` | Owner reads the page and installs `v1.0.1` |
 
 ## File changes log
 

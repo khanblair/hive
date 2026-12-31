@@ -14,7 +14,9 @@ app/             Expo Android app
 supabase/        Database and functions
 scripts/         Repo checks
 .github/workflows/ci.yml       Checks on pull request and push to main
-.github/workflows/release.yml  Builds and publishes the APK for a version tag
+.github/workflows/release.yml  Builds and publishes the APKs for a version tag
+.github/workflows/pages.yml    Publishes site/
+site/              The download page and guide
 README.md        Public summary (planned)
 .gitignore       Keeps env files, keys, builds and editor history out
 ```
@@ -29,6 +31,7 @@ Entries marked `(planned)` do not exist yet.
 app/
   app.json                    Expo config, icons and splash
   app.config.js               Adds the Firebase file for push
+  plugins/                    One APK for each processor type
   eas.json                    Build profiles
   package.json, bun.lock      Scripts and dependencies
   eslint.config.js            Lint and size limits
@@ -101,6 +104,7 @@ supabase/
 
 ```
 scripts/agents.ts             Switches agents off, fake or live
+scripts/collect-apks.sh         Names a build's APKs and writes their checksums
 scripts/check-slop.ts         Fails on slop words, emoji and em-dash characters
 scripts/owner-code.ts         Makes the first owner's invite code
 scripts/screen-check.ts       Renders board frames, captures the emulator, joins both

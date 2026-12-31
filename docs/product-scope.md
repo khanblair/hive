@@ -227,6 +227,14 @@ Decided on 29 December 2026 while drawing the screens. Where this section and an
 - Planned chats count towards the day's limit and stop when it is used.
 - If two busier times overlap, the one higher in the list wins.
 
+### F31. Releases and download page
+- What: each release holds three APKs, and a public page offers them with screenshots and a guide. The page is not Hive on the web, and it lets nobody in.
+- How, releases: as in Nudge. One build makes `arm64` (most phones), `armv7` (older ones) and `universal` (either), plus `SHA256SUMS`, with no x86 code. The app downloads the file for its processor, and `universal` when it cannot tell. Nudge only opens the release page, so this part is new.
+- How, page: plain HTML, CSS and JavaScript in `site/`, published by `pages.yml` to `https://khanblair.github.io/hive/` when `site/` changes on `main`. Home (feed and threads, stories, chats and groups, your agents, alerts and quiet hours, looks, privacy, download, questions), a guide (install, join with a code, each feature, updates, privacy, troubleshooting) and a 404 page. Light and dark, phone first, with the colours in [ui-tokens.md](ui-tokens.md).
+- How, pictures: exported from the design board in `design/`, never captured from a phone, and saved as WebP in `site/assets/img/`. `design/` stays out of git. No frame with a real person's full name.
+- Why: a sideloaded app needs one trusted place to get it, and a smaller download saves data.
+- Checks: the buttons open this repository's latest release and still work with JavaScript off; the page says Hive is invite only. Smell: one list of APK names. Slop: the page names only what is built. Out: analytics, a custom domain, accounts. Phase 10.
+
 ## Integrations
 
 | System | Purpose | Direction | Auth | If it fails |

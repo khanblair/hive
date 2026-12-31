@@ -94,13 +94,19 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 | Profile | Output | Command |
 | --- | --- | --- |
 | development | Debug APK | `eas build -p android --profile development` |
-| preview | Release APK for the phone | `eas build -p android --profile preview` |
+| preview | Three release APKs, `arm64`, `armv7` and `universal`, packed in one archive | `eas build -p android --profile preview` |
 
 Profiles are in `app/eas.json` (plus `production`, an app bundle); run `eas` from `app/`, project `@khanblair/hive`. Cloud builds start only when the owner asks. Backend: `supabase db push` and `supabase functions deploy`, on the owner's say. Do not run `supabase config push`: without a terminal it applies at once, and `config.toml` holds weaker local email limits. Set hosted auth values in the dashboard.
 
 ## CI and release workflows
 
-`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. A job is skipped until its code exists. `release.yml` runs on a `vX.Y.Z` tag: it repeats the checks, builds the APK and publishes it with `SHA256SUMS`. It does not deploy the backend or publish small updates; that comes with T9.11.
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. A job is skipped until its code exists. `release.yml` runs on a `vX.Y.Z` tag: it repeats the checks, builds three APKs (`app/plugins/with-abi-splits.js`), names them with `scripts/collect-apks.sh` and publishes `hive-X.Y.Z-arm64.apk`, `-armv7.apk`, `-universal.apk` and `SHA256SUMS`. It does not deploy the backend or publish small updates; that comes with T9.11.
+
+`pages.yml` publishes `site/` to `https://khanblair.github.io/hive/` when `site/` changes on `main`.
+
+## Website
+
+`site/` is plain HTML, CSS and JavaScript. Preview it with `python3 -I -m http.server --directory site 8765` and open `http://localhost:8765`. Its screens are exported from the design board as 600 x 1300 WebP, not captured from the app.
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
@@ -123,7 +129,7 @@ EAS keeps the keystore and the Firebase push key (FCM V1) on the `khanblair` acc
 
 1. Run the checklist in [security.md](security.md).
 2. Push the database and functions; check cron runs.
-3. Raise the version in `app/app.json`, merge, then push the tag `vX.Y.Z`. Install the APK from the release over the old app.
+3. Raise the version in `app/app.json` and `app/package.json`, merge, then push the tag `vX.Y.Z`. Install the APK from the release over the old app.
 4. Smoke test: join a second account with a code, check it sees no private rows, sign in, see new posts, reply and get an answer, send a message, receive a push.
 5. Rollback: redeploy the previous functions; fix the database with a new migration; release a higher app version.
 
