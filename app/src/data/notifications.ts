@@ -1,5 +1,6 @@
-// Notifications: their buttons, what each press does, and the stand-in for a push service.
-// Until there is a Firebase project, the app itself shows what is due while it is running.
+// Notifications: their buttons, what each press does, and showing what is due.
+// A push carries words only and the app draws it, closed or open, because a notification the phone
+// draws itself has no buttons. While the app runs it also shows what is due itself.
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
@@ -12,14 +13,20 @@ const task = 'hive-notification-action';
 
 const fields = z.object({ kind: z.string().optional(), post: z.string().optional(), chat: z.string().optional(), summary: z.string().optional() });
 // From a push service the data can arrive as text.
-const carried = z.preprocess((value) => {
-  if (typeof value !== 'string') return value;
-  try {
-    return JSON.parse(value) as unknown;
-  } catch {
-    return null;
-  }
-}, fields);
+const asText = <T extends z.ZodType>(shape: T) =>
+  z.preprocess((value) => {
+    if (typeof value !== 'string') return value;
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      return null;
+    }
+  }, shape);
+const carried = asText(fields);
+
+// A push that just arrived. One with a notification of its own is already on screen.
+const words = z.looseObject({ kind: z.string(), title: z.string(), body: z.string() });
+const pushed = z.object({ notification: z.null(), data: z.object({ dataString: asText(words) }) });
 
 type Pressed = { actionIdentifier: string; userText?: string; notification: { request: { identifier: string; content: { data?: unknown; dataString?: string } } } };
 
@@ -90,9 +97,30 @@ export function open(pressed: Pressed) {
   else if (to.data.summary) router.push('/missed');
 }
 
-// Defined as the file loads, so that it is there when the phone wakes the app for a press.
+const categoryOf = (kind: string) =>
+  kind === 'reply' || kind === 'tag' ? 'post' : kind === 'message' || kind === 'planned' ? 'chat' : undefined;
+
+type Shown = { kind: string; title: string; body: string; data: Record<string, unknown> };
+
+async function show({ kind, title, body, data }: Shown) {
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body, data: { ...data, kind }, categoryIdentifier: categoryOf(kind) },
+    trigger: { channelId: kind === 'summary' ? 'summary' : 'messages' },
+  });
+}
+
+/** Draws a push from the push service. */
+export async function arrived(payload: unknown) {
+  const read = pushed.safeParse(payload);
+  if (!read.success) return;
+  const { kind, title, body, ...data } = read.data.data.dataString;
+  await show({ kind, title, body, data });
+}
+
+// Defined as the file loads, so that it is there when the phone wakes the app for a push or a press.
 TaskManager.defineTask<Notifications.NotificationTaskPayload>(task, async ({ data }) => {
   if (data && 'actionIdentifier' in data) await act(data as unknown as Pressed);
+  else await arrived(data);
 });
 
 const background = { opensAppToForeground: false };
@@ -113,18 +141,10 @@ export async function setUpNotifications() {
 
 const due = z.array(z.object({ kind: z.string(), title: z.string(), body: z.string(), data: z.record(z.string(), z.unknown()) }));
 
-const categoryOf = (kind: string) =>
-  kind === 'reply' || kind === 'tag' ? 'post' : kind === 'message' || kind === 'planned' ? 'chat' : undefined;
-
 /** Shows what is due and not yet shown. Quiet hours are kept by the server. */
 export async function showDue() {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   const read = due.safeParse((await supabase.rpc('my_pushes')).data);
   if (!read.success) return;
-  for (const push of read.data) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: push.title, body: push.body, data: { ...push.data, kind: push.kind }, categoryIdentifier: categoryOf(push.kind) },
-      trigger: { channelId: push.kind === 'summary' ? 'summary' : 'messages' },
-    });
-  }
+  for (const push of read.data) await show(push);
 }

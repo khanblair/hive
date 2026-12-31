@@ -235,10 +235,8 @@ Deno.test("a key test reads each failure differently", async () => {
   assertEquals(offline, { ok: false, error: "no_network" });
 });
 
-Deno.test("a push carries the buttons of its kind", () => {
+Deno.test("a push carries words only, so that the app draws it", () => {
   const push = { token: "t", title: "a", body: "b", data: { chat: "c" }, kind: "message" };
-  assertEquals(toExpo(push).categoryId, "chat");
-  assertEquals(toExpo({ ...push, kind: "tag" }).categoryId, "post");
-  assertEquals(toExpo({ ...push, kind: "summary" }).categoryId, undefined);
+  assertEquals(toExpo(push), { to: "t", priority: "high", data: { chat: "c", kind: "message", title: "a", body: "b" } });
   assertEquals(batches([1, 2, 3], 2), [[1, 2], [3]]);
 });
