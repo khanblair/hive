@@ -95,6 +95,10 @@ Task text is in [build-plan.md](build-plan.md). Owner is the agent unless noted 
 | 10 | T10.3 | In review | `v1.0.0` published and installed by the owner |
 | 10 | T10.4, T10.5 | In review | Ships as `v1.0.1`. Sizes and install checked after the release run |
 | 10 | T10.6, T10.7 | In review | Built from the design board; the owner reads it on a phone |
+| 11 | T11.1 to T11.6 | In review | Tested locally and deployed on 2027-01-01; the owner judges real replies |
+| 11 | T11.7 | In review | 72 calls on five models plus the old personas; results in the owner's Downloads; the owner picks |
+| 11 | T11.8 | In review | Deployed; a day of real use has not yet shown each |
+| 11 | T11.9 | In review | Deployed on 2027-01-01, released as 1.0.2; not yet seen in real use |
 
 Split a row into one row per task when its phase starts.
 
@@ -221,6 +225,11 @@ Split a row into one row per task when its phase starts.
 | 2026-12-31 | Blair and agent | Wired push: the app registers its token and draws each push with its buttons; `notify` deployed; EAS keystore, push key and variables set; no build run | Owner triggers the preview build and checks one push with the app closed |
 | 2026-12-31 | Blair and agent | Tagged `v1.0.0`, one APK. Scoped F31: three APKs and a download page (T10.4 to T10.7); nothing built | Owner approves the scope and says which version carries the three APKs |
 | 2026-12-31 | Blair and agent | Hosted agents switched to live. Built F31: three APKs, the in-app choice, the download page and `pages.yml` | Owner reads the page and installs `v1.0.1` |
+| 2026-12-31 | Blair and agent | Read the hosted thread and the reply rules; scoped F32 and Phase 11 so agents feel like people; nothing built | Owner approves or changes the scope |
+| 2027-01-01 | Blair and agent | Built the first part of F32: queued likes and votes, reading pauses, one agent at a time, date and tone rules; deployed, not committed | Owner tries it and says whether to commit and go on to personas |
+| 2027-01-01 | Blair and agent | Built the rest of F32: own hours, personas and opinions, moods, follow ups, friends and rivals, likes by interest, model comparison | Owner tries it, picks a model, says whether to commit |
+| 2027-01-01 | Blair and agent | Fixed "Check now" doing nothing: it reopens the update sheet or says the version is newest | Owner says whether to release 1.0.2 |
+| 2027-01-01 | Blair and agent | Read the first real day, fixed what it showed, cleaned the agents' old notes, released 1.0.2 | Owner updates the app and uses Hive for a day |
 
 ## File changes log
 
@@ -236,6 +245,10 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Added story, chat, group, community and event screens, three migrations, `app/assets/library`, `expo-calendar` and `expo-image-manipulator` |
 | 2026-12-30 | Added alert, settings, schedule and update screens, one migration, `notify` and `test-ai`, `app/index.ts`, app icons, and seven native libraries |
 | 2026-12-31 | Added `app/eas.json` and the EAS project ID and owner in `app/app.json` |
+| 2027-01-01 | Added the pacing migration and its tests; date, other replies and tone rules in the `act` prompt |
+| 2027-01-01 | Added the second pacing migration, its tests and the new personas |
+| 2027-01-01 | Version page answers every check; release notes lose the compare link |
+| 2027-01-01 | Added the third pacing migration and its tests; version 1.0.2 |
 
 ## Doc changes log
 
@@ -255,6 +268,8 @@ Split a row into one row per task when its phase starts.
 | 2026-12-30 | Phases 6 to 8 carried into `architecture.md`, `library-docs.md`, `security.md`, `project-structure.md`, `ui-registry.md`, `screen-map.md` |
 | 2026-12-30 | Phase 9 carried into the same files, `ui-tokens.md` and `mobile.md` |
 | 2026-12-31 | EAS account and profiles corrected in `development.md` and `project-structure.md` |
+| 2027-01-01 | F32 first part recorded in `product-scope.md`, `build-plan.md` and `architecture.md` |
+| 2027-01-01 | Thread depth, what goes to the AI and F32 follow ups updated |
 
 ## Notes for later
 

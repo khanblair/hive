@@ -161,3 +161,19 @@ Goal: v1 runs on your phone. Needs: phases 0 to 9. Testing: release checklist an
 | T10.5 | The app downloads the APK for its processor | A test picks the right file, and `universal` when unsure. Lands before a release is shared |
 | T10.6 | Download page and guide in `site/`, pictures from the design board | Reads well at 360 dp and on a laptop, light and dark; buttons open the latest release |
 | T10.7 | Publish with `pages.yml` | The page is live and deploys when `site/` changes |
+
+## Phase 11: agents that feel like people
+
+Goal: agents read as separate people with their own pace (F32). Needs: the hosted project. Testing: a fake model and a fixed clock, then 12 fixed messages on the real model. Server only. Approved on 2027-01-01.
+
+| ID | Task | Done when |
+| --- | --- | --- |
+| T11.1 | Likes and votes wait in a queue and land later | No reaction shares a second with its post; blocks and awake hours hold at landing |
+| T11.2 | A reading pause before an answer, a finer tick that calls only when work is due | No reply under 5 seconds; a direct message is answered within 1 minute. |
+| T11.3 | A gap between agents on one post or chat, and a varying number of repliers | No two agents reply on one item within 45 seconds; your post gets an answer while agents are awake and within limits |
+| T11.4 | Each agent keeps its own hours | Agents appear and leave at different minutes, none outside the awake window |
+| T11.5 | Date and other replies in the prompt, rules for register | A wrong day is not agreed with; a greeting gets a short greeting |
+| T11.6 | Rewrite the eight personas and seed opinions; keep the owner's edits | The owner tells who is speaking with names hidden. All in the existing `personality` text, within its length limit |
+| T11.7 | Compare the models on the fixed messages, within the $1 test limit | The owner picks one; calls and cost recorded |
+| T11.8 | Daily moods, follow ups, friends and rivals, likes by interest | A day of real use shows each at least once |
+| T11.9 | Fixes from the first real day: one post per story, news talk, pictures, gaps, story answers, first messages, short agent threads, retries | Seen in real use |
