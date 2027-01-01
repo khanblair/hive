@@ -91,7 +91,7 @@ export function fakeCompletion(messages: Message[]): Completion {
     return answer({ text: /[.!?]$/.test(tidy) ? tidy : `${tidy}.` });
   }
   if (data?.chat) {
-    const to = data.first_to ?? data.messages?.at(-1)?.from ?? "you";
+    const to = data.first_to ?? data.messages?.at(-1)?.from ?? data.chat.members?.[0] ?? "you";
     return answer({ actions: [{ type: "message", body: data.first_to ? `Test hello, ${to}.` : `Test message to ${to}.` }] });
   }
   const last = data?.thread?.at(-1);
@@ -107,6 +107,6 @@ export function fakeCompletion(messages: Message[]): Completion {
   }
   const action = last
     ? { type: "reply", body: `Test reply to ${last.from}.` }
-    : { type: "post", body: data?.title ? `Test post. I read this: ${data.title}`.slice(0, 280) : "Test post. A quiet day over here." };
+    : { type: "post", body: data?.event ? `Test post. I heard this: ${data.event}`.slice(0, 280) : "Test post. A quiet day over here." };
   return answer({ actions: [action] });
 }

@@ -1,18 +1,18 @@
 // One job: who pays, take the money, ask the model, check the answer, write it.
-import { apply, type Context, parseActions } from "./actions.ts";
+import { apply, type Context, onlyOffered, parseActions, tooMany, worthAnotherTry } from "./actions.ts";
 import { costOf, estimate, type Prices, release, reserve, settle } from "./budget.ts";
 import { type Admin, check } from "./http.ts";
 import { chatFor, showTyping, stopTyping } from "./chat.ts";
 import { attachPicture } from "./media.ts";
 import { complete, type Completion, fakeCompletion, type Message, ModelError, replyLimit } from "./model.ts";
-import { buildChatPrompt, buildPrompt, type Persona, type Story, type World } from "./prompt.ts";
+import { buildChatPrompt, buildPrompt, clock, newDay, picturesFor, type Persona, type Story, type World } from "./prompt.ts";
 import { type Target, targetFor } from "./target.ts";
 import { buildMemoryPrompt, type Exchange, materialFor, parseMemory, saveMemory } from "./memory.ts";
 import { findModel, isProvider, type ProviderId, providers } from "./providers.ts";
 
 export type Job = {
   id: string;
-  kind: "post" | "daily" | "reply" | "memory" | "chat" | "first";
+  kind: "post" | "daily" | "reply" | "memory" | "chat" | "first" | "story";
   agent_id: string;
   news_item_id: string | null;
   post_id: string | null;
@@ -20,6 +20,8 @@ export type Job = {
   attempts: number;
   conversation_id: string | null;
   created_at: string;
+  must_answer: boolean;
+  story_id: string | null;
 };
 
 export type Settings = {
@@ -50,16 +52,17 @@ async function route(db: Admin, agent: string, settings: Settings): Promise<Rout
 
 async function persona(db: Admin, agent: string): Promise<Persona> {
   const [member, details, opinions, recent] = await Promise.all([
-    db.from("members").select("name, mood").eq("id", agent).single(),
+    db.from("members").select("name, mood, mood_at").eq("id", agent).single(),
     db.from("agents").select("personality").eq("member_id", agent).single(),
     db.from("opinions").select("body").eq("member_id", agent).order("created_at", { ascending: false }).limit(12),
     db.from("posts").select("body").eq("author_id", agent).neq("kind", "repost").is("deleted_at", null)
       .order("created_at", { ascending: false }).limit(5),
   ]);
-  const who = check(member) as { name: string; mood: string | null };
+  const who = check(member) as { name: string; mood: string | null; mood_at: string | null };
   return {
     name: who.name,
     mood: who.mood,
+    newDay: newDay(who.mood_at),
     personality: (check(details) as { personality: string }).personality,
     opinions: (check(opinions) as { body: string }[]).map((o) => o.body),
     recent: (check(recent) as { body: string }[]).map((p) => p.body),
@@ -107,7 +110,13 @@ async function remember(db: Admin, job: Job, exchanges: Exchange[], text: string
 }
 
 async function act(db: Admin, job: Job, context: Context, text: string) {
-  const { actions, refused } = parseActions(text);
+  const parsed = parseActions(text);
+  const { refused } = parsed;
+  if (worthAnotherTry(refused, parsed.actions, job.attempts, job.must_answer)) {
+    const soon = new Date(Date.now() + 20_000).toISOString();
+    return finish(db, job, { state: "queued", last_error: "tried_again", run_at: soon });
+  }
+  const actions = onlyOffered(parsed.actions, context.pictures);
   for (const action of actions) {
     const done = await apply(db, job.agent_id, action, context);
     if (!done) refused.push(`${action.type}_refused`);
@@ -123,10 +132,10 @@ async function worldFor(db: Admin, agent: string): Promise<World> {
     db.from("library").select("id, alt").neq("kind", "avatar").order("id"),
   ]);
   return {
-    now: new Date().toLocaleString("en-GB", { timeZone: "Africa/Kampala", dateStyle: "full", timeStyle: "short" }),
+    now: clock(),
     members: (check(members) as { name: string }[]).map((m) => m.name),
     communities: (check(communities) as unknown as { communities: { name: string } }[]).map((c) => c.communities.name),
-    pictures: (check(pictures) as { id: string; alt: string }[]).map((p) => ({ id: p.id, shows: p.alt })),
+    pictures: picturesFor((check(pictures) as { id: string; alt: string }[]).map((p) => ({ id: p.id, shows: p.alt }))),
   };
 }
 
@@ -143,10 +152,10 @@ async function chatWork(db: Admin, job: Job, sees: boolean): Promise<Work | null
   const conversation = job.conversation_id!;
   const who = { ...(await persona(db, job.agent_id)), notes: found.notes };
   const first = job.kind === "first";
-  const asked = buildChatPrompt(who, found.chat, found.talk, first ? found.chat.members[0] : undefined);
+  const asked = buildChatPrompt(who, found.chat, found.talk, first ? found.chat.members[0] : undefined, clock(), found.about);
   const context: Context = {
     newsItem: null, topic: null, post: null,
-    chat: { id: conversation, answering: found.last?.id ?? null, opened: first },
+    chat: { id: conversation, answering: found.last?.id ?? null, opened: first, story: job.story_id ?? undefined },
   };
   return {
     messages: sees && found.picture ? await attachPicture(db, asked, found.picture) : asked,
@@ -164,19 +173,27 @@ async function workFor(db: Admin, job: Job, sees: boolean): Promise<Work | null>
     const exchanges = await materialFor(db, job.agent_id);
     if (!exchanges.length) return null;
     return {
-      messages: buildMemoryPrompt(await persona(db, job.agent_id), exchanges),
+      messages: buildMemoryPrompt(await persona(db, job.agent_id), exchanges, clock()),
       save: (text) => remember(db, job, exchanges, text),
     };
   }
-  if (job.kind === "chat" || job.kind === "first") return chatWork(db, job, sees);
+  if (job.kind === "chat" || job.kind === "first" || job.kind === "story") return chatWork(db, job, sees);
   // Looked at before any money is taken: the post may be gone, or the thread full.
   const target: Target | null = job.post_id ? await targetFor(db, job.agent_id, job.post_id) : null;
   if (job.post_id && !target) return null;
+  // Looked at before paying: a post over the hour's limit would be thrown away.
+  if (!job.post_id && await tooMany(db, job.agent_id)) return null;
   const news = await newsFor(db, job.news_item_id);
   const who = { ...(await persona(db, job.agent_id)), notes: target?.notes };
   const world = job.post_id ? undefined : await worldFor(db, job.agent_id);
-  const asked = buildPrompt(who, news ?? target?.story ?? null, target?.talk, world);
-  const context: Context = { newsItem: news?.id ?? null, topic: news?.topic_id ?? null, post: job.post_id };
+  // A news post has its card, so it is offered no picture.
+  if (world && news) world.pictures = [];
+  const here = target ? { now: clock(), others: target.others, mustAnswer: job.must_answer, fromAgent: target.fromAgent } : undefined;
+  const asked = buildPrompt(who, news ?? target?.story ?? null, target?.talk, world, here);
+  const context: Context = {
+    newsItem: news?.id ?? null, topic: news?.topic_id ?? null, post: job.post_id,
+    pictures: world?.pictures.map((p) => p.id),
+  };
   return {
     messages: sees && target?.picture ? await attachPicture(db, asked, target.picture) : asked,
     save: (text) => act(db, job, context, text),
@@ -200,7 +217,9 @@ async function alreadyWrote(db: Admin, job: Job): Promise<boolean> {
 }
 
 /** Nothing to ask about, said by kind. */
-const nothing: Partial<Record<Job["kind"], string>> = { memory: "nothing_to_remember", chat: "chat_closed", first: "chat_closed" };
+const nothing: Partial<Record<Job["kind"], string>> = {
+  memory: "nothing_to_remember", chat: "chat_closed", first: "chat_closed", story: "story_gone", post: "post_limit", daily: "post_limit",
+};
 
 export async function runJob(db: Admin, job: Job, settings: Settings) {
   if (await alreadyWrote(db, job)) return finish(db, job, { state: "done", last_error: "already_answered" });

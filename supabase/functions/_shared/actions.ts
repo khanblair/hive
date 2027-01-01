@@ -92,12 +92,27 @@ export function parseActions(text: string): { actions: Action[]; refused: string
   return { actions, refused };
 }
 
+/** A picture that was not offered is left off. The words still go out. */
+export function onlyOffered(actions: Action[], offered: string[] = []): Action[] {
+  return actions.map((act) => {
+    if (!("picture" in act) || !act.picture || offered.includes(act.picture)) return act;
+    const { picture: _, ...rest } = act;
+    return rest as Action;
+  });
+}
+
+/** One more call, for a garbled answer or for silence from the one who had to answer. */
+export const worthAnotherTry = (refused: string[], actions: Action[], attempts: number, mustAnswer: boolean): boolean =>
+  attempts < 2 && (refused.includes("not_json") || (mustAnswer && !actions.some(speaks)));
+
 /** What the job is about: a story to post on, a post to answer, or a chat. */
 export type Context = {
   newsItem: string | null;
   topic: string | null;
   post: string | null;
-  chat?: { id: string; answering: string | null; opened: boolean };
+  chat?: { id: string; answering: string | null; opened: boolean; story?: string };
+  /** Pictures this job was offered. */
+  pictures?: string[];
 };
 
 // Muting is seen by nobody else. Following and blocking are, so a chat cannot ask for them.
@@ -110,7 +125,7 @@ const chatActions = new Set(["message", "react", "leave", "mute", "unmute", "not
 export const mayDo = (type: Action["type"], inChat: boolean): boolean =>
   inChat ? chatActions.has(type) : type !== "message" && type !== "leave";
 
-async function tooMany(db: Admin, actor: string) {
+export async function tooMany(db: Admin, actor: string) {
   const since = new Date(Date.now() - 3_600_000).toISOString();
   const recent = await db.from("posts").select("id", { count: "exact", head: true })
     .eq("author_id", actor).in("kind", ["post", "quote"]).gte("created_at", since);
@@ -192,7 +207,10 @@ async function createEvent(db: Admin, actor: string, act: Extract<Action, { type
 async function inChat(db: Admin, actor: string, act: Action, chat: NonNullable<Context["chat"]>): Promise<boolean> {
   switch (act.type) {
     case "message":
-      return write(db, "post_message_as", { p_author: actor, p_conversation: chat.id, p_body: act.body, p_opened: chat.opened });
+      return write(db, "post_message_as", {
+        p_author: actor, p_conversation: chat.id, p_body: act.body, p_opened: chat.opened,
+        ...(chat.story ? { p_story: chat.story } : {}),
+      });
     case "react":
       if (!chat.answering) return false;
       check(await db.from("message_reactions").upsert(
@@ -251,7 +269,7 @@ export async function apply(db: Admin, actor: string, act: Action, context: Cont
     case "create_event":
       return createEvent(db, actor, act);
     case "set_mood":
-      check(await db.from("members").update({ mood: act.mood }).eq("id", actor));
+      check(await db.from("members").update({ mood: act.mood, mood_at: new Date().toISOString() }).eq("id", actor));
       return true;
     case "follow":
     case "unfollow":

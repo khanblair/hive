@@ -1,13 +1,16 @@
 // What an agent is shown of a chat it is in. Only that chat: nothing from here goes anywhere else.
 import { type Admin, check } from "./http.ts";
 import { type Media, mediaColumns, withPicture } from "./media.ts";
-import { type Said } from "./prompt.ts";
+import { type About, type Said } from "./prompt.ts";
+import { shutOut } from "./target.ts";
 
 export type Chat = {
   /** `planned_chat` is its subject, while a planned chat is on. */
   chat: { kind: string; title: string | null; members: string[]; planned_chat?: string };
   talk: Said[];
   notes: { about: string; note: string }[];
+  /** The person's latest words elsewhere, or the story being answered. */
+  about: About;
   /** The message being answered. */
   last: { id: string; at: string } | null;
   /** The file sent with it, for a model that can see. */
@@ -55,10 +58,37 @@ async function attached(db: Admin, message: Message, shut: Set<string>): Promise
   return parts.join(" ");
 }
 
+/** What a person has said lately for all to see: posts outside communities, and live stories. */
+async function latestOf(db: Admin, person: string): Promise<string[]> {
+  const since = new Date(Date.now() - 48 * 3_600_000).toISOString();
+  const posts = check(
+    await db.from("posts").select("body").eq("author_id", person).in("kind", ["post", "quote"]).is("community_id", null)
+      .is("deleted_at", null).gt("created_at", since).order("created_at", { ascending: false }).limit(3),
+  ) as { body: string }[];
+  const stories = check(
+    await db.from("stories").select("body, caption").eq("author_id", person).is("deleted_at", null)
+      .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(2),
+  ) as { body: string; caption: string }[];
+  return [...posts.map((p) => p.body), ...stories.map((s) => s.body || s.caption)].filter(Boolean).map((t) => t.slice(0, 200));
+}
+
+/** The words of a story still up, with what its picture shows. Null once it is gone. */
+async function storyOf(db: Admin, id: string): Promise<string | null> {
+  const story = check(
+    await db.from("stories").select("body, caption, library_id").eq("id", id).is("deleted_at", null)
+      .gt("expires_at", new Date().toISOString()).maybeSingle(),
+  ) as { body: string; caption: string; library_id: string | null } | null;
+  if (!story) return null;
+  const shows = story.library_id
+    ? (check(await db.from("library").select("alt").eq("id", story.library_id).single()) as { alt: string }).alt
+    : "";
+  return [story.body || story.caption, shows ? `[picture: ${shows}]` : ""].filter(Boolean).join(" ").slice(0, 300) || "[a picture]";
+}
+
 /** Null when this agent may not write here, or there is nothing to answer. */
 export async function chatFor(
   db: Admin,
-  job: { agent_id: string; conversation_id: string | null; kind: string; created_at: string },
+  job: { agent_id: string; conversation_id: string | null; kind: string; created_at: string; story_id: string | null },
 ): Promise<Chat | null> {
   if (!job.conversation_id || !check(await db.rpc("may_chat", { p_agent: job.agent_id, p_conversation: job.conversation_id }))) {
     return null;
@@ -75,9 +105,10 @@ export async function chatFor(
   const present = check(
     await db.from("participants").select("member_id").eq("conversation_id", job.conversation_id).is("left_at", null),
   ) as { member_id: string }[];
-  const shut = new Set(
-    (check(await db.from("blocks").select("blocked_id").eq("member_id", job.agent_id)) as { blocked_id: string }[])
-      .map((b) => b.blocked_id),
+  const shut = shutOut(
+    check(await db.from("blocks").select("member_id, blocked_id").or(`member_id.eq.${job.agent_id},blocked_id.eq.${job.agent_id}`)) as
+      { member_id: string; blocked_id: string }[],
+    job.agent_id,
   );
   const ids = [...new Set([...present.map((p) => p.member_id), ...rows.map((r) => r.author_id)])];
   const names = await namesOf(db, ids, shut);
@@ -87,7 +118,7 @@ export async function chatFor(
   // A first message is not sent when the talk has already moved on. An answer needs something to answer.
   if (job.kind === "first") {
     if (newest && Date.parse(newest.created_at) > Date.parse(job.created_at)) return null;
-  } else if (newest ? newest.author_id === job.agent_id : !planned) {
+  } else if (job.kind !== "story" && (newest ? newest.author_id === job.agent_id : !planned)) {
     return null;
   }
 
@@ -101,7 +132,16 @@ export async function chatFor(
   const held = check(
     await db.from("memories").select("about_id, note").eq("member_id", job.agent_id).in("about_id", others),
   ) as { about_id: string; note: string }[];
+  const about: About = {};
+  if (job.kind === "story") {
+    const story = job.story_id ? await storyOf(db, job.story_id) : null;
+    if (!story || !others.length) return null;
+    about.their_story = story;
+  } else if (job.kind === "first" && others.length) {
+    about.their_latest = await latestOf(db, others[0]);
+  }
   return {
+    about,
     chat: {
       kind: conversation.kind,
       title: conversation.title,

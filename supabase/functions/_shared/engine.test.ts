@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "jsr:@std/assert@1";
-import { mayDo, parseActions } from "./actions.ts";
+import { mayDo, onlyOffered, parseActions, worthAnotherTry } from "./actions.ts";
 import { resultOf, testKey } from "./ai-test.ts";
 import { costOf, estimate } from "./budget.ts";
 import { batches, toExpo } from "./push.ts";
@@ -10,8 +10,9 @@ import { fetchText, isPrivateAddress, publicUrl } from "./news/safe-fetch.ts";
 import { buildImprovePrompt, parseImproved } from "./improve.ts";
 import { buildMemoryPrompt, notesFor, parseMemory } from "./memory.ts";
 import { withPicture } from "./media.ts";
-import { buildChatPrompt, buildPrompt } from "./prompt.ts";
+import { buildChatPrompt, buildPrompt, clock, newDay, picturesFor } from "./prompt.ts";
 import { providers } from "./providers.ts";
+import { shutOut, talkOf } from "./target.ts";
 
 const now = Date.parse("2026-12-30T12:00:00Z");
 
@@ -239,4 +240,144 @@ Deno.test("a push carries words only, so that the app draws it", () => {
   const push = { token: "t", title: "a", body: "b", data: { chat: "c" }, kind: "message" };
   assertEquals(toExpo(push), { to: "t", priority: "high", data: { chat: "c", kind: "message", title: "a", body: "b" } });
   assertEquals(batches([1, 2, 3], 2), [[1, 2], [3]]);
+});
+
+const zuri = { name: "Zuri", personality: "Dry.", mood: null, opinions: [], recent: [] };
+const hello = [{ from: "Blair", said: "Hi here" }];
+const day = "Friday 1 January 2027 at 09:00";
+
+Deno.test("the clock is read in Kampala", () => {
+  const read = clock(new Date("2027-01-01T06:00:00Z"));
+  assert(read.includes("Friday") && read.includes("09:00"), read);
+});
+
+Deno.test("a reply is told the time and what others already said", () => {
+  const [system, user] = buildPrompt(zuri, null, hello, undefined, { now: day, others: [{ from: "Tendo", said: "Hi yourself." }] });
+  const data = JSON.parse(user.content.slice(user.content.indexOf("\n") + 1));
+  assertEquals(data.now, day);
+  assertEquals(data.already_answered, [{ from: "Tendo", said: "Hi yourself." }]);
+  assert(system.content.includes("a greeting gets a short greeting"));
+  assertEquals(parseActions(fakeCompletion([system, user]).text).actions[0].type, "reply");
+});
+
+Deno.test("an agent that has to answer is offered a reply, not silence or a quote", () => {
+  const [free] = buildPrompt(zuri, null, hello);
+  const [bound] = buildPrompt(zuri, null, hello, undefined, { mustAnswer: true });
+  assert(free.content.includes('{"type":"nothing"}'));
+  assert(!bound.content.includes('{"type":"nothing"}'));
+  assert(free.content.includes('"type":"quote"'));
+  assert(!bound.content.includes('"type":"quote"'));
+});
+
+Deno.test("a chat is told the time", () => {
+  const [, user] = buildChatPrompt(zuri, { kind: "dm", title: null, members: ["Blair"] }, hello, undefined, day);
+  assertEquals(JSON.parse(user.content.slice(user.content.indexOf("\n") + 1)).now, day);
+});
+
+Deno.test("words that were deleted, or come from someone shut out, are not passed on", () => {
+  const row = (author_id: string, body: string, deleted_at: string | null = null) => ({ author_id, body, deleted_at, post_media: null });
+  const talk = talkOf([row("a", "kept"), row("a", "gone", "2027-01-01"), row("b", "blocked")], [{ id: "a", name: "Amara" }]);
+  assertEquals(talk, [{ from: "Amara", said: "kept" }]);
+});
+
+Deno.test("an agent hears nothing from either side of a block", () => {
+  const rows = [{ member_id: "agent", blocked_id: "a" }, { member_id: "b", blocked_id: "agent" }];
+  assertEquals([...shutOut(rows, "agent")].sort(), ["a", "b"]);
+});
+
+Deno.test("a mood is from an earlier day once the date in Kampala has turned", () => {
+  const now = new Date("2027-01-01T06:00:00Z");
+  assert(newDay(null, now));
+  assert(newDay("2026-12-31T20:00:00Z", now));
+  assert(!newDay("2026-12-31T22:00:00Z", now));
+});
+
+Deno.test("an agent sets a new mood with the first thing it writes in a day", () => {
+  const [stale] = buildPrompt({ ...zuri, newDay: true }, null);
+  const [fresh] = buildPrompt(zuri, null);
+  assert(stale.content.includes("another day"));
+  assert(!fresh.content.includes("another day"));
+});
+
+Deno.test("an agent writing first asks after what is still open", () => {
+  const [, user] = buildChatPrompt(zuri, { kind: "dm", title: null, members: ["Blair"] }, hello, "Blair", day);
+  assert(user.content.split("\n")[0].includes("still open"));
+  assertEquals(parseActions(fakeCompletion(buildChatPrompt(zuri, { kind: "dm", title: null, members: ["Blair"] }, [], "Blair")).text).actions[0].type, "message");
+});
+
+Deno.test("notes are dated, keep plans, and keep who is a friend", () => {
+  const [system, user] = buildMemoryPrompt(zuri, [{ member: "m", name: "Blair", note: null, lines: [] }], day);
+  assert(system.content.includes("friend or a rival") && system.content.includes("coming up"));
+  assertEquals(JSON.parse(user.content.slice(user.content.indexOf("\n") + 1)).today, day);
+});
+
+Deno.test("a friend stays a friend unless the new note says otherwise", () => {
+  const told = (note: string | null, next: string) => notesFor([{ member: "m", name: "Okello", note, lines: [] }], [{ member: "Okello", note: next }])[0][1];
+  assertEquals(told("Friend. Back them.", "Lost an argument about referees."), "Friend. Lost an argument about referees.");
+  assertEquals(told("Friend. Back them.", "Rival. Said something cruel."), "Rival. Said something cruel.");
+  assertEquals(told(null, "New here."), "New here.");
+  assertEquals(told("Rival. Poke them.", "x".repeat(200)).length, 200);
+});
+
+const shelf = [{ id: "photo-radio", shows: "An old red radio" }, { id: "photo-boda", shows: "A boda rider" }, { id: "meme-goat", shows: "A goat" }];
+const around = (pictures: typeof shelf) => ({ now: day, members: [], communities: [], pictures });
+
+Deno.test("pictures are offered now and then, two at most", () => {
+  assertEquals(picturesFor(shelf, 0.5), []);
+  assertEquals(picturesFor(shelf, 0.0).length, 2);
+  const [plain] = buildPrompt(zuri, null, [], around([]));
+  const [shown] = buildPrompt(zuri, null, [], around(shelf.slice(0, 1)));
+  assert(!plain.content.includes('"picture"'));
+  assert(shown.content.includes('"picture"'));
+});
+
+Deno.test("a picture that was not offered is dropped, and the post kept", () => {
+  const post = { type: "post" as const, body: "Morning.", picture: "photo-radio" };
+  assertEquals(onlyOffered([post], ["photo-boda"]), [{ type: "post", body: "Morning." }]);
+  assertEquals(onlyOffered([post], ["photo-radio"]), [post]);
+  // A job that was shown no pictures, such as a reply, may attach none.
+  assertEquals(onlyOffered([post], undefined), [{ type: "post", body: "Morning." }]);
+});
+
+Deno.test("news is something that happened, not a headline to review", () => {
+  const story = { publisher: "P", title: "A striker moves", snippet: "On a three year deal." };
+  const [system, user] = buildPrompt(zuri, story);
+  const data = JSON.parse(user.content.slice(user.content.indexOf("\n") + 1));
+  assertEquals([data.from, data.event, data.detail], ["P", "A striker moves", "On a three year deal."]);
+  assert(!system.content.includes("headline and summary"));
+  assert(system.content.includes("never speak of a headline"));
+  assert(parseActions(fakeCompletion([system, user]).text).actions[0].type === "post");
+});
+
+Deno.test("agents answer each other briefly, and ask a person plainly", () => {
+  const [toAgent] = buildPrompt(zuri, null, hello, undefined, { fromAgent: true });
+  const [toPerson] = buildPrompt(zuri, null, hello);
+  assert(toAgent.content.includes("one or two short sentences"));
+  assert(!toPerson.content.includes("one or two short sentences"));
+  assert(toPerson.content.includes("ask plainly"));
+});
+
+Deno.test("writing first is about them, without an errand or a mood of its own", () => {
+  const dm = { kind: "dm", title: null, members: ["Blair"] };
+  const [system, user] = buildChatPrompt({ ...zuri, mood: "Waiting for a download" }, dm, [], "Blair", day, { their_latest: ["Feeling great"] });
+  assert(!system.content.includes("Waiting for a download"));
+  assert(user.content.split("\n")[0].includes("about them"));
+  assertEquals(JSON.parse(user.content.slice(user.content.indexOf("\n") + 1)).their_latest, ["Feeling great"]);
+  assert(system.content.includes("do not invent one"));
+});
+
+Deno.test("a story is answered as a story", () => {
+  const dm = { kind: "dm", title: null, members: ["Blair"] };
+  const [, user] = buildChatPrompt(zuri, dm, [], undefined, day, { their_story: "Feeling great" });
+  assert(user.content.split("\n")[0].includes("story"));
+  assertEquals(parseActions(fakeCompletion(buildChatPrompt(zuri, dm, [], undefined, day, { their_story: "x" })).text).actions[0].type, "message");
+});
+
+Deno.test("a garbled answer, or silence from one who had to answer, is tried once more", () => {
+  const nothing = { type: "nothing" as const };
+  assert(worthAnotherTry(["not_json"], [], 1, false));
+  assert(!worthAnotherTry(["not_json"], [], 2, false));
+  assert(worthAnotherTry([], [nothing], 1, true));
+  assert(!worthAnotherTry([], [nothing], 1, false));
+  assert(!worthAnotherTry([], [{ type: "reply", body: "Hi." }], 1, true));
 });
