@@ -1,5 +1,5 @@
 // On Home only, never over typing or a chat: the sheet for a ready update, and the word after one.
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Toast } from '../../components/ui/toast';
 import { iconNow } from '../../data/app-icon';
@@ -22,34 +22,39 @@ function useJustUpdated() {
   return updated;
 }
 
+/** The sheet for the update that is downloaded. Either button closes it. */
+export function ReadySheet({ onClose }: { onClose: () => void }) {
+  const state = useUpdates();
+  const later = () => {
+    markOffered();
+    onClose();
+  };
+  return (
+    <UpdateSheet
+      {...words[state.kind]}
+      subtitle={state.kind === 'apk' ? `Hive ${state.version}, already downloaded` : `Hive ${state.version}`}
+      iconId={iconNow()}
+      notes={state.notes}
+      onAction={() => {
+        later();
+        void applyUpdate();
+      }}
+      onLater={later}
+    />
+  );
+}
+
 export function useUpdateOffer(): ReactNode {
   const state = useUpdates();
   const updated = useJustUpdated();
+  const focused = useIsFocused();
   const [closed, setClosed] = useState(false);
   const [told, setTold] = useState(false);
   useEffect(() => {
     void checkForUpdate();
   }, []);
-  if (!closed && state.status === 'ready' && shouldOffer()) {
-    const say = words[state.kind];
-    const later = () => {
-      markOffered();
-      setClosed(true);
-    };
-    return (
-      <UpdateSheet
-        {...say}
-        subtitle={state.kind === 'apk' ? `Hive ${state.version}, already downloaded` : `Hive ${state.version}`}
-        iconId={iconNow()}
-        notes={state.notes}
-        onAction={() => {
-          later();
-          void applyUpdate();
-        }}
-        onLater={later}
-      />
-    );
-  }
+  // Only while Home is in front: the Version page shows the same sheet when asked.
+  if (focused && !closed && state.status === 'ready' && shouldOffer()) return <ReadySheet onClose={() => setClosed(true)} />;
   if (updated && !told) {
     return <Toast tick message={`Updated to ${appVersion}`} action={{ label: 'What changed', onPress: () => router.push('/settings/version') }} onDone={() => setTold(true)} />;
   }

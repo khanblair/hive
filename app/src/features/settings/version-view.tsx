@@ -1,5 +1,6 @@
 // Version page: the installed version, the state of the next update, the two download switches and a manual check.
 import { CircleCheck, RefreshCw } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Group, Hint, Row } from '../../components/ui/group';
 import { Screen } from '../../components/ui/screen';
@@ -30,6 +31,8 @@ type Props = {
   onCheck: () => void;
   onRetry: () => void;
   onBack: () => void;
+  /** The update sheet, or a word about the last check. */
+  overlay?: ReactNode;
 };
 
 function CurrentLine() {
@@ -51,9 +54,9 @@ function StatusBlock({ status, onRetry }: { status: UpdateStatus; onRetry: () =>
 
 export function VersionView(props: Props) {
   const t = useTheme();
-  const { version, iconId, checked, status, autoDownload, onAutoDownload, wifiOnly, onWifiOnly, onCheck, onRetry, onBack } = props;
+  const { version, iconId, checked, status, autoDownload, onAutoDownload, wifiOnly, onWifiOnly, onCheck, onRetry, onBack, overlay } = props;
   return (
-    <Screen tab="Me" nav={{ title: 'Version', back: 'Settings', onBack }}>
+    <Screen tab="Me" nav={{ title: 'Version', back: 'Settings', onBack }} overlay={overlay}>
       <View style={{ paddingTop: t.v(18), paddingHorizontal: 16, gap: t.v(18) }}>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <IconTile icon={iconFor(iconId)} size={84} />

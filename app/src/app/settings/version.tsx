@@ -1,9 +1,13 @@
 import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Toast } from '../../components/ui/toast';
 import { useAppIcon } from '../../data/app-icon';
 import { saveLocal, useLocal } from '../../data/local-settings';
 import { clock, day } from '../../data/format';
-import { appVersion, checkForUpdate, newer, useUpdates, type UpdateState } from '../../data/updates';
+import { afterCheck } from '../../data/update-answer';
+import { appVersion, checkForUpdate, newer, updatesNow, useUpdates, type UpdateState } from '../../data/updates';
 import { VersionView, type UpdateStatus } from '../../features/settings/version-view';
+import { ReadySheet } from '../../features/updates/use-update-offer';
 
 /** A newer one seen, and left for a tap because of the two switches. */
 const waiting = (state: UpdateState) => !!state.version && newer(state.version, appVersion);
@@ -28,10 +32,27 @@ function checkedLine(state: UpdateState): string {
   return `Checked ${when}, ${clock(state.checkedAt)}`;
 }
 
+/** Every tap on "Check now" gets an answer. */
+function useCheckByHand() {
+  const [answer, setAnswer] = useState<ReturnType<typeof afterCheck>>(null);
+  const clear = useCallback(() => setAnswer(null), []);
+  const check = async () => {
+    clear();
+    await checkForUpdate(true);
+    setAnswer(afterCheck(updatesNow().status));
+  };
+  const overlay =
+    answer === 'offer' ? <ReadySheet onClose={clear} />
+    : answer === 'newest' ? <Toast tick message="You have the newest version" onDone={clear} />
+    : null;
+  return { check: () => void check(), overlay };
+}
+
 export default function Version() {
   const state = useUpdates();
   const { autoDownload, wifiOnly } = useLocal();
   const { icon } = useAppIcon();
+  const { check, overlay } = useCheckByHand();
   return (
     <VersionView
       version={appVersion}
@@ -42,8 +63,9 @@ export default function Version() {
       onAutoDownload={(on) => saveLocal({ autoDownload: on })}
       wifiOnly={wifiOnly}
       onWifiOnly={(on) => saveLocal({ wifiOnly: on })}
-      onCheck={() => void checkForUpdate(true)}
-      onRetry={() => void checkForUpdate(true)}
+      onCheck={check}
+      onRetry={check}
+      overlay={overlay}
       onBack={() => router.back()}
     />
   );

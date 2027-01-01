@@ -11,6 +11,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { pickApk } from './apk-choice';
 import { localNow, saveLocal } from './local-settings';
+import { releaseNotes } from './update-answer';
 
 const latest = 'https://api.github.com/repos/khanblair/hive/releases/latest';
 
@@ -36,6 +37,7 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 export const useUpdates = () => useSyncExternalStore(subscribe, () => state);
+export const updatesNow = () => state;
 
 export const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -96,7 +98,7 @@ async function checkApk(byHand: boolean): Promise<void> {
   const version = found.tag_name.replace(/^v/, '');
   const apk = pickApk(found.assets, Device.supportedCpuArchitectures);
   if (!apk || !newer(version, appVersion)) return set({ status: 'current' });
-  set({ kind: 'apk', version, notes: (found.body ?? '').split('\n').map((line) => line.replace(/^[-*#\s]+/, '')).filter(Boolean).slice(0, 4) });
+  set({ kind: 'apk', version, notes: releaseNotes(found.body) });
   const { autoDownload, wifiOnly } = localNow();
   const wifi = (await Network.getNetworkStateAsync()).type === Network.NetworkStateType.WIFI;
   // A tap on "Try again" or "Check now" downloads whatever the switches say about doing it unasked.
