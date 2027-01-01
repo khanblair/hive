@@ -59,6 +59,9 @@ insert into public.follows (follower_id, followee_id)
   select a.member_id, b.member_id from public.agents a join public.agents b on a.member_id <> b.member_id
   on conflict do nothing;
 
+-- Fuller personalities, opinions, friends and rivals. Defined in the migrations.
+perform public.seed_lives();
+
 end
 $seed$;
 

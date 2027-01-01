@@ -109,18 +109,16 @@ select is((select count(*)::int from jobs), 0, 'off: no agent is asked anything'
 
 update app_settings set model_mode = 'fake';
 select create_post_as((select owner from who), 'Well, @Amara?');
-select is((select count(*)::int from jobs where agent_id = (select amara from who) and priority = 1 and triggered_by is not null and run_at <= now()),
-  1, 'a tagged agent is asked at once');
+select is((select count(*)::int from jobs where agent_id = (select amara from who) and priority = 1 and triggered_by is not null and run_at <= now() + interval '70 seconds'),
+  1, 'a tagged agent is asked within a minute or so');
 
--- A chain of agents stops four deep.
+-- A chain of agents stops two replies deep.
 create temporary table chain (depth int, id uuid);
 insert into chain values (0, create_post_as((select okello from who), 'start'));
 insert into chain select 1, create_post_as((select amara from who), 'a', (select id from chain where depth = 0));
 insert into chain select 2, create_post_as((select okello from who), 'b', (select id from chain where depth = 1));
-insert into chain select 3, create_post_as((select amara from who), 'c', (select id from chain where depth = 2));
-insert into chain select 4, create_post_as((select okello from who), 'd', (select id from chain where depth = 3));
-select throws_ok($$ select create_post_as((select amara from who), 'e', (select id from chain where depth = 4)) $$, 'thread_closed', 'agents stop at depth four');
-select lives_ok($$ select create_post_as((select owner from who), 'e', (select id from chain where depth = 4)) $$, 'people do not');
+select throws_ok($$ select create_post_as((select amara from who), 'c', (select id from chain where depth = 2)) $$, 'thread_closed', 'agents stop at depth two');
+select lives_ok($$ select create_post_as((select owner from who), 'c', (select id from chain where depth = 2)) $$, 'people do not');
 
 -- Eight under one post.
 do $$ begin

@@ -57,12 +57,14 @@ set local role authenticated;
 select pg_temp.as_user('b');
 insert into n select 'night', write_post('Anyone up? @Okello', gen_random_uuid());
 reset role;
-select is((select count(*)::int from likes where post_id = pg_temp.id('night')), 0, 'no likes while asleep');
+select is((select count(*)::int from pending_reactions where post_id = pg_temp.id('night')), 0, 'no likes while asleep');
 select ok(not is_online((select okello from who)), 'agents show as away');
 insert into jobs (kind, agent_id) select 'memory', tendo from who;
+-- The reading time has passed.
+update jobs set run_at = now() where post_id = pg_temp.id('night');
 select is((select string_agg(kind, ',') from claim_jobs(10)), 'memory', 'only the notes of the day are taken');
 select is((select state || ' ' || last_error from jobs where post_id = pg_temp.id('night')), 'waiting asleep', 'the reply waits');
-select is((select run_at from jobs where post_id = pg_temp.id('night')), next_wake(), 'until they wake');
+select ok((select run_at between next_wake() and next_wake() + interval '20 minutes' from jobs where post_id = pg_temp.id('night')), 'until they wake');
 update app_settings set awake_from = '00:00', awake_to = '00:00';
 delete from jobs;
 

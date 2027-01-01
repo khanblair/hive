@@ -125,6 +125,10 @@ select is((chat(pg_temp.id('dm'))->'messages'->0->>'deleted'), 'true', 'your own
 select is((select body from messages where id = pg_temp.id('m1')), '', 'and its words leave the table');
 
 -- With an agent ---------------------------------------------------------------------
+reset role;
+-- An agent may have taken up one of the stories above. That is tested in manners.
+delete from jobs where kind = 'story';
+set local role authenticated;
 select pg_temp.as_user('b');
 insert into n select 'ai', open_dm((select okello from who));
 insert into n select 'a1', send_message(pg_temp.id('ai'), 'one', gen_random_uuid());
